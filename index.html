@@ -49,7 +49,7 @@
 
 <!-- 1. Витрина (видео на весь экран) -->
 <section class="stage on-photo" id="top" data-analytics-section="top" aria-labelledby="h1">
-  <video class="hero-film" id="hero-video" autoplay muted loop playsinline controls preload="metadata" poster="/img/atelier-hero-mobile.jpg" aria-label="Видео мастерской Бретёр">
+  <video class="hero-film" id="hero-video" autoplay muted loop playsinline preload="metadata" poster="/img/atelier-hero-mobile.jpg" aria-hidden="true">
     <source media="(max-width: 1000px) and (orientation: portrait)" src="/media/atelier-hero-mobile.mp4" type="video/mp4">
     <source src="/media/atelier-hero.mp4?v=2" type="video/mp4">
   </video>
@@ -67,78 +67,58 @@
       <a class="pill-s" href="/catalog/#sneakers">Кроссовки</a>
       <a class="pill-s" href="/catalog/#soft">Мягкая обувь</a>
     </nav>
-    <button class="film-toggle" id="hero-film-toggle" type="button" aria-controls="hero-video" aria-label="Воспроизвести фоновое видео" hidden><span aria-hidden="true">▷</span></button>
   </div>
 </section>
 <script>
-// Keep the first-screen controls available while the rest of the site loads.
 (() => {
   const video = document.getElementById('hero-video');
-  const button = document.getElementById('hero-film-toggle');
+  const stage = video.closest('.stage');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = matchMedia(video.querySelector('source[media]').media);
   const mobilePoster = video.poster;
+  let inView = true;
+  let needsImageLoop = Boolean(video.error) || (video.networkState === video.NETWORK_NO_SOURCE && Boolean(video.currentSrc));
+
   function updatePoster() {
     video.poster = portrait.matches ? mobilePoster : '/img/atelier-hero-poster.jpg';
   }
-  if (!portrait.matches) updatePoster();
-  portrait.addEventListener('change', updatePoster);
-  let wantsPlayback = !motion.matches;
-  let inView = true;
-  let sourceFailed = false;
-
-  function isPlaying() {
-    return !video.paused && !sourceFailed && video.readyState >= video.HAVE_FUTURE_DATA;
-  }
-  function syncButton() {
-    const playing = isPlaying();
-    button.setAttribute('aria-label', playing ? 'Приостановить фоновое видео' : 'Воспроизвести фоновое видео');
-    button.firstElementChild.textContent = playing ? 'Ⅱ' : '▷';
-  }
-  function play() {
-    video.play().catch(syncButton);
+  function useImageLoop() {
+    needsImageLoop = true;
+    updatePlayback();
   }
   function updatePlayback() {
-    if (!wantsPlayback || document.hidden || !inView) video.pause();
-    else if (video.paused && !sourceFailed && !video.error) play();
-  }
-  function onFailure() {
-    sourceFailed = true;
-    video.pause();
-    syncButton();
+    const active = inView && !document.hidden && !motion.matches;
+    stage.classList.toggle('use-film-loop', active && needsImageLoop);
+    video.autoplay = active && !needsImageLoop;
+    if (!video.autoplay) {
+      video.pause();
+    } else if (video.paused) {
+      video.play().catch(error => {
+        // Leaving the viewport can interrupt play while it is still pending.
+        if (error.name !== 'AbortError') useImageLoop();
+      });
+    }
   }
 
-  video.addEventListener('error', onFailure);
-  video.querySelector('source:last-child').addEventListener('error', onFailure);
-  for (const event of ['playing', 'waiting', 'pause']) video.addEventListener(event, syncButton);
-  button.addEventListener('click', () => {
-    const retry = sourceFailed || video.error || video.networkState === video.NETWORK_NO_SOURCE;
-    wantsPlayback = !isPlaying() || Boolean(retry);
-    if (retry) {
-      sourceFailed = false;
-      video.load();
-    }
-    if (wantsPlayback) play();
-    else video.pause();
-  });
-  motion.addEventListener('change', () => {
-    wantsPlayback = !motion.matches;
-    video.autoplay = wantsPlayback;
+  if (!portrait.matches) updatePoster();
+  portrait.addEventListener('change', updatePoster);
+  video.addEventListener('error', useImageLoop);
+  video.querySelector('source:last-child').addEventListener('error', useImageLoop);
+  motion.addEventListener('change', updatePlayback);
+  document.addEventListener('visibilitychange', updatePlayback);
+  window.addEventListener('online', () => {
+    if (!needsImageLoop) return;
+    needsImageLoop = false;
+    video.load();
     updatePlayback();
   });
-  document.addEventListener('visibilitychange', updatePlayback);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       updatePlayback();
-    }).observe(video);
+    }).observe(stage);
   }
   video.muted = true;
-  video.autoplay = wantsPlayback;
-  video.controls = false;
-  video.setAttribute('aria-hidden', 'true');
-  syncButton();
-  button.hidden = false;
   updatePlayback();
 })();
 </script>
@@ -367,8 +347,7 @@
   </div>
   <div class="fine"><span>© Бретёр · Сервис мужской обуви · Москва</span><span>Основатель — Алексей Гришин</span></div>
 </footer>
-<nav class="portfolio-dock" aria-labelledby="portfolio-dock-label">
-  <p id="portfolio-dock-label">Портфолио и каталоги</p>
+<nav class="portfolio-dock" aria-label="Портфолио и каталоги">
   <a class="pill-s" href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-button="dock_telegram" data-analytics-purpose="catalog" data-analytics-messenger="telegram">Telegram</a>
   <a class="pill-s" href="https://max.ru/join/EOSqUWQtrnf5YN2bnG0y0cKHfJ2cYFSu19QbcTRdo2Y" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-button="dock_max" data-analytics-purpose="catalog" data-analytics-messenger="max">MAX</a>
 </nav>
@@ -376,7 +355,20 @@
 
 <script>
 
-(function(){var n=document.getElementById('nav'),s=document.querySelector('.stage');function f(){n.classList.toggle('over',s.getBoundingClientRect().bottom>74)}addEventListener('scroll',f,{passive:true});f()})();
+(() => {
+  const header = document.getElementById('nav');
+  const stage = document.querySelector('.stage');
+  const dock = document.querySelector('.portfolio-dock');
+  function updateContrast() {
+    const bottom = stage.getBoundingClientRect().bottom;
+    header.classList.toggle('over', bottom > 74);
+    dock.classList.toggle('over-hero', bottom >= window.innerHeight - 1);
+  }
+  addEventListener('scroll', updateContrast, {passive:true});
+  addEventListener('resize', updateContrast);
+  if ('ResizeObserver' in window) new ResizeObserver(updateContrast).observe(stage);
+  updateContrast();
+})();
 </script>
 </body>
 </html>
