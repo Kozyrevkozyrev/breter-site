@@ -154,6 +154,12 @@
       if(pageType==='home'&&el.matches('#home .hero-actions a.button'))trackLink(event,el,'b2_catalog_all_click',{placement:'hero',button_id:'hero_catalog_all',catalog_id:'all',page_path:pagePath});
       return;
     }
+    if(kind==='pair-meeting' && p.category && token(d.pair)){
+      const params={...p, model_id:d.pair, action:'open'};
+      send('b2_ui_click',params);
+      trackLink(event,el,'b2_model_discuss',params);
+      return;
+    }
     if(kind.startsWith('contact-')) {
       const channel=kind.slice(8);
       if(!['telegram','max','whatsapp','phone'].includes(channel))return;
@@ -202,6 +208,8 @@
     }
     if(kind==='ui'&&d.analyticsAction!=='search'){
       const action=token(d.analyticsAction)||'click';
+      if(pageType==='home' && p.catalog_id==='all' && d.analyticsControl==='catalog' && el.pathname==='/catalog/' && !el.hash)
+        send('b2_catalog_all_click',{placement:p.placement,button_id:p.button_id,catalog_id:'all',page_path:pagePath});
       const source=modal===pdfDialog?.id && pdfOrigin ? pdfOrigin : modal==='contact-choice' && contactContext ? contactContext : p;
       trackLink(event,el,'b2_ui_click',{placement:p.placement,control_id:token(d.analyticsControl)||'control',action,
         ...(p.catalog_id?{catalog_id:p.catalog_id,button_id:p.button_id,page_path:pagePath}:{}),

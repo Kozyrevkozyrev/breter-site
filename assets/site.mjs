@@ -35,7 +35,10 @@ for (const a of document.querySelectorAll('a[href]')) {
   const id = url.hash.slice(1);
   const place = a.closest('.stage') ? 'hero' : a.closest('footer') ? 'footer'
     : a.closest('.menu') ? 'menu' : a.closest('header') ? 'header' : 'catalog';
-  if (url.pathname === '/catalog/' && ['classic', 'boots', 'slipon', 'sneakers', 'soft'].includes(id)) {
+  if (a.dataset.pair) {
+    Object.assign(a.dataset, {analytics:'pair-meeting', analyticsPurpose:'model', analyticsPlacement:'model_card',
+      analyticsCategory:category(a.dataset.pair.split('-')[0]), analyticsButton:'model_meeting'});
+  } else if (url.pathname === '/catalog/' && ['classic', 'boots', 'slipon', 'sneakers', 'soft'].includes(id)) {
     Object.assign(a.dataset, {analytics:'category', analyticsCategory:category(id),
       analyticsCatalog:category(id), analyticsPlacement:place, analyticsButton:place + '_' + category(id)});
   } else if (url.pathname === '/catalog/' && !id || ['meet','zayavka'].includes(id) && !a.dataset.pair) {
@@ -44,14 +47,6 @@ for (const a of document.querySelectorAll('a[href]')) {
     if (!id) a.dataset.analyticsCatalog = 'all';
   }
 }
-
-document.addEventListener('click', event => {
-  const card = event.target.closest('a[data-pair]');
-  if (!card) return;
-  const key = card.dataset.pair;
-  goal('b2_ui_click', {page_path:'/catalog/', placement:'model_card', action:'open',
-    button_id:'model_meeting', model_id:key, category:category(key.split('-')[0]), purpose:'model'});
-});
 
 const pdfDialog = document.getElementById('catalog-pdf');
 if (pdfDialog) {
