@@ -49,10 +49,16 @@
 
 <!-- 1. Витрина (видео на весь экран) -->
 <section class="stage on-photo" id="top" data-analytics-section="top" aria-labelledby="h1">
-  <video class="hero-film" id="hero-video" autoplay muted loop playsinline preload="metadata" poster="/img/atelier-hero-mobile.jpg" aria-hidden="true">
+  <video class="hero-film" id="hero-video" autoplay muted loop playsinline preload="auto" poster="/img/atelier-hero-mobile.jpg" aria-hidden="true">
     <source media="(max-width: 1000px) and (orientation: portrait)" src="/media/atelier-hero-mobile.mp4" type="video/mp4">
     <source src="/media/atelier-hero.mp4?v=2" type="video/mp4">
   </video>
+  <template id="hero-loop-template">
+    <picture class="hero-loop" aria-hidden="true">
+      <source media="(max-width: 1000px) and (orientation: portrait)" srcset="/media/atelier-hero-mobile-loop.webp">
+      <img src="/media/atelier-hero-loop.webp" alt="" fetchpriority="high">
+    </picture>
+  </template>
   <div class="hero-copy">
     <div class="hero-identity"><img src="/img/breter-hero-logo.svg" alt="Бретёр" width="806" height="906"><p class="over">Сервис мужской обуви · Москва</p></div>
     <h1 id="h1" class="hero-h">Обувь, к которой не приходится привыкать</h1>
@@ -76,40 +82,69 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = matchMedia(video.querySelector('source[media]').media);
   const mobilePoster = video.poster;
+  const loopTemplate = document.getElementById('hero-loop-template');
+  const progressIntervalMs = 1800;
   let inView = true;
-  let needsImageLoop = Boolean(video.error) || (video.networkState === video.NETWORK_NO_SOURCE && Boolean(video.currentSrc));
+  let loop = null;
+  let progressTimer;
 
   function updatePoster() {
     video.poster = portrait.matches ? mobilePoster : '/img/atelier-hero-poster.jpg';
   }
-  function useImageLoop() {
-    needsImageLoop = true;
-    updatePlayback();
+  function shouldPlay() {
+    return inView && !document.hidden && !motion.matches;
+  }
+  function showLoop() {
+    if (loop || !shouldPlay()) return;
+    loop = loopTemplate.content.firstElementChild.cloneNode(true);
+    video.after(loop);
+  }
+  function hideLoop() {
+    loop?.remove();
+    loop = null;
+  }
+  function presentedFrames() {
+    const quality = video.getVideoPlaybackQuality?.();
+    return quality && quality.totalVideoFrames - quality.droppedVideoFrames;
   }
   function updatePlayback() {
-    const active = inView && !document.hidden && !motion.matches;
-    stage.classList.toggle('use-film-loop', active && needsImageLoop);
-    video.autoplay = active && !needsImageLoop;
+    clearInterval(progressTimer);
+    video.autoplay = shouldPlay();
     if (!video.autoplay) {
       video.pause();
-    } else if (video.paused) {
-      video.play().catch(error => {
-        // Leaving the viewport can interrupt play while it is still pending.
-        if (error.name !== 'AbortError') useImageLoop();
-      });
+      hideLoop();
+      return;
     }
+    if (video.error) showLoop();
+    else if (video.paused) video.play().catch(error => {
+      if (error.name !== 'AbortError') showLoop();
+    });
+
+    // A media request can hang without rejecting play() or firing an error.
+    let previousTime = video.currentTime;
+    let previousFrames = presentedFrames();
+    progressTimer = setInterval(() => {
+      const time = video.currentTime;
+      const frames = presentedFrames();
+      const advancing = !video.paused && video.readyState >= video.HAVE_CURRENT_DATA
+        && Math.abs(time - previousTime) > .04 && !(previousFrames > 0 && frames === previousFrames);
+      if (advancing) hideLoop();
+      else showLoop();
+      previousTime = time;
+      previousFrames = frames;
+    }, progressIntervalMs);
   }
 
   if (!portrait.matches) updatePoster();
   portrait.addEventListener('change', updatePoster);
-  video.addEventListener('error', useImageLoop);
-  video.querySelector('source:last-child').addEventListener('error', useImageLoop);
+  video.addEventListener('error', showLoop);
+  video.querySelector('source:last-child').addEventListener('error', showLoop);
   motion.addEventListener('change', updatePlayback);
   document.addEventListener('visibilitychange', updatePlayback);
+  window.addEventListener('pageshow', updatePlayback);
   window.addEventListener('online', () => {
-    if (!needsImageLoop) return;
-    needsImageLoop = false;
-    video.load();
+    if (video.error || video.networkState === video.NETWORK_NO_SOURCE) video.load();
+    if (loop && !loop.querySelector('img').naturalWidth) hideLoop();
     updatePlayback();
   });
   if ('IntersectionObserver' in window) {
@@ -347,9 +382,12 @@
   </div>
   <div class="fine"><span>© Бретёр · Сервис мужской обуви · Москва</span><span>Основатель — Алексей Гришин</span></div>
 </footer>
-<nav class="portfolio-dock" aria-label="Портфолио и каталоги">
-  <a class="pill-s" href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-button="dock_telegram" data-analytics-purpose="catalog" data-analytics-messenger="telegram">Telegram</a>
-  <a class="pill-s" href="https://max.ru/join/EOSqUWQtrnf5YN2bnG0y0cKHfJ2cYFSu19QbcTRdo2Y" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-button="dock_max" data-analytics-purpose="catalog" data-analytics-messenger="max">MAX</a>
+<nav class="portfolio-dock" aria-labelledby="portfolio-dock-label">
+  <p id="portfolio-dock-label">Портфолио и каталоги</p>
+  <div class="portfolio-links">
+    <a href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-button="dock_telegram" data-analytics-purpose="catalog" data-analytics-messenger="telegram">Telegram</a>
+    <a href="https://max.ru/join/EOSqUWQtrnf5YN2bnG0y0cKHfJ2cYFSu19QbcTRdo2Y" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-button="dock_max" data-analytics-purpose="catalog" data-analytics-messenger="max">MAX</a>
+  </div>
 </nav>
 <aside class="cookie-notice" aria-label="Файлы cookie" hidden><span>Мы используем <a href="/legal/cookies.html">файлы cookie</a>.</span><button type="button" data-cookie-ok>ОК</button></aside>
 
