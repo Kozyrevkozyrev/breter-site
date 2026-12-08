@@ -101,7 +101,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav-phone:hover{text-decoration:underline;text-underline-offset:4px}
 .nav a.t{text-decoration:none;font-size:20px;min-height:44px;display:inline-flex;align-items:center}
 .nav a.t:hover{text-decoration:underline;text-underline-offset:5px}
-.nav .mark{font-family:var(--serif);font-size:28px;line-height:1;text-decoration:none;letter-spacing:-.05em;font-weight:500;transition:opacity .3s}
+.nav .mark{display:grid;place-items:center;justify-self:center;width:44px;height:44px}
+.nav.over .mark{visibility:hidden}
 .nav.over{background:transparent;color:#fff}
 .nav:not(.over){box-shadow:0 1px 0 var(--ink)}
 .nav.over :focus-visible{outline-color:currentColor}
@@ -350,7 +351,6 @@ details.more .body p+p{margin-top:.7em}
   body{font-size:18px}
   .nav{grid-template-columns:auto 1fr auto;gap:12px;height:64px}
   .nav .l a.t,.nav .r a.t{display:none}
-  .nav .mark{font-size:25px;justify-self:center}
   .nav .nav-book{display:none}
   .nav .menu-btn{gap:7px;font-size:16px}
   .nav .menu-btn i{width:18px}
@@ -429,7 +429,7 @@ details.more .body p+p{margin-top:.7em}
 .motion{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;padding:110px 0;max-width:1240px;margin:0 auto}
 .motion .feature{max-width:12em;text-wrap:balance}
 .small-ph{margin:0;justify-self:end;width:min(460px,100%)}
-.small-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 30%}
+.small-ph img{width:100%;height:auto}
 .small-ph figcaption{font-size:16px;color:var(--ink-2);margin-top:12px;line-height:1.35}
 
 .story{padding:110px 0}
@@ -518,11 +518,6 @@ details.more .body p+p{margin-top:.7em}
 .reading th,.reading td{border:1px solid #ddd;padding:10px;vertical-align:top}
 .reading .journal-index{list-style:none;padding:0}.journal-index a{display:block;padding:14px 0;border-bottom:1px solid #ddd}
 .reading .document-action{display:block;min-height:44px;border:1px solid var(--ink);border-radius:24px;padding:8px 18px}
-@media(max-width:700px),(max-width:1200px) and (hover:none) and (pointer:coarse){
-  .nav .mark{display:grid;place-items:center;min-width:44px;min-height:44px;font-size:0}
-  .nav .mark::before{content:"";width:29px;height:33px;background:currentColor;-webkit-mask:url(/img/breter-hero-logo.svg) center/contain no-repeat;mask:url(/img/breter-hero-logo.svg) center/contain no-repeat}
-  .nav.over .mark{visibility:hidden}
-}
 @media(max-width:700px){
   .closing .cols{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;overflow-wrap:anywhere}
 }
