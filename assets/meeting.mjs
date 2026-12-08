@@ -30,7 +30,7 @@ function showState() {
   button.textContent = attempt.pending ? 'Отправляем…' : 'Отправить заявку';
   form.setAttribute('aria-busy',String(Boolean(attempt.pending)));
   serverError.hidden = !attempt.failed;
-  if (attempt.failed) serverError.textContent = 'Отправку пока не удалось подтвердить. Повторите попытку или позвоните в ателье.';
+  if (attempt.failed) serverError.textContent = 'Отправку пока не удалось подтвердить. Повторите попытку или позвоните в сервис.';
 }
 function selectPair(key) {
   if (pair !== key || !attempt) {
@@ -68,7 +68,6 @@ if (discussion) {
       photoKey = key;
       large.src = trigger.href;
       large.alt = pairs[key];
-      large.style.setProperty('--shoe-mask','url(/assets/model-shapes/' + key + '.svg)');
       document.getElementById('photo-title').textContent = pairs[key];
       photo.showModal();
       goal('b2_model_view', modelContext(key, 'model_card'));

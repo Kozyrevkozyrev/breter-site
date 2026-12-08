@@ -3,16 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Бретёр — ателье мужской обуви по меркам, Москва</title>
+<title>Бретёр — сервис мужской обуви в Москве</title>
 <meta name="description" content="Шьём мужскую обувь по меркам ваших стоп и в вашем стиле. Удобство вы проверяете на пробной паре ещё до изготовления финальной. Москва.">
 <meta name="site-kind" content="other"><meta name="page-type" content="service">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Бретёр — обувь, к которой не приходится привыкать">
 <meta property="og:image" content="https://bretershop.ru/img/hero.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/editorial-v4.css">
 <link rel="canonical" href="https://bretershop.ru/">
 <meta property="og:url" content="https://bretershop.ru/">
@@ -51,25 +48,31 @@
 <main id="main">
 
 <!-- 1. Витрина (видео на весь экран) -->
-<section class="stage on-photo" id="top" data-analytics-section="top" data-enter aria-labelledby="h1">
-  <video class="hero-film" id="hero-film" autoplay muted loop playsinline preload="auto" poster="/img/atelier-hero-poster.jpg" aria-hidden="true"><source src="/media/atelier-hero.mp4" type="video/mp4"></video>
-  <div class="id hero-copy">
-    <div class="hero-identity"><img src="/img/breter-hero-logo.svg" alt="Бретёр" width="806" height="906"><p class="over">Ателье мужской обуви · Москва</p></div>
+<section class="stage on-photo" id="top" data-analytics-section="top" aria-labelledby="h1">
+  <picture class="hero-cover" aria-hidden="true">
+    <source media="(max-width: 1000px) and (orientation: portrait)" srcset="/img/atelier-hero-mobile.jpg">
+    <img src="/img/atelier-hero-poster.jpg" width="1280" height="720" alt="" fetchpriority="high">
+  </picture>
+  <video class="hero-film" id="hero-film" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+    <source media="(max-width: 1000px) and (orientation: portrait)" src="/media/atelier-hero-mobile.mp4" type="video/mp4">
+    <source src="/media/atelier-hero.mp4?v=2" type="video/mp4">
+  </video>
+  <div class="hero-copy">
+    <div class="hero-identity"><img src="/img/breter-hero-logo.svg" alt="Бретёр" width="806" height="906"><p class="over">Сервис мужской обуви · Москва</p></div>
     <h1 id="h1" class="hero-h">Обувь, к которой не приходится привыкать</h1>
     <p class="hero-p">Шьём по меркам ваших стоп и в вашем стиле. Удобство вы проверяете на пробной паре ещё до изготовления финальной.</p>
-    <div class="hero-row">
-      <a class="pill pill--white" href="#meet">Встретиться с мастером</a>
-      <nav class="cats" aria-label="Каталог по категориям">
-        <a class="pill-s" href="/catalog/#classic">Классика</a>
-        <a class="pill-s" href="/catalog/#boots">Ботинки</a>
-        <a class="pill-s" href="/catalog/#slipon">Лоферы</a>
-        <a class="pill-s" href="/catalog/#sneakers">Кроссовки</a>
-        <a class="pill-s" href="/catalog/#soft">Мягкая обувь</a>
-      </nav>
-    </div>
+    <a class="pill pill--white" href="#meet">Встретиться с мастером</a>
   </div>
-  <a class="vcap" href="/media/oxfords.mp4">Сценические оксфорды Александра Рамма <span aria-hidden="true">▷</span></a>
-  <button class="film-toggle" id="hero-film-toggle" type="button" aria-controls="hero-film" aria-label="Приостановить фоновое видео" hidden><span aria-hidden="true">Ⅱ</span></button>
+  <div class="hero-bottom">
+    <nav class="cats" aria-label="Каталог по категориям">
+      <a class="pill-s" href="/catalog/#classic">Классика</a>
+      <a class="pill-s" href="/catalog/#boots">Ботинки</a>
+      <a class="pill-s" href="/catalog/#slipon">Лоферы</a>
+      <a class="pill-s" href="/catalog/#sneakers">Кроссовки</a>
+      <a class="pill-s" href="/catalog/#soft">Мягкая обувь</a>
+    </nav>
+    <button class="film-toggle" id="hero-film-toggle" type="button" aria-controls="hero-film" aria-label="Воспроизвести фоновое видео" hidden><span aria-hidden="true">▷</span></button>
+  </div>
 </section>
 
 <!-- Перебивка -->
@@ -80,14 +83,14 @@
 <!-- 2. Что вы получаете -->
 <div class="chapters page">
   <section class="pair" id="get" data-analytics-section="get" aria-labelledby="h-get">
-    <div class="ph"><img src="/img/desert-boots.jpg" alt="Коричневые кожаные ботинки Бретёр со шнуровкой у новогодней ёлки" width="1280" height="960" loading="lazy"></div>
+    <div class="ph"><img src="/img/desert-boots.jpg" alt="Коричневые кожаные ботинки Бретёр со шнуровкой у новогодней ёлки" width="1280" height="960" loading="eager" decoding="async"></div>
     <div class="tx">
       <span class="chapter-pill">Что вы получаете</span>
       <h2 id="h-get" class="feature">Три вещи, которые создают комфорт</h2>
       <ul class="three">
         <li><b>Удобство вы проверяете заранее,</b><span>на пробной паре, а не после покупки.</span></li>
         <li><b>Вы получаете свой стиль, а не ассортимент магазина.</b><span>Модель можно выбрать из каталога, показать на фото или просто описать.</span></li>
-        <li><b>Следующие пары — без лишних встреч.</b><span>Ваши колодки хранятся в ателье.</span></li>
+        <li><b>Следующие пары — без лишних встреч.</b><span>Ваши колодки хранятся у мастера.</span></li>
       </ul>
     </div>
   </section>
@@ -107,10 +110,10 @@
     <details class="more"><summary>Подробнее<i></i></summary><div class="body"><p>Нам понадобилось 12 лет, чтобы полностью им овладеть. Его опыт мы соединили с современным сервисом.</p></div></details>
   </div>
   <ol class="m4">
-    <li><div class="f"><img src="/img/step1.webp" alt="Мастер снимает мерки" loading="lazy"></div><b>Замер.</b><span>Мастер снимает мерки с каждой стопы отдельно: правая и левая обычно различаются.</span></li>
-    <li><div class="f"><img src="/img/step2.webp" alt="Индивидуальная колодка и чертёж стоп" loading="lazy"></div><b>Колодки.</b><span>По вашим меркам строятся ваши колодки, точная форма ваших стоп. На них создаётся финальная пара.</span></li>
-    <li><div class="f"><img src="/img/step3.webp" alt="Пробная пара с разметкой мастера" loading="lazy"></div><b>Пробная пара.</b><span>Вы носите её в привычном ритме. Мастер вносит поправки, и вы примеряете новую пробную пару. Так добиваемся точности финальной.</span></li>
-    <li><div class="f"><img src="/img/step4.webp" alt="Готовая туфля на коробке ателье" loading="lazy"></div><b>Финальная пара.</b><span>Мастер шьёт её из выбранных вами материалов на колодках, которые вы уже проверили в носке.</span></li>
+    <li><div class="f"><img src="/img/step1.webp" alt="Мастер снимает мерки" loading="lazy" width="1250" height="834" decoding="async"></div><b>Замер.</b><span>Мастер снимает мерки с каждой стопы отдельно: правая и левая обычно различаются.</span></li>
+    <li><div class="f"><img src="/img/step2.webp" alt="Индивидуальная колодка и чертёж стоп" loading="lazy" width="1250" height="833" decoding="async"></div><b>Колодки.</b><span>По вашим меркам строятся ваши колодки, точная форма ваших стоп. На них создаётся финальная пара.</span></li>
+    <li><div class="f"><img src="/img/step3.webp" alt="Пробная пара с разметкой мастера" loading="lazy" width="1250" height="834" decoding="async"></div><b>Пробная пара.</b><span>Вы носите её в привычном ритме. Мастер вносит поправки, и вы примеряете новую пробную пару. Так добиваемся точности финальной.</span></li>
+    <li><div class="f"><img src="/img/step4.webp" alt="Готовая туфля на фирменной коробке" loading="lazy" width="1280" height="720" decoding="async"></div><b>Финальная пара.</b><span>Мастер шьёт её из выбранных вами материалов на колодках, которые вы уже проверили в носке.</span></li>
   </ol>
 </section>
 
@@ -123,7 +126,7 @@
     <details class="more"><summary>Подробнее<i></i></summary><div class="body"><p>Вместе с Григорием Перевезенцевым, кинезиологом и неврологом, мы изучаем форму стоп и их движение в динамике. Это позволяет строить индивидуальные колодки и при необходимости встраивать в обувь индивидуальные стельки.</p><p><a class="textlink" href="https://ru.ohi-s.com/social/profile/205082/">О Григории Перевезенцеве ↗</a></p></div></details>
   </div>
   <figure class="small-ph">
-    <img src="/img/handshake.webp" alt="Алексей Гришин и Григорий Перевезенцев пожимают руки" loading="lazy">
+    <img src="/img/handshake.webp" alt="Алексей Гришин и Григорий Перевезенцев пожимают руки" loading="lazy" width="1448" height="1086" decoding="async">
     <figcaption>Алексей Гришин, основатель «Бретёр», и Григорий Перевезенцев</figcaption>
   </figure>
 </section>
@@ -144,7 +147,7 @@
   <div class="cols2">
     <div class="col col--field">
       <h3 class="invite">Как это делалось</h3>
-      <video class="fitting-film" id="fitting-film" autoplay muted loop playsinline controls preload="metadata" aria-label="Примерка сценических оксфордов Александра Рамма">
+      <video class="fitting-film" id="fitting-film" muted loop playsinline controls preload="none" poster="/img/oxfords-fitting-poster.jpg" aria-label="Примерка сценических оксфордов Александра Рамма">
         <source src="/media/oxfords.mp4" type="video/mp4">
         <a href="/media/oxfords.mp4">Смотреть видео примерки</a>
       </video>
@@ -157,7 +160,7 @@
         <a href="/media/final-fitting.mp4">Смотреть видеоотзыв Александра</a>
       </video>
       <p class="quote">«Она просто как родная, как домашние тапочки, скажем так».</p>
-      <a class="review" href="https://yandex.ru/maps/org/bretyor/160133078554/reviews/?reviews%5BpublicId%5D=4rmndrkxgqvzw2dd15ywp0rc58&amp;reviews%5BreviewId%5D=96aGX-JfGV9yQR9-EBORoEfrvUALemHF" target="_blank" rel="noopener"><img src="/img/review-card.png" alt="Отзыв Александра Р. на Яндекс Картах" loading="lazy" width="1120" height="360"><span>Отзыв на Яндекс Картах<svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M6 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
+      <a class="review" href="https://yandex.ru/maps/org/bretyor/160133078554/reviews/?reviews%5BpublicId%5D=4rmndrkxgqvzw2dd15ywp0rc58&amp;reviews%5BreviewId%5D=96aGX-JfGV9yQR9-EBORoEfrvUALemHF" target="_blank" rel="noopener"><img src="/img/review-card.png" alt="Отзыв Александра Р. на Яндекс Картах" loading="lazy" width="1120" height="360" decoding="async"><span>Отзыв на Яндекс Картах<svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M6 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
     </div>
   </div>
   <div class="acts"><a class="pill" href="https://www.zaryadyehall.ru/broadcasts/classics/8181/" target="_blank" rel="noopener">Смотреть концерт в «Зарядье» ↗</a></div>
@@ -169,10 +172,10 @@
   <h2 id="h-index" class="feature" style="max-width:14em;margin:0 auto">Какую пару вы хотите носить?</h2>
   <p class="support" style="margin:20px auto 50px;max-width:560px">Выберите модель из каталога, пришлите фото или просто скажите, куда собираетесь её носить. Мастер предложит варианты.</p>
   <div class="wrapx">
-    <img class="cut cut1" src="/img/life/cut-oxford.webp" alt="" aria-hidden="true">
-    <img class="cut cut2 product-shot" style="--shoe-mask:url(/assets/model-shapes/slipon-02.svg)" src="/img/models/slipon-02.webp" alt="" aria-hidden="true">
-    <img class="cut cut3 product-shot" style="--shoe-mask:url(/assets/model-shapes/classic-04.svg)" src="/img/models/classic-04.webp" alt="" aria-hidden="true">
-    <img class="cut cut4" src="/img/life/cut-boot.webp" alt="" aria-hidden="true">
+    <img class="cut cut1" src="/img/models/thumb/classic-07.webp" alt="" aria-hidden="true" width="720" height="540" decoding="async" loading="lazy">
+    <img class="cut cut2" src="/img/models/thumb/slipon-02.webp" alt="" aria-hidden="true" width="720" height="540" decoding="async" loading="lazy">
+    <img class="cut cut3" src="/img/models/thumb/classic-04.webp" alt="" aria-hidden="true" width="720" height="540" decoding="async" loading="lazy">
+    <img class="cut cut4" src="/img/models/thumb/boots-02.webp" alt="" aria-hidden="true" width="720" height="540" decoding="async" loading="lazy">
     <ul>
       <li><a class="category" href="/catalog/#boots">Ботинки</a></li>
       <li><a class="category" href="/catalog/#classic">Дерби</a></li>
@@ -187,24 +190,24 @@
 <section class="social page" aria-labelledby="h-social">
   <p id="h-social" class="interlude-t">Легче, чем купить в магазине.</p>
   <div class="squares">
-    <div><img src="/img/life/stone-tassel.webp" alt="Бордовые лоферы с кисточками на каменной плитке" loading="lazy"></div>
-    <div><img src="/img/life/home-sneakers.webp" alt="Кожаные кроссовки ручной работы в интерьере" loading="lazy"></div>
-    <div><img src="/img/life/soft-home.webp" alt="Мягкая обувь дома" loading="lazy"></div>
-    <div><img src="/img/loafers-olive.webp" alt="Оливковые лоферы в ателье" loading="lazy"></div>
+    <div><img src="/img/life/stone-tassel.webp" alt="Бордовые лоферы с кисточками на каменной плитке" loading="lazy" width="1536" height="764" decoding="async"></div>
+    <div><img src="/img/life/home-sneakers.webp" alt="Кожаные кроссовки ручной работы в интерьере" loading="lazy" width="2000" height="996" decoding="async"></div>
+    <div><img src="/img/life/soft-home.webp" alt="Мягкая обувь дома" loading="lazy" width="1024" height="508" decoding="async"></div>
+    <div><img src="/img/loafers-olive.webp" alt="Оливковые лоферы в мастерской" loading="lazy" width="1350" height="901" decoding="async"></div>
   </div>
 </section>
 
 <!-- 7. Повторный заказ -->
 <div class="chapters page">
   <section class="pair flip" id="repeat" data-analytics-section="repeat" aria-labelledby="h-repeat">
-    <div class="ph"><img src="/img/life/stairs-patina.webp" alt="Оксфорды с патиной на мраморной лестнице" loading="lazy"></div>
+    <div class="ph"><img src="/img/life/stairs-patina.webp" alt="Оксфорды с патиной на мраморной лестнице" loading="lazy" width="1500" height="1000" decoding="async"></div>
     <div class="tx">
       <span class="chapter-pill">Повторный заказ</span>
       <h2 id="h-repeat" class="feature">Ваша колодка сохраняется навсегда</h2>
       <p class="small">для работы с вами на всю жизнь</p>
-      <p class="support">Каждая колодка и все поправки к ней хранятся в ателье.</p>
+      <p class="support">Каждая колодка и все поправки к ней хранятся у мастера.</p>
       <details class="more"><summary>Подробнее<i></i></summary><div class="body"><p>Если новую модель можно сшить на уже проверенной колодке, весь путь заново проходить не нужно. Для другого фасона мастер построит новую колодку, и она тоже останется вашей.</p></div></details>
-      <p class="small-t">Сергей заказал семь пар за полтора года. Его колодки хранятся в ателье. <a class="textlink" href="https://yandex.ru/maps/org/bretyor/160133078554/reviews/?reviews%5BpublicId%5D=hka3q9qx0rhayuh2fv9ww4xxhw&amp;reviews%5BreviewId%5D=LUZ9BwNj9sU3ewkxSGmFpYB9kkiJZq" target="_blank" rel="noopener">Прочитать отзыв Сергея ↗</a></p>
+      <p class="small-t">Сергей заказал семь пар за полтора года. Его колодки хранятся у мастера. <a class="textlink" href="https://yandex.ru/maps/org/bretyor/160133078554/reviews/?reviews%5BpublicId%5D=hka3q9qx0rhayuh2fv9ww4xxhw&amp;reviews%5BreviewId%5D=LUZ9BwNj9sU3ewkxSGmFpYB9kkiJZq" target="_blank" rel="noopener">Прочитать отзыв Сергея ↗</a></p>
     </div>
   </section>
 </div>
@@ -229,11 +232,11 @@
 <section class="meet page inv" id="meet" data-analytics-section="meet" aria-labelledby="h-meet">
   <div class="head">
     <span class="chapter-pill">Встреча</span>
-    <h2 id="h-meet" class="feature">У вас или в ателье</h2>
+    <h2 id="h-meet" class="feature">У вас или в сервисе</h2>
   </div>
   <div class="geo">
     <a class="target" href="#zayavka" data-format="home"><span><span class="lead">У вас.</span><small>Мастер приедет домой или в офис в удобное время. Он привезёт образцы, снимет мерки и посмотрит обувь, которую вы носите сейчас.</small><em>Пригласить мастера</em></span></a>
-    <a class="target circle" href="#zayavka" data-format="atelier"><span><span class="lead">В ателье.</span><small>Готовые пары, материалы и мастерская ручной работы. Мерки мастер снимет там же.</small><em>Прийти в ателье</em></span></a>
+    <a class="target circle" href="#zayavka" data-format="atelier"><span><span class="lead">В сервисе.</span><small>Готовые пары, материалы и мастерская ручной работы. Мерки мастер снимет там же.</small><em>Прийти в сервис</em></span></a>
   </div>
   <p class="support meet-note">Встреча ни к чему не обязывает. Мастер снимет мерки, предложит решения, назовёт стоимость и срок. Оплата — только когда вы решите заказывать.</p>
   <div class="after-steps">
@@ -252,7 +255,7 @@
       <p class="support">Оставьте имя и телефон. Мастер свяжется с вами выбранным способом и договорится о времени.</p>
       <p class="support">Платить за встречу не нужно.</p>
     </div>
-    <noscript><style>.request .rq{display:none}</style><p>Для записи позвоните в ателье <a href="tel:+74991134747">+7 (499) 113-47-47</a>.</p></noscript>
+    <noscript><style>.request .rq{display:none}</style><p>Для записи позвоните в сервис <a href="tel:+74991134747">+7 (499) 113-47-47</a>.</p></noscript>
     <form class="rq mf-excluded ym-hide-content ym-disable-submit" novalidate method="post" action="/api/meeting-request">
       <p id="rq-model" hidden></p>
       <div class="fld"><label for="rq-name">Как к вам обращаться</label><input class="ym-disable-keys mf-excluded" id="rq-name" name="name" maxlength="100" type="text" autocomplete="name" required><p class="err" id="rq-name-err" hidden>Напишите, пожалуйста, имя</p></div>
@@ -261,7 +264,7 @@
         <div class="choice"><label><input class="ym-disable-keys mf-excluded" type="radio" name="contact" value="Звонок" checked><span>Звонок</span></label><label><input class="ym-disable-keys mf-excluded" type="radio" name="contact" value="WhatsApp"><span>WhatsApp</span></label><label><input class="ym-disable-keys mf-excluded" type="radio" name="contact" value="Telegram"><span>Telegram</span></label><label><input class="ym-disable-keys mf-excluded" type="radio" name="contact" value="MAX"><span>MAX</span></label></div>
       </fieldset>
       <fieldset class="fld"><legend>Где встретиться</legend>
-        <div class="choice"><label><input class="ym-disable-keys mf-excluded" type="radio" name="format" value="home"><span>У вас</span></label><label><input class="ym-disable-keys mf-excluded" type="radio" name="format" value="atelier"><span>В ателье</span></label><label><input class="ym-disable-keys mf-excluded" type="radio" name="format" value="later" checked><span>Решу позже</span></label></div>
+        <div class="choice"><label><input class="ym-disable-keys mf-excluded" type="radio" name="format" value="home"><span>У вас</span></label><label><input class="ym-disable-keys mf-excluded" type="radio" name="format" value="atelier"><span>В сервисе</span></label><label><input class="ym-disable-keys mf-excluded" type="radio" name="format" value="later" checked><span>Решу позже</span></label></div>
       </fieldset>
       <div class="fld"><label for="rq-note">Что вас интересует <small>— необязательно</small></label><textarea class="ym-disable-keys mf-excluded" id="rq-note" name="note" maxlength="1000" rows="3" placeholder="Например: ботинки на зиму, болит косточка"></textarea></div>
       <label class="agree"><input class="ym-disable-keys mf-excluded" type="checkbox" name="agree" required><span>Даю <a href="/legal/consent-booking.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю <a href="/legal/privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a></span></label>
@@ -282,7 +285,7 @@
   <div class="up"><div class="idm" aria-hidden="true">Бретёр</div></div>
   <div class="down">
     <nav class="cols" aria-label="Разделы">
-      <div><p>Ателье</p><ul>
+      <div><p>Сервис мужской обуви</p><ul>
         <li><a href="/catalog/">Каталог</a></li>
         <li><a href="/#prices">Стоимость пошива</a></li>
         <li><a href="/#zayavka">Запись на встречу</a></li>
@@ -294,9 +297,8 @@
       </ul></div>
     </nav>
   </div>
-  <div class="fine"><span>© Бретёр · Ателье мужской обуви · Москва</span><span>Основатель — Алексей Гришин</span></div>
+  <div class="fine"><span>© Бретёр · Сервис мужской обуви · Москва</span><span>Основатель — Алексей Гришин</span></div>
 </footer>
-<nav class="live-channels" aria-label="Каналы Бретёр Live"><span>Бретёр Live</span><a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-messenger="telegram" data-analytics-button="dock_telegram">Telegram</a><a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-messenger="max" data-analytics-button="dock_max">MAX</a></nav>
 <aside class="cookie-notice" aria-label="Файлы cookie" hidden><span>Мы используем <a href="/legal/cookies.html">файлы cookie</a>.</span><button type="button" data-cookie-ok>ОК</button></aside>
 
 <script>

@@ -3,7 +3,7 @@ import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { categories, pairs } from '../assets/pairs.mjs';
 
-const formats = new Map([['home','У заказчика'],['atelier','В ателье'],['later','Решит позже']]);
+const formats = new Map([['home','У заказчика'],['atelier','В сервисе'],['later','Решит позже']]);
 const channels = new Set(['Звонок','WhatsApp','Telegram','MAX']);
 const source = 'UC_A3D87T';
 const originator = 'BRETER_SITE_MEETING';

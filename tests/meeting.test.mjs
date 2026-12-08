@@ -42,14 +42,17 @@ test('every card sends its own model, category and contact choice',async()=>{
   const html=await readFile(new URL('../catalog.html',import.meta.url),'utf8');
   const keys=Array.from(html.matchAll(/<button[^>]+data-pair="([a-z]+-\d+)"[^>]*>/g),m=>m[1]);
   assert.deepEqual(keys.sort(),Object.keys(pairs).sort());
-  const photos=Array.from(html.matchAll(/href="\/img\/models\/([a-z]+-\d+)\.webp" data-photo="\1"/g),m=>m[1]);
+  const photos=Array.from(html.matchAll(/href="\/img\/models\/([a-z]+-\d+)\.webp(?:\?[^"]*)?" data-photo="\1"/g),m=>m[1]);
   assert.deepEqual(photos.sort(),keys);
+  const thumbnails=Array.from(html.matchAll(/src="\/img\/models\/thumb\/([a-z]+-\d+)\.webp"/g),m=>m[1]);
+  assert.deepEqual(thumbnails.sort(),keys);
   assert.match(html,/id="model-request"[\s\S]+?action="\/api\/meeting-request"/);
   assert.equal((html.match(/class="catalog-channel" href="https:\/\/t\.me\/\+DP8rJ5GLBr44MzIy"/g)||[]).length,5);
   for(const key of keys) {
     const fields=leadFields(sample({pair:key,campaign:{utm_campaign:'test'}}));
     assert.ok(fields.TITLE.includes(pairs[key]));
     assert.ok(fields.COMMENTS.includes('Код модели: '+key));
+    assert.ok(fields.COMMENTS.includes('Формат встречи: В сервисе'));
     assert.ok(fields.COMMENTS.includes('Не звонить: да'));
     assert.equal(fields.UTM_CAMPAIGN,'test');
     assert.equal(fields.SOURCE_ID,'UC_A3D87T');

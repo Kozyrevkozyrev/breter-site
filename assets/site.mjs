@@ -40,17 +40,54 @@ if (heroFilm) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let requested = !motion.matches;
   let inView = true;
+  let framePending = false;
+  let mediaFailed = Boolean(heroFilm.error) || (heroFilm.networkState === 3 && Boolean(heroFilm.currentSrc));
+  const showFrame = () => {
+    if (!heroFilm.paused && !heroFilm.error && heroFilm.readyState >= 2) heroFilm.classList.add('has-frame');
+  };
+  const awaitFrame = () => {
+    if (framePending || heroFilm.classList.contains('has-frame')) return;
+    if (heroFilm.requestVideoFrameCallback) {
+      framePending = true;
+      heroFilm.requestVideoFrameCallback(() => { framePending = false; showFrame(); });
+    } else if (heroFilm.currentTime > 0) {
+      showFrame();
+    }
+  };
+  for (const name of ['playing','timeupdate']) heroFilm.addEventListener(name, awaitFrame);
+  for (const name of ['emptied','waiting']) {
+    heroFilm.addEventListener(name, () => heroFilm.classList.remove('has-frame'));
+  }
+  function showCoverOnError() {
+    mediaFailed = true;
+    requested = false;
+    heroFilm.classList.remove('has-frame');
+    heroFilm.pause();
+    syncButton();
+  }
+  heroFilm.addEventListener('error', showCoverOnError);
+  heroFilm.querySelector('source:last-child').addEventListener('error', showCoverOnError);
   const update = () => {
-    if (requested && inView && !document.hidden) heroFilm.play().catch(syncButton);
+    if (requested && !mediaFailed && inView && !document.hidden) heroFilm.play().then(awaitFrame,syncButton);
     else heroFilm.pause();
     syncButton();
   };
   function syncButton() {
-    toggle.setAttribute('aria-label', heroFilm.paused ? 'Воспроизвести фоновое видео' : 'Приостановить фоновое видео');
-    toggle.firstElementChild.textContent = heroFilm.paused ? '▷' : 'Ⅱ';
+    const showPlay = heroFilm.paused || mediaFailed;
+    toggle.setAttribute('aria-label', showPlay ? 'Воспроизвести фоновое видео' : 'Приостановить фоновое видео');
+    toggle.firstElementChild.textContent = showPlay ? '▷' : 'Ⅱ';
   }
   toggle.hidden = false;
-  toggle.addEventListener('click', () => { requested = heroFilm.paused; update(); });
+  toggle.addEventListener('click', () => {
+    const retry = mediaFailed || Boolean(heroFilm.error) || heroFilm.networkState === 3;
+    requested = heroFilm.paused || retry;
+    if (retry) {
+      mediaFailed = false;
+      framePending = false;
+      heroFilm.load();
+    }
+    update();
+  });
   heroFilm.addEventListener('play', syncButton);
   heroFilm.addEventListener('pause', syncButton);
   motion.addEventListener('change', () => { requested = !motion.matches; update(); });
@@ -86,11 +123,6 @@ const reviewFilm = document.querySelector('.review-film');
 reviewFilm?.addEventListener('play', () => { reviewFilm.classList.add('started'); }, {once:true});
 
 const category = key => key === 'slipon' ? 'loafers' : key;
-const dock = document.querySelector('.live-channels');
-const requestForm = document.getElementById('zayavka');
-if (dock && requestForm && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {dock.hidden = entry.isIntersecting;}).observe(requestForm);
-}
 for (const a of document.querySelectorAll('a[href]')) {
   if (a.dataset.analytics) continue;
   const url = new URL(a.href);

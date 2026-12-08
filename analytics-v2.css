@@ -22,6 +22,3 @@
   background: #171b1b; color: #fff; border: 0; border-radius: 8px;
   min-height: 44px; min-width: 44px; font: inherit; cursor: pointer;
 }
-@media (max-width: 760px) {
-  .cookie-notice { bottom: calc(82px + env(safe-area-inset-bottom)); }
-}

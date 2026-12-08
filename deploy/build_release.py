@@ -63,7 +63,7 @@ def build(source, legacy, target, commit):
             parent = '<a href="/">Главная</a>'
         elif item["kind"] == "article" and re.fullmatch(r"/journal/[a-z0-9-]+/", path):
             file = source / "content/journal" / (path.split("/")[2] + ".html")
-            parent = '<a href="/journal/">Журнал ателье</a>'
+            parent = '<a href="/journal/">Журнал сервиса «Бретёр»</a>'
             if item["listed"]:
                 published.append(path)
         else:
@@ -72,8 +72,8 @@ def build(source, legacy, target, commit):
                   file.read_text(encoding="utf-8"), parent, item.get("listed", True))
     links = "\n".join('<li><a href="' + escape(item["path"]) + '">' + escape(item["title"]) + "</a></li>"
                       for item in all_articles)
-    editorial("/journal/", "Журнал ателье", "Статьи Бретёр о посадке обуви, моделях и работе мастерской.",
-              "journal", '<h1>Журнал ателье</h1><ul class="journal-index">' + links + "</ul>",
+    editorial("/journal/", "Журнал сервиса", "Статьи Бретёр о посадке обуви, моделях и работе мастерской.",
+              "journal", '<h1>Журнал сервиса «Бретёр»</h1><ul class="journal-index">' + links + "</ul>",
               '<a href="/">Главная</a>')
     editorial("/404.html", "Страница не найдена", "", "other",
               '<h1>Страница не найдена</h1><p><a href="/catalog/">Открыть каталог обуви</a></p>',
