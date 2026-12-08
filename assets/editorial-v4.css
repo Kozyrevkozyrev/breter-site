@@ -239,16 +239,20 @@ details.more .body p+p{margin-top:.7em}
 
 /* ---------- 5. Указатель категорий с вырезками ---------- */
 .index{padding:140px 0 120px;text-align:center;overflow:hidden}
-.index .wrapx{position:relative;width:min(770px,100%);margin:0 auto}
+.index .wrapx{
+  position:relative;width:min(770px,100%);margin:0 auto;
+  /* Отступ страницы в координатах центрированного списка. */
+  --photo-edge:calc(50% - 50vw + var(--g));
+}
 .index ul{list-style:none;display:grid;gap:15px;position:relative;z-index:2}
 .index a{text-decoration:none;display:inline-block;transition:opacity .2s}
 .index a:hover{opacity:.55}
 .index a sup{font-family:var(--sans);font-size:18px;letter-spacing:0;vertical-align:top;margin-left:6px;position:relative;top:.2em}
-.cut{position:absolute;z-index:1;mix-blend-mode:multiply;pointer-events:none}
-.cut1{width:clamp(110px,17vw,235px);left:-22%;top:-6%;transform:rotate(-12deg)}
-.cut2{width:clamp(90px,13vw,190px);right:-20%;top:20%;transform:rotate(9deg)}
-.cut3{width:clamp(80px,11vw,160px);left:-14%;top:58%;transform:rotate(6deg)}
-.cut4{width:clamp(90px,12vw,170px);right:-16%;bottom:-6%;transform:rotate(-8deg)}
+.cut{position:absolute;height:auto;z-index:1;mix-blend-mode:multiply;pointer-events:none}
+.cut1{width:clamp(110px,17vw,235px);left:max(-22%,var(--photo-edge));top:-6%;transform:rotate(-12deg)}
+.cut2{width:clamp(90px,13vw,190px);right:max(-20%,var(--photo-edge));top:20%;transform:rotate(9deg)}
+.cut3{width:clamp(80px,11vw,160px);left:max(-14%,var(--photo-edge));top:58%;transform:rotate(6deg)}
+.cut4{width:clamp(90px,12vw,170px);right:max(-16%,var(--photo-edge));bottom:-6%;transform:rotate(-8deg)}
 .stamp{position:absolute;z-index:3;right:6%;top:-56px;width:96px;height:96px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1.15;transform:rotate(-14deg);background:var(--canvas)}
 .index .acts{margin-top:40px;display:flex;justify-content:center}
 
@@ -361,8 +365,9 @@ details.more .body p+p{margin-top:.7em}
   .geo{gap:30px}
   .target{width:min(340px,100%);padding:30px}
   .index .wrapx{width:100%}
-  .cut1{left:-6%;top:-8%}.cut2{right:-6%}.cut3{left:-4%}.cut4{right:-4%}
-  .cut{opacity:.9;width:84px!important}
+  .cut{opacity:.9;width:clamp(50px,16vw,84px)}
+  .cut1,.cut3{left:0}.cut2,.cut4{right:0}
+  .cut1{top:0}.cut2{top:12%}.cut3,.cut4{top:40%}.cut4{bottom:auto}
   .stamp{width:80px;height:80px;font-size:12px;right:0;top:-40px}
   .grid3{grid-template-columns:1fr}
   .feature-tile{grid-column:auto;min-height:320px}
