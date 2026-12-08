@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { categories, pairs } from '../assets/pairs.mjs';
 
@@ -93,6 +94,6 @@ export function meetingServer(crm) {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   meetingServer(crmClient(process.env.BITRIX24_WEBHOOK_URL)).listen(Number(process.env.PORT || 4175),'127.0.0.1');
 }

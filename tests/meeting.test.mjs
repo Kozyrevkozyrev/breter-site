@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {mkdtemp,symlink,rm} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:net';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {leadFields,meetingServer} from '../server/meeting.mjs';
 import {pairs} from '../assets/pairs.mjs';
 
@@ -9,6 +15,29 @@ function sample(overrides={}) {
   return {requestId:randomUUID(),name:'Тест',phone:'+7 (000) 000-00-00',contact:'MAX',format:'atelier',
     note:'Тестовая заявка',pair:'boots-02',consent:true,...overrides};
 }
+test('the service starts through the active release directory symlink',async t=>{
+  const scratch=await mkdtemp(path.join(tmpdir(),'breter-meeting-test-'));
+  const current=path.join(scratch,'current');
+  await symlink(fileURLToPath(new URL('..',import.meta.url)),current,'junction');
+  t.after(()=>rm(scratch,{recursive:true,force:true}));
+  const socket=createServer();
+  await new Promise(resolve=>socket.listen(0,'127.0.0.1',resolve));
+  const port=socket.address().port;
+  await new Promise(resolve=>socket.close(resolve));
+  const child=spawn(process.execPath,[path.join(current,'server','meeting.mjs')],{
+    env:{...process.env,PORT:String(port),BITRIX24_WEBHOOK_URL:'https://breter.bitrix24.ru/rest/1/test-placeholder/'},stdio:'ignore'});
+  t.after(()=>child.kill());
+  for(let attempt=0;attempt<30;attempt++){
+    if(child.exitCode!==null) assert.fail('Service stopped before listening');
+    try{
+      const r=await fetch('http://127.0.0.1:'+port+'/api/meeting-request');
+      assert.equal(r.status,405);
+      return;
+    }catch(e){if(!(e instanceof TypeError))throw e;}
+    await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  assert.fail('Timed out waiting for the service');
+});
 test('every card sends its own model, category and contact choice',async()=>{
   const html=await readFile(new URL('../catalog.html',import.meta.url),'utf8');
   const keys=Array.from(html.matchAll(/href="\/\?pair=([a-z]+-\d+)#zayavka" data-pair="\1"/g),m=>m[1]);
