@@ -20,101 +20,278 @@
 <link rel="stylesheet" href="/analytics-v2.css">
 <script defer src="/analytics-v2.js"></script>
 <script type="module" src="/assets/site.mjs"></script>
+<script type="module" src="/assets/meeting.mjs"></script>
 </head>
 <body id="top" data-page-type="catalog" data-page-path="/catalog/" data-metrica="113166068">
 <a class="skip" href="#main">К содержанию</a>
 <header class="nav" id="nav">
-  <div class="l"><button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open"><i></i>Меню</button><a class="t" href="/catalog/">Каталог</a></div>
-  <a class="mark" href="/">Бретёр</a>
-  <div class="r"><a class="t" href="/#method">Метод</a><a class="pill-s pill-s--fill" href="/#meet">Встретиться</a></div>
+  <div class="l">
+    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open"><i aria-hidden="true"></i>Меню</button>
+    <a class="t" href="/catalog/">Каталог</a>
+  </div>
+  <a class="mark" href="/" aria-label="Бретёр — главная">Бретёр</a>
+  <div class="r">
+    <a class="nav-phone" href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="header" data-analytics-button="header_phone">+7 (499) 113-47-47</a>
+    <a class="nav-book pill-s pill-s--fill" href="/#zayavka">Встретиться</a>
+  </div>
 </header>
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Разделы сайта">
-  <div class="head"><span style="font-family:var(--serif);font-size:30px">Бретёр</span><button class="pill-s" type="button" id="menu-close" style="border-color:#fff;color:#fff">Закрыть</button></div>
-  <ol><li><a href="/#get">Что вы получаете</a></li><li><a href="/#method">Метод</a></li><li><a href="/#motion">Стопа в движении</a></li><li><a href="/#story">История клиента</a></li><li><a href="/#models">Модели</a></li><li><a href="/#repeat">Повторный заказ</a></li><li><a href="/#meet">Встреча</a></li><li><a href="/catalog/">Весь каталог</a></li></ol>
-</div>
+<dialog class="menu" id="menu" aria-label="Разделы сайта">
+  <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close">Закрыть</button></div>
+  <nav aria-label="Меню сайта"><ul>
+    <li><a href="/catalog/">Каталог</a></li>
+    <li><a href="/#prices">Стоимость пошива</a></li>
+    <li><a href="/#zayavka">Запись на встречу</a></li>
+    <li><a href="#contact-info">Контакты</a></li>
+  </ul></nav>
+</dialog>
+
 <main id="main" class="cat-main page">
   <div class="cat-head">
     <h1>/Каталог</h1>
-    <p class="support">41 модель. Нажмите на модель, чтобы обсудить её с мастером. Не нашли свою — пришлите фото или опишите словами.</p>
+    <p class="support">41 модель. Нажмите на фото, чтобы рассмотреть пару крупнее.</p>
   </div>
   <div class="cat-wrap">
     <nav class="rail" aria-label="Категории">
       <p>Категории</p>
       <a href="#classic">Классика<span>10</span></a>
       <a href="#boots">Ботинки<span>10</span></a>
-      <a href="#slipon">Без шнурков<span>9</span></a>
+      <a href="#slipon">Лоферы<span>9</span></a>
       <a href="#sneakers">Кроссовки<span>10</span></a>
       <a href="#soft">Мягкая обувь<span>2</span></a>
       <a class="pill-s pill-s--fill" href="/#zayavka">Встретиться с мастером</a>
     </nav>
     <div>
       <section class="cgroup" id="classic" data-analytics-section="classic" aria-labelledby="h-classic">
-        <div class="gh"><h2 id="h-classic">Классика</h2><p>Оксфорды, дерби, броги · 10 моделей</p><div class="catalog-tools"><a href="/catalog/classic/">Подробнее о разделе</a> <a href="/downloads/Breter-Classic-2026.pdf" download data-pdf="classic">Скачать каталог в PDF</a></div></div>
+        <div class="gh"><h2 id="h-classic">Классика</h2><p>Оксфорды, дерби, броги · 10 моделей</p><a class="catalog-channel" href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="catalog" data-analytics-messenger="telegram" data-analytics-category="classic" data-analytics-purpose="catalog" data-analytics-button="classic_full_catalog">Посмотреть полный каталог</a></div>
         <div class="grid3">
-          <a class="product" id="classic-01" href="/?pair=classic-01#zayavka" data-pair="classic-01"><span class="f"><img src="/img/models/classic-01.webp" alt="Классика: Цельнокроеные броги" loading="lazy"></span><span class="n">Цельнокроеные броги</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="classic-02" href="/?pair=classic-02#zayavka" data-pair="classic-02"><span class="f"><img src="/img/models/classic-02.webp" alt="Классика: Оксфорды бордо" loading="lazy"></span><span class="n">Оксфорды бордо</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="classic-03" href="/?pair=classic-03#zayavka" data-pair="classic-03"><span class="f"><img src="/img/models/classic-03.webp" alt="Классика: Рыжие цельнокроеные" loading="lazy"></span><span class="n">Рыжие цельнокроеные</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <div class="feature-tile" aria-hidden="true"><img src="/img/life/stairs-black.webp" alt="" loading="lazy"><b>Классика</b><span class="oval">на мраморе</span></div>
-          <a class="product" id="classic-04" href="/?pair=classic-04#zayavka" data-pair="classic-04"><span class="f"><img src="/img/models/classic-04.webp" alt="Классика: Оксфорды с патиной" loading="lazy"></span><span class="n">Оксфорды с патиной</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="classic-05" href="/?pair=classic-05#zayavka" data-pair="classic-05"><span class="f"><img src="/img/models/classic-05.webp" alt="Классика: Броги из зернистой кожи" loading="lazy"></span><span class="n">Броги из зернистой кожи</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="classic-06" href="/?pair=classic-06#zayavka" data-pair="classic-06"><span class="f"><img src="/img/models/classic-06.webp" alt="Классика: Серые с патиной" loading="lazy"></span><span class="n">Серые с патиной</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="classic-07" href="/?pair=classic-07#zayavka" data-pair="classic-07"><span class="f"><img src="/img/models/classic-07.webp" alt="Классика: Синие полуброги" loading="lazy"></span><span class="n">Синие полуброги</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="classic-08" href="/?pair=classic-08#zayavka" data-pair="classic-08"><span class="f"><img src="/img/models/classic-08.webp" alt="Классика: Чёрные дерби" loading="lazy"></span><span class="n">Чёрные дерби</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="classic-09" href="/?pair=classic-09#zayavka" data-pair="classic-09"><span class="f"><img src="/img/models/classic-09.webp" alt="Классика: Дерби-броги" loading="lazy"></span><span class="n">Дерби-броги</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="classic-10" href="/?pair=classic-10#zayavka" data-pair="classic-10"><span class="f"><img src="/img/models/classic-10.webp" alt="Классика: Коньячные дерби" loading="lazy"></span><span class="n">Коньячные дерби</span><span class="a"><span class="attr">Классика</span><span class="attr">Обсудить с мастером →</span></span></a>
+          <article class="product" id="classic-01" style="--shoe-mask:url(/assets/model-shapes/classic-01.svg)">
+            <a class="f photo-open" href="/img/models/classic-01.webp" data-photo="classic-01" aria-label="Увеличить фото: Цельнокроеные броги"><img class="product-shot" src="/img/models/classic-01.webp" alt="Цельнокроеные броги" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Цельнокроеные броги</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-01" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="classic-02" style="--shoe-mask:url(/assets/model-shapes/classic-02.svg)">
+            <a class="f photo-open" href="/img/models/classic-02.webp" data-photo="classic-02" aria-label="Увеличить фото: Оксфорды бордо"><img class="product-shot" src="/img/models/classic-02.webp" alt="Оксфорды бордо" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Оксфорды бордо</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-02" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="classic-03" style="--shoe-mask:url(/assets/model-shapes/classic-03.svg)">
+            <a class="f photo-open" href="/img/models/classic-03.webp" data-photo="classic-03" aria-label="Увеличить фото: Рыжие цельнокроеные"><img class="product-shot" src="/img/models/classic-03.webp" alt="Рыжие цельнокроеные" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Рыжие цельнокроеные</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-03" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+
+          <article class="product" id="classic-04" style="--shoe-mask:url(/assets/model-shapes/classic-04.svg)">
+            <a class="f photo-open" href="/img/models/classic-04.webp" data-photo="classic-04" aria-label="Увеличить фото: Оксфорды с патиной"><img class="product-shot" src="/img/models/classic-04.webp" alt="Оксфорды с патиной" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Оксфорды с патиной</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-04" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="classic-05" style="--shoe-mask:url(/assets/model-shapes/classic-05.svg)">
+            <a class="f photo-open" href="/img/models/classic-05.webp" data-photo="classic-05" aria-label="Увеличить фото: Броги из зернистой кожи"><img class="product-shot" src="/img/models/classic-05.webp" alt="Броги из зернистой кожи" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Броги из зернистой кожи</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-05" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="classic-06" style="--shoe-mask:url(/assets/model-shapes/classic-06.svg)">
+            <a class="f photo-open" href="/img/models/classic-06.webp" data-photo="classic-06" aria-label="Увеличить фото: Серые с патиной"><img class="product-shot" src="/img/models/classic-06.webp" alt="Серые с патиной" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Серые с патиной</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-06" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="classic-07" style="--shoe-mask:url(/assets/model-shapes/classic-07.svg)">
+            <a class="f photo-open" href="/img/models/classic-07.webp" data-photo="classic-07" aria-label="Увеличить фото: Синие полуброги"><img class="product-shot" src="/img/models/classic-07.webp" alt="Синие полуброги" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Синие полуброги</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-07" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="classic-08" style="--shoe-mask:url(/assets/model-shapes/classic-08.svg)">
+            <a class="f photo-open" href="/img/models/classic-08.webp" data-photo="classic-08" aria-label="Увеличить фото: Чёрные дерби"><img class="product-shot" src="/img/models/classic-08.webp" alt="Чёрные дерби" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Чёрные дерби</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-08" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="classic-09" style="--shoe-mask:url(/assets/model-shapes/classic-09.svg)">
+            <a class="f photo-open" href="/img/models/classic-09.webp" data-photo="classic-09" aria-label="Увеличить фото: Дерби-броги"><img class="product-shot" src="/img/models/classic-09.webp" alt="Дерби-броги" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Дерби-броги</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-09" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="classic-10" style="--shoe-mask:url(/assets/model-shapes/classic-10.svg)">
+            <a class="f photo-open" href="/img/models/classic-10.webp" data-photo="classic-10" aria-label="Увеличить фото: Коньячные дерби"><img class="product-shot" src="/img/models/classic-10.webp" alt="Коньячные дерби" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Коньячные дерби</h3>
+            <div class="a"><span class="attr">Классика</span><button type="button" class="discuss" data-pair="classic-10" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
         </div>
       </section>
       <section class="cgroup" id="boots" data-analytics-section="boots" aria-labelledby="h-boots">
-        <div class="gh"><h2 id="h-boots">Ботинки</h2><p>Челси, чукка, на шнурках и пряжках · 10 моделей</p><div class="catalog-tools"><a href="/catalog/boots/">Подробнее о разделе</a> <a href="/downloads/Breter-Boots-2026-2027.pdf" download data-pdf="boots">Скачать каталог в PDF</a></div></div>
+        <div class="gh"><h2 id="h-boots">Ботинки</h2><p>Челси, чукка, на шнурках и пряжках · 10 моделей</p><a class="catalog-channel" href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="catalog" data-analytics-messenger="telegram" data-analytics-category="boots" data-analytics-purpose="catalog" data-analytics-button="boots_full_catalog">Посмотреть полный каталог</a></div>
         <div class="grid3">
-          <a class="product" id="boots-01" href="/?pair=boots-01#zayavka" data-pair="boots-01"><span class="f"><img src="/img/models/boots-01.webp" alt="Ботинки: Челси с патиной" loading="lazy"></span><span class="n">Челси с патиной</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="boots-02" href="/?pair=boots-02#zayavka" data-pair="boots-02"><span class="f"><img src="/img/models/boots-02.webp" alt="Ботинки: Ботинки бордо" loading="lazy"></span><span class="n">Ботинки бордо</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="boots-03" href="/?pair=boots-03#zayavka" data-pair="boots-03"><span class="f"><img src="/img/models/boots-03.webp" alt="Ботинки: Замшевые чукка" loading="lazy"></span><span class="n">Замшевые чукка</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <div class="feature-tile" aria-hidden="true"><img src="/img/life/stairs-boots.webp" alt="" loading="lazy"><b>Ботинки</b><span class="oval">в носке</span></div>
-          <a class="product" id="boots-04" href="/?pair=boots-04#zayavka" data-pair="boots-04"><span class="f"><img src="/img/models/boots-04.webp" alt="Ботинки: Чёрные из зернистой кожи" loading="lazy"></span><span class="n">Чёрные из зернистой кожи</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="boots-05" href="/?pair=boots-05#zayavka" data-pair="boots-05"><span class="f"><img src="/img/models/boots-05.webp" alt="Ботинки: Рыжие броги" loading="lazy"></span><span class="n">Рыжие броги</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="boots-06" href="/?pair=boots-06#zayavka" data-pair="boots-06"><span class="f"><img src="/img/models/boots-06.webp" alt="Ботинки: Тёмно-коричневые" loading="lazy"></span><span class="n">Тёмно-коричневые</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="boots-07" href="/?pair=boots-07#zayavka" data-pair="boots-07"><span class="f"><img src="/img/models/boots-07.webp" alt="Ботинки: Чукка с патиной" loading="lazy"></span><span class="n">Чукка с патиной</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="boots-08" href="/?pair=boots-08#zayavka" data-pair="boots-08"><span class="f"><img src="/img/models/boots-08.webp" alt="Ботинки: На крючках" loading="lazy"></span><span class="n">На крючках</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="boots-09" href="/?pair=boots-09#zayavka" data-pair="boots-09"><span class="f"><img src="/img/models/boots-09.webp" alt="Ботинки: С пряжками" loading="lazy"></span><span class="n">С пряжками</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="boots-10" href="/?pair=boots-10#zayavka" data-pair="boots-10"><span class="f"><img src="/img/models/boots-10.webp" alt="Ботинки: Серые с патиной" loading="lazy"></span><span class="n">Серые с патиной</span><span class="a"><span class="attr">Ботинки</span><span class="attr">Обсудить с мастером →</span></span></a>
+          <article class="product" id="boots-01" style="--shoe-mask:url(/assets/model-shapes/boots-01.svg)">
+            <a class="f photo-open" href="/img/models/boots-01.webp" data-photo="boots-01" aria-label="Увеличить фото: Челси с патиной"><img class="product-shot" src="/img/models/boots-01.webp" alt="Челси с патиной" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Челси с патиной</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-01" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="boots-02" style="--shoe-mask:url(/assets/model-shapes/boots-02.svg)">
+            <a class="f photo-open" href="/img/models/boots-02.webp" data-photo="boots-02" aria-label="Увеличить фото: Ботинки бордо"><img class="product-shot" src="/img/models/boots-02.webp" alt="Ботинки бордо" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Ботинки бордо</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-02" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="boots-03" style="--shoe-mask:url(/assets/model-shapes/boots-03.svg)">
+            <a class="f photo-open" href="/img/models/boots-03.webp" data-photo="boots-03" aria-label="Увеличить фото: Замшевые чукка"><img class="product-shot" src="/img/models/boots-03.webp" alt="Замшевые чукка" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Замшевые чукка</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-03" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+
+          <article class="product" id="boots-04" style="--shoe-mask:url(/assets/model-shapes/boots-04.svg)">
+            <a class="f photo-open" href="/img/models/boots-04.webp" data-photo="boots-04" aria-label="Увеличить фото: Чёрные из зернистой кожи"><img class="product-shot" src="/img/models/boots-04.webp" alt="Чёрные из зернистой кожи" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Чёрные из зернистой кожи</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-04" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="boots-05" style="--shoe-mask:url(/assets/model-shapes/boots-05.svg)">
+            <a class="f photo-open" href="/img/models/boots-05.webp" data-photo="boots-05" aria-label="Увеличить фото: Рыжие броги"><img class="product-shot" src="/img/models/boots-05.webp" alt="Рыжие броги" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Рыжие броги</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-05" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="boots-06" style="--shoe-mask:url(/assets/model-shapes/boots-06.svg)">
+            <a class="f photo-open" href="/img/models/boots-06.webp" data-photo="boots-06" aria-label="Увеличить фото: Тёмно-коричневые"><img class="product-shot" src="/img/models/boots-06.webp" alt="Тёмно-коричневые" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Тёмно-коричневые</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-06" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="boots-07" style="--shoe-mask:url(/assets/model-shapes/boots-07.svg)">
+            <a class="f photo-open" href="/img/models/boots-07.webp" data-photo="boots-07" aria-label="Увеличить фото: Чукка с патиной"><img class="product-shot" src="/img/models/boots-07.webp" alt="Чукка с патиной" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Чукка с патиной</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-07" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="boots-08" style="--shoe-mask:url(/assets/model-shapes/boots-08.svg)">
+            <a class="f photo-open" href="/img/models/boots-08.webp" data-photo="boots-08" aria-label="Увеличить фото: На крючках"><img class="product-shot" src="/img/models/boots-08.webp" alt="На крючках" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">На крючках</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-08" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="boots-09" style="--shoe-mask:url(/assets/model-shapes/boots-09.svg)">
+            <a class="f photo-open" href="/img/models/boots-09.webp" data-photo="boots-09" aria-label="Увеличить фото: С пряжками"><img class="product-shot" src="/img/models/boots-09.webp" alt="С пряжками" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">С пряжками</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-09" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="boots-10" style="--shoe-mask:url(/assets/model-shapes/boots-10.svg)">
+            <a class="f photo-open" href="/img/models/boots-10.webp" data-photo="boots-10" aria-label="Увеличить фото: Серые с патиной"><img class="product-shot" src="/img/models/boots-10.webp" alt="Серые с патиной" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Серые с патиной</h3>
+            <div class="a"><span class="attr">Ботинки</span><button type="button" class="discuss" data-pair="boots-10" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
         </div>
       </section>
       <section class="cgroup" id="slipon" data-analytics-section="slipon" aria-labelledby="h-slipon">
-        <div class="gh"><h2 id="h-slipon">Без шнурков</h2><p>Лоферы и монки · 9 моделей</p><div class="catalog-tools"><a href="/catalog/loafers/">Подробнее о разделе</a></div></div>
+        <div class="gh"><h2 id="h-slipon">Лоферы</h2><p>Лоферы и монки · 9 моделей</p><a class="catalog-channel" href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="catalog" data-analytics-messenger="telegram" data-analytics-category="loafers" data-analytics-purpose="catalog" data-analytics-button="loafers_full_catalog">Посмотреть полный каталог</a></div>
         <div class="grid3">
-          <a class="product" id="slipon-01" href="/?pair=slipon-01#zayavka" data-pair="slipon-01"><span class="f"><img src="/img/models/slipon-01.webp" alt="Без шнурков: Лоферы с кисточками" loading="lazy"></span><span class="n">Лоферы с кисточками</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="slipon-02" href="/?pair=slipon-02#zayavka" data-pair="slipon-02"><span class="f"><img src="/img/models/slipon-02.webp" alt="Без шнурков: Пенни-лоферы" loading="lazy"></span><span class="n">Пенни-лоферы</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="slipon-03" href="/?pair=slipon-03#zayavka" data-pair="slipon-03"><span class="f"><img src="/img/models/slipon-03.webp" alt="Без шнурков: Оливковые пенни" loading="lazy"></span><span class="n">Оливковые пенни</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="slipon-04" href="/?pair=slipon-04#zayavka" data-pair="slipon-04"><span class="f"><img src="/img/models/slipon-04.webp" alt="Без шнурков: Фактурная кожа" loading="lazy"></span><span class="n">Фактурная кожа</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="slipon-05" href="/?pair=slipon-05#zayavka" data-pair="slipon-05"><span class="f"><img src="/img/models/slipon-05.webp" alt="Без шнурков: Чёрные лоферы" loading="lazy"></span><span class="n">Чёрные лоферы</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="slipon-06" href="/?pair=slipon-06#zayavka" data-pair="slipon-06"><span class="f"><img src="/img/models/slipon-06.webp" alt="Без шнурков: Коричневые лоферы" loading="lazy"></span><span class="n">Коричневые лоферы</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="slipon-07" href="/?pair=slipon-07#zayavka" data-pair="slipon-07"><span class="f"><img src="/img/models/slipon-07.webp" alt="Без шнурков: Лоферы с пряжкой" loading="lazy"></span><span class="n">Лоферы с пряжкой</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="slipon-08" href="/?pair=slipon-08#zayavka" data-pair="slipon-08"><span class="f"><img src="/img/models/slipon-08.webp" alt="Без шнурков: Синие лоферы" loading="lazy"></span><span class="n">Синие лоферы</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="slipon-09" href="/?pair=slipon-09#zayavka" data-pair="slipon-09"><span class="f"><img src="/img/models/slipon-09.webp" alt="Без шнурков: С кисточками, коричневые" loading="lazy"></span><span class="n">С кисточками, коричневые</span><span class="a"><span class="attr">Без шнурков</span><span class="attr">Обсудить с мастером →</span></span></a>
+          <article class="product" id="slipon-01" style="--shoe-mask:url(/assets/model-shapes/slipon-01.svg)">
+            <a class="f photo-open" href="/img/models/slipon-01.webp" data-photo="slipon-01" aria-label="Увеличить фото: Лоферы с кисточками"><img class="product-shot" src="/img/models/slipon-01.webp" alt="Лоферы с кисточками" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Лоферы с кисточками</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-01" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="slipon-02" style="--shoe-mask:url(/assets/model-shapes/slipon-02.svg)">
+            <a class="f photo-open" href="/img/models/slipon-02.webp" data-photo="slipon-02" aria-label="Увеличить фото: Пенни-лоферы"><img class="product-shot" src="/img/models/slipon-02.webp" alt="Пенни-лоферы" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Пенни-лоферы</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-02" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="slipon-03" style="--shoe-mask:url(/assets/model-shapes/slipon-03.svg)">
+            <a class="f photo-open" href="/img/models/slipon-03.webp" data-photo="slipon-03" aria-label="Увеличить фото: Оливковые пенни"><img class="product-shot" src="/img/models/slipon-03.webp" alt="Оливковые пенни" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Оливковые пенни</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-03" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="slipon-04" style="--shoe-mask:url(/assets/model-shapes/slipon-04.svg)">
+            <a class="f photo-open" href="/img/models/slipon-04.webp" data-photo="slipon-04" aria-label="Увеличить фото: Фактурная кожа"><img class="product-shot" src="/img/models/slipon-04.webp" alt="Фактурная кожа" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Фактурная кожа</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-04" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="slipon-05" style="--shoe-mask:url(/assets/model-shapes/slipon-05.svg)">
+            <a class="f photo-open" href="/img/models/slipon-05.webp" data-photo="slipon-05" aria-label="Увеличить фото: Чёрные лоферы"><img class="product-shot" src="/img/models/slipon-05.webp" alt="Чёрные лоферы" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Чёрные лоферы</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-05" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="slipon-06" style="--shoe-mask:url(/assets/model-shapes/slipon-06.svg)">
+            <a class="f photo-open" href="/img/models/slipon-06.webp" data-photo="slipon-06" aria-label="Увеличить фото: Коричневые лоферы"><img class="product-shot" src="/img/models/slipon-06.webp" alt="Коричневые лоферы" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Коричневые лоферы</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-06" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="slipon-07" style="--shoe-mask:url(/assets/model-shapes/slipon-07.svg)">
+            <a class="f photo-open" href="/img/models/slipon-07.webp" data-photo="slipon-07" aria-label="Увеличить фото: Лоферы с пряжкой"><img class="product-shot" src="/img/models/slipon-07.webp" alt="Лоферы с пряжкой" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Лоферы с пряжкой</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-07" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="slipon-08" style="--shoe-mask:url(/assets/model-shapes/slipon-08.svg)">
+            <a class="f photo-open" href="/img/models/slipon-08.webp" data-photo="slipon-08" aria-label="Увеличить фото: Синие лоферы"><img class="product-shot" src="/img/models/slipon-08.webp" alt="Синие лоферы" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Синие лоферы</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-08" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="slipon-09" style="--shoe-mask:url(/assets/model-shapes/slipon-09.svg)">
+            <a class="f photo-open" href="/img/models/slipon-09.webp" data-photo="slipon-09" aria-label="Увеличить фото: С кисточками, коричневые"><img class="product-shot" src="/img/models/slipon-09.webp" alt="С кисточками, коричневые" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">С кисточками, коричневые</h3>
+            <div class="a"><span class="attr">Лоферы</span><button type="button" class="discuss" data-pair="slipon-09" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
         </div>
       </section>
       <section class="cgroup" id="sneakers" data-analytics-section="sneakers" aria-labelledby="h-sneakers">
-        <div class="gh"><h2 id="h-sneakers">Кроссовки</h2><p>Кожа и замша ручной работы · 10 моделей</p><div class="catalog-tools"><a href="/catalog/sneakers/">Подробнее о разделе</a></div></div>
+        <div class="gh"><h2 id="h-sneakers">Кроссовки</h2><p>Кожа и замша ручной работы · 10 моделей</p><a class="catalog-channel" href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="catalog" data-analytics-messenger="telegram" data-analytics-category="sneakers" data-analytics-purpose="catalog" data-analytics-button="sneakers_full_catalog">Посмотреть полный каталог</a></div>
         <div class="grid3">
-          <a class="product" id="sneakers-01" href="/?pair=sneakers-01#zayavka" data-pair="sneakers-01"><span class="f"><img src="/img/models/sneakers-01.webp" alt="Кроссовки: Синие без шнурков" loading="lazy"></span><span class="n">Синие без шнурков</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="sneakers-02" href="/?pair=sneakers-02#zayavka" data-pair="sneakers-02"><span class="f"><img src="/img/models/sneakers-02.webp" alt="Кроссовки: Коньячные" loading="lazy"></span><span class="n">Коньячные</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="sneakers-03" href="/?pair=sneakers-03#zayavka" data-pair="sneakers-03"><span class="f"><img src="/img/models/sneakers-03.webp" alt="Кроссовки: Двухцветные" loading="lazy"></span><span class="n">Двухцветные</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <div class="feature-tile" aria-hidden="true"><img src="/img/life/home-sneakers.webp" alt="" loading="lazy"><b>Кроссовки</b><span class="oval">дома</span></div>
-          <a class="product" id="sneakers-04" href="/?pair=sneakers-04#zayavka" data-pair="sneakers-04"><span class="f"><img src="/img/models/sneakers-04.webp" alt="Кроссовки: Синие с перфорацией" loading="lazy"></span><span class="n">Синие с перфорацией</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="sneakers-05" href="/?pair=sneakers-05#zayavka" data-pair="sneakers-05"><span class="f"><img src="/img/models/sneakers-05.webp" alt="Кроссовки: Замша и кожа" loading="lazy"></span><span class="n">Замша и кожа</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="sneakers-06" href="/?pair=sneakers-06#zayavka" data-pair="sneakers-06"><span class="f"><img src="/img/models/sneakers-06.webp" alt="Кроссовки: Рыжие" loading="lazy"></span><span class="n">Рыжие</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="sneakers-07" href="/?pair=sneakers-07#zayavka" data-pair="sneakers-07"><span class="f"><img src="/img/models/sneakers-07.webp" alt="Кроссовки: Голубые с перфорацией" loading="lazy"></span><span class="n">Голубые с перфорацией</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="sneakers-08" href="/?pair=sneakers-08#zayavka" data-pair="sneakers-08"><span class="f"><img src="/img/models/sneakers-08.webp" alt="Кроссовки: С патиной" loading="lazy"></span><span class="n">С патиной</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="sneakers-09" href="/?pair=sneakers-09#zayavka" data-pair="sneakers-09"><span class="f"><img src="/img/models/sneakers-09.webp" alt="Кроссовки: Бордо с патиной" loading="lazy"></span><span class="n">Бордо с патиной</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="sneakers-10" href="/?pair=sneakers-10#zayavka" data-pair="sneakers-10"><span class="f"><img src="/img/models/sneakers-10.webp" alt="Кроссовки: Зелёная замша" loading="lazy"></span><span class="n">Зелёная замша</span><span class="a"><span class="attr">Кроссовки</span><span class="attr">Обсудить с мастером →</span></span></a>
+          <article class="product" id="sneakers-01" style="--shoe-mask:url(/assets/model-shapes/sneakers-01.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-01.webp" data-photo="sneakers-01" aria-label="Увеличить фото: Синие без шнурков"><img class="product-shot" src="/img/models/sneakers-01.webp" alt="Синие без шнурков" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Синие без шнурков</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-01" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="sneakers-02" style="--shoe-mask:url(/assets/model-shapes/sneakers-02.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-02.webp" data-photo="sneakers-02" aria-label="Увеличить фото: Коньячные"><img class="product-shot" src="/img/models/sneakers-02.webp" alt="Коньячные" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Коньячные</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-02" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="sneakers-03" style="--shoe-mask:url(/assets/model-shapes/sneakers-03.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-03.webp" data-photo="sneakers-03" aria-label="Увеличить фото: Двухцветные"><img class="product-shot" src="/img/models/sneakers-03.webp" alt="Двухцветные" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Двухцветные</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-03" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+
+          <article class="product" id="sneakers-04" style="--shoe-mask:url(/assets/model-shapes/sneakers-04.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-04.webp" data-photo="sneakers-04" aria-label="Увеличить фото: Синие с перфорацией"><img class="product-shot" src="/img/models/sneakers-04.webp" alt="Синие с перфорацией" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Синие с перфорацией</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-04" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="sneakers-05" style="--shoe-mask:url(/assets/model-shapes/sneakers-05.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-05.webp" data-photo="sneakers-05" aria-label="Увеличить фото: Замша и кожа"><img class="product-shot" src="/img/models/sneakers-05.webp" alt="Замша и кожа" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Замша и кожа</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-05" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="sneakers-06" style="--shoe-mask:url(/assets/model-shapes/sneakers-06.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-06.webp" data-photo="sneakers-06" aria-label="Увеличить фото: Рыжие"><img class="product-shot" src="/img/models/sneakers-06.webp" alt="Рыжие" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Рыжие</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-06" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="sneakers-07" style="--shoe-mask:url(/assets/model-shapes/sneakers-07.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-07.webp" data-photo="sneakers-07" aria-label="Увеличить фото: Голубые с перфорацией"><img class="product-shot" src="/img/models/sneakers-07.webp" alt="Голубые с перфорацией" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Голубые с перфорацией</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-07" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="sneakers-08" style="--shoe-mask:url(/assets/model-shapes/sneakers-08.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-08.webp" data-photo="sneakers-08" aria-label="Увеличить фото: С патиной"><img class="product-shot" src="/img/models/sneakers-08.webp" alt="С патиной" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">С патиной</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-08" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="sneakers-09" style="--shoe-mask:url(/assets/model-shapes/sneakers-09.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-09.webp" data-photo="sneakers-09" aria-label="Увеличить фото: Бордо с патиной"><img class="product-shot" src="/img/models/sneakers-09.webp" alt="Бордо с патиной" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Бордо с патиной</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-09" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="sneakers-10" style="--shoe-mask:url(/assets/model-shapes/sneakers-10.svg)">
+            <a class="f photo-open" href="/img/models/sneakers-10.webp" data-photo="sneakers-10" aria-label="Увеличить фото: Зелёная замша"><img class="product-shot" src="/img/models/sneakers-10.webp" alt="Зелёная замша" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Зелёная замша</h3>
+            <div class="a"><span class="attr">Кроссовки</span><button type="button" class="discuss" data-pair="sneakers-10" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
         </div>
       </section>
       <section class="cgroup" id="soft" data-analytics-section="soft" aria-labelledby="h-soft">
-        <div class="gh"><h2 id="h-soft">Мягкая обувь</h2><p>Наденьте как тапочки · 2 модели</p></div>
+        <div class="gh"><h2 id="h-soft">Мягкая обувь</h2><p>Наденьте как тапочки · 2 модели</p><a class="catalog-channel" href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="catalog" data-analytics-messenger="telegram" data-analytics-category="soft" data-analytics-purpose="catalog" data-analytics-button="soft_full_catalog">Посмотреть полный каталог</a></div>
         <div class="grid3">
-          <a class="product" id="soft-01" href="/?pair=soft-01#zayavka" data-pair="soft-01"><span class="f"><img src="/img/models/soft-01.webp" alt="Мягкая обувь: Козлик · Чёрный" loading="lazy"></span><span class="n">Козлик · Чёрный</span><span class="a"><span class="attr">Мягкая</span><span class="attr">Обсудить с мастером →</span></span></a>
-          <a class="product" id="soft-02" href="/?pair=soft-02#zayavka" data-pair="soft-02"><span class="f"><img src="/img/models/soft-02.webp" alt="Мягкая обувь: Замша · Дымчатый синий" loading="lazy"></span><span class="n">Замша · Дымчатый синий</span><span class="a"><span class="attr">Мягкая</span><span class="attr">Обсудить с мастером →</span></span></a>
+          <article class="product" id="soft-01" style="--shoe-mask:url(/assets/model-shapes/soft-01.svg)">
+            <a class="f photo-open" href="/img/models/soft-01.webp" data-photo="soft-01" aria-label="Увеличить фото: Козлик · Чёрный"><img class="product-shot" src="/img/models/soft-01.webp" alt="Козлик · Чёрный" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Козлик · Чёрный</h3>
+            <div class="a"><span class="attr">Мягкая</span><button type="button" class="discuss" data-pair="soft-01" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
+          <article class="product" id="soft-02" style="--shoe-mask:url(/assets/model-shapes/soft-02.svg)">
+            <a class="f photo-open" href="/img/models/soft-02.webp" data-photo="soft-02" aria-label="Увеличить фото: Замша · Дымчатый синий"><img class="product-shot" src="/img/models/soft-02.webp" alt="Замша · Дымчатый синий" width="1000" height="750" loading="lazy"></a>
+            <h3 class="n">Замша · Дымчатый синий</h3>
+            <div class="a"><span class="attr">Мягкая</span><button type="button" class="discuss" data-pair="soft-02" aria-haspopup="dialog">Обсудить с мастером</button></div>
+          </article>
           <div class="feature-tile note"><div><b>Наденьте как тапочки</b><p>Подошва гнётся вместе со стопой.</p></div></div>
         </div>
       </section>
@@ -122,25 +299,49 @@
   </div>
   <section class="index" aria-labelledby="h-ix" style="padding-bottom:140px">
     <h2 id="h-ix" class="support" style="margin:0 auto 40px">Не нашли свою модель? Пришлите фото или опишите словами — мастер предложит варианты.</h2>
-    <div class="acts" style="margin-top:0"><a class="pill" href="/#zayavka">Обсудить с мастером</a></div>
+    <div class="acts" style="margin-top:0"><button type="button" class="pill discuss" data-discuss-general aria-haspopup="dialog">Обсудить с мастером</button></div>
   </section>
 </main>
-<dialog id="catalog-pdf" aria-labelledby="pdf-title" aria-describedby="pdf-note">
-  <button type="button" class="pdf-close" aria-label="Закрыть">×</button>
-  <img class="pdf-cover" alt="" width="454" height="454">
-  <div class="pdf-copy"><h2 id="pdf-title">Скачайте каталог себе на устройство.</h2>
-    <p id="pdf-note">Все модели в одном месте.</p>
-    <a class="pill pill--fill" download>Скачать каталог в PDF</a>
-  </div>
+<dialog class="catalog-modal photo-modal" id="model-photo" aria-labelledby="photo-title">
+  <div class="modal-head"><h2 id="photo-title"></h2><button type="button" class="modal-close" data-dismiss aria-label="Закрыть фотографию">×</button></div>
+  <div class="photo-stage"><img class="product-shot" id="photo-large" width="1000" height="750" alt=""></div>
+  <div class="photo-actions"><button type="button" class="discuss" id="photo-discuss">Обсудить с мастером</button></div>
+</dialog>
+<dialog class="catalog-modal request-modal" id="model-request" aria-labelledby="discussion-title">
+  <div class="modal-head"><h2 id="discussion-title">Обсудить с мастером</h2><button type="button" class="modal-close" data-dismiss aria-label="Закрыть форму">×</button></div>
+  <form class="rq mf-excluded ym-hide-content ym-disable-submit" novalidate method="post" action="/api/meeting-request">
+    <p id="rq-model"></p>
+    <div class="fld"><label for="rq-name">Как к вам обращаться</label><input class="ym-disable-keys mf-excluded" id="rq-name" name="name" maxlength="100" type="text" autocomplete="name" required><p class="err" id="rq-name-err" hidden>Напишите, пожалуйста, имя</p></div>
+    <div class="fld"><label for="rq-phone">Телефон</label><input class="ym-disable-keys mf-excluded" id="rq-phone" name="phone" maxlength="32" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7" required><p class="err" id="rq-phone-err" hidden>Проверьте номер телефона</p></div>
+    <fieldset class="fld"><legend>Как удобнее связаться</legend><div class="choice">
+      <label><input type="radio" name="contact" value="Звонок" checked><span>Звонок</span></label>
+      <label><input type="radio" name="contact" value="WhatsApp"><span>WhatsApp</span></label>
+      <label><input type="radio" name="contact" value="Telegram"><span>Telegram</span></label>
+      <label><input type="radio" name="contact" value="MAX"><span>MAX</span></label>
+    </div></fieldset>
+    <input type="hidden" name="format" value="later">
+    <div class="fld"><label for="rq-note">Ваш вопрос <small>— по желанию</small></label><textarea class="ym-disable-keys mf-excluded" id="rq-note" name="note" maxlength="1000" rows="2"></textarea></div>
+    <label class="agree"><input class="ym-disable-keys mf-excluded" type="checkbox" name="agree" required><span>Даю <a href="/legal/consent-booking.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю <a href="/legal/privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a></span></label>
+    <p class="err" id="rq-agree-err" hidden>Подтвердите согласие, чтобы отправить заявку</p>
+    <p class="err" id="rq-server-err" role="alert" hidden></p>
+    <button class="pill pill--fill" type="submit">Отправить заявку</button>
+  </form>
+  <div class="rq-done" hidden tabindex="-1" role="status"><h3 class="invite">Заявка отправлена</h3><p>Мастер свяжется с вами выбранным способом и обсудит эту пару.</p></div>
 </dialog>
 <footer id="contact-info" class="inv closing" aria-label="Подвал">
   <div class="up"><div class="idm" aria-hidden="true">Бретёр</div></div>
   <div class="down">
     <nav class="cols" aria-label="Разделы">
-      <div><p>Разделы</p><ul><li><a href="/#get">Что вы получаете</a></li><li><a href="/#method">Метод</a></li><li><a href="/#motion">Стопа в движении</a></li><li><a href="/#story">История клиента</a></li><li><a href="/#models">Модели</a></li><li><a href="/#repeat">Повторный заказ</a></li><li><a href="/#meet">Встреча</a></li></ul></div>
-      <div><p>Каталог</p><ul><li><a href="/catalog/#classic">Классика</a></li><li><a href="/catalog/#boots">Ботинки</a></li><li><a href="/catalog/#slipon">Без шнурков</a></li><li><a href="/catalog/#sneakers">Кроссовки</a></li><li><a href="/catalog/#soft">Мягкая обувь</a></li></ul></div>
-      <div><p>Ателье</p><ul><li><a href="/#meet">Встретиться с мастером</a></li><li><a href="/journal/" data-analytics="journal" data-analytics-placement="footer">Журнал</a></li><li><a href="/atelier/#prices">Стоимость пошива</a></li><li><a href="/legal/privacy.html">Политика конфиденциальности</a></li><li><a href="/legal/company.html">Реквизиты</a></li><li><a href="#top">Наверх</a></li></ul></div>
+      <div><p>Ателье</p><ul>
+        <li><a href="/catalog/">Каталог</a></li>
+        <li><a href="/#prices">Стоимость пошива</a></li>
+        <li><a href="/#zayavka">Запись на встречу</a></li>
+      </ul></div>
       <div><p>Контакты</p><ul><li><a href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="footer">+7 (499) 113-47-47</a></li><li><a href="https://yandex.ru/maps/org/bretyor/160133078554/" data-analytics="route" data-analytics-placement="footer">Москва, Пушкарёв переулок, 20/17</a></li><li><a href="https://t.me/breterbespoke" data-analytics="contact-telegram" data-analytics-placement="footer">Написать Алексею в Telegram</a></li><li><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" data-analytics="contact-max" data-analytics-placement="footer">Написать Алексею в MAX</a></li><li>Бретёр Live · <a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="footer">Telegram</a> · <a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-messenger="max" data-analytics-placement="footer">MAX</a></li></ul></div>
+      <div><p>Документы</p><ul>
+        <li><a href="/legal/privacy.html">Политика конфиденциальности</a></li>
+        <li><a href="/legal/company.html">Реквизиты</a></li>
+      </ul></div>
     </nav>
   </div>
   <div class="fine"><span>© Бретёр · Ателье мужской обуви · Москва</span><span>Основатель — Алексей Гришин</span></div>
@@ -148,11 +349,7 @@
 <nav class="live-channels" aria-label="Каналы Бретёр Live"><span>Бретёр Live</span><a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-messenger="telegram" data-analytics-button="dock_telegram">Telegram</a><a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-messenger="max" data-analytics-button="dock_max">MAX</a></nav>
 <aside class="cookie-notice" aria-label="Файлы cookie" hidden><span>Мы используем <a href="/legal/cookies.html">файлы cookie</a>.</span><button type="button" data-cookie-ok>ОК</button></aside>
 <script>
-(function(){var m=document.getElementById('menu'),o=document.getElementById('menu-open'),c=document.getElementById('menu-close');
-function set(v){m.classList.toggle('open',v);o.setAttribute('aria-expanded',v);document.body.style.overflow=v?'hidden':'';if(v)c.focus();else o.focus()}
-o.addEventListener('click',function(){set(true)});c.addEventListener('click',function(){set(false)});
-m.addEventListener('click',function(e){if(e.target.closest('a')){m.classList.remove('open');o.setAttribute('aria-expanded','false');document.body.style.overflow=''}});
-addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open'))set(false)})})();
+
 (function(){var links=[].slice.call(document.querySelectorAll('.rail a[href^="#"]'));
 function mark(id){links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.setAttribute('aria-current',on?'true':'false');if(on){var r=a.parentNode;if(r.scrollWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-r.clientWidth/2+a.clientWidth/2}})}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)mark(e.target.id)})},{rootMargin:'-35% 0px -60% 0px'});

@@ -1,7 +1,7 @@
 export const categories = {
   "classic": "Классика",
   "boots": "Ботинки",
-  "slipon": "Без шнурков",
+  "slipon": "Лоферы",
   "sneakers": "Кроссовки",
   "soft": "Мягкая обувь"
 };

@@ -1,72 +1,103 @@
-"""Assemble this site's two pages alongside the existing catalogues, journal and services."""
+"""Build the public site, branded editorial pages and the private meeting service."""
 import argparse
 import json
 import re
 import shutil
-import xml.etree.ElementTree as ET
+from html import escape
 from pathlib import Path
+from string import Template
+from xml.etree import ElementTree as ET
+
+ORIGIN = "https://bretershop.ru"
+PDF_FILES = ("Breter-Classic-2026.pdf", "Breter-Boots-2026-2027.pdf")
+
 
 def build(source, legacy, target, commit):
-    if not re.fullmatch(r'[a-f0-9]{40}', commit):
-        raise ValueError('Expected a full Git revision')
-    if target.exists():
-        raise ValueError('Release directory already exists')
-    manifest = json.loads((legacy/'deployment.json').read_text())
-    required = ('index.html','journal/index.html','catalog/classic/collection/index.html',
-        'catalog/boots/index.html','catalog/loafers/index.html','catalog/sneakers/index.html',
-        'site-docs/privacy.html','site-docs/consent-booking.html','assets/catalog-heroes/classic-catalog.webp',
-        'assets/catalog-heroes/boots-catalog.webp','downloads/Breter-Classic-2026.pdf',
-        'downloads/Breter-Boots-2026-2027.pdf','favicon.svg','robots.txt','sitemap.xml')
-    for name in required:
-        if not (legacy/name).is_file():
-            raise ValueError('Missing public dependency: '+name)
-    target.mkdir(parents=True)
-    public = target/'public'
-    shutil.copytree(legacy,public)
-    old = (legacy/'index.html').read_text(encoding='utf8')
-    if '<link rel="canonical" href="https://bretershop.ru/">' not in old:
-        raise ValueError('Unexpected legacy homepage')
-    archive = public/'atelier'
-    archive.mkdir(exist_ok=True)
-    old = old.replace('<link rel="canonical" href="https://bretershop.ru/">',
-        '<link rel="canonical" href="https://bretershop.ru/atelier/">')
-    old = re.sub(r'<meta\s+name="robots"\s+content="[^"]*"\s*/?>','',old,flags=re.I)
-    old = old.replace('</head>','<meta name="robots" content="noindex,follow"></head>')
-    old = old.replace('data-page-path="/"','data-page-path="/atelier/"')
-    (archive/'index.html').write_text(old,encoding='utf8')
+    if not re.fullmatch(r"[a-f0-9]{40}", commit):
+        raise ValueError("Expected a full Git revision")
+    target.mkdir(parents=True, exist_ok=False)
+    public = target / "public"
+    public.mkdir()
+    for folder in ("img", "media", "assets"):
+        shutil.copytree(source / folder, public / folder)
+    for name in ("analytics-v2.css", "analytics-v2.js", "robots.txt", "favicon.svg"):
+        shutil.copyfile(source / name, public / name)
 
-    for folder in ('img','media','assets'):
-        shutil.copytree(source/folder, public/folder, dirs_exist_ok=True)
-    for name in ('analytics-v2.css','analytics-v2.js'):
-        shutil.copyfile(source/name,public/name)
-    for name,out in [('index.html',public/'index.html'),('catalog.html',public/'catalog'/'index.html')]:
-        page = (source/name).read_text(encoding='utf8')
-        for asset in ('/assets/editorial-v4.css','/analytics-v2.css','/analytics-v2.js'):
-            page = page.replace('"'+asset+'"','"'+asset+'?v='+commit[:12]+'"')
-        out.write_text(page,encoding='utf8')
+    # Previously shared PDF links stay valid. No legacy HTML goes into the web root.
+    (public / "downloads").mkdir()
+    for name in PDF_FILES:
+        shutil.copyfile(legacy / "downloads" / name, public / "downloads" / name)
 
-    # Keep non-public service code out of the web root.
-    (target/'app'/'server').mkdir(parents=True)
-    (target/'app'/'assets').mkdir()
-    shutil.copyfile(source/'server'/'meeting.mjs',target/'app'/'server'/'meeting.mjs')
-    shutil.copyfile(source/'assets'/'pairs.mjs',target/'app'/'assets'/'pairs.mjs')
+    def write_page(path, html):
+        for asset in ("/assets/editorial-v4.css", "/analytics-v2.css", "/analytics-v2.js"):
+            html = html.replace('"' + asset + '"', '"' + asset + '?v=' + commit[:12] + '"')
+        file = public / path.lstrip("/")
+        if path.endswith("/"):
+            file = file / "index.html"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(html, encoding="utf-8")
 
-    ns='http://www.sitemaps.org/schemas/sitemap/0.9'
-    ET.register_namespace('',ns)
-    sitemap=ET.parse(legacy/'sitemap.xml')
-    urls={node.text for node in sitemap.findall('.//{'+ns+'}loc')}
-    if 'https://bretershop.ru/' not in urls: raise ValueError('Wrong sitemap origin')
-    if 'https://bretershop.ru/catalog/' not in urls:
-        url=ET.SubElement(sitemap.getroot(),'{'+ns+'}url')
-        ET.SubElement(url,'{'+ns+'}loc').text='https://bretershop.ru/catalog/'
-    sitemap.write(public/'sitemap.xml',encoding='utf-8',xml_declaration=True)
-    (public/'deployment.json').write_text(json.dumps({'repository':'Kozyrevkozyrev/breter-site',
-        'branch':'main','commit':commit,'legacy_commit':manifest.get('commit')})+'\n',encoding='utf8')
+    catalog = (source / "catalog.html").read_text(encoding="utf-8")
+    write_page("/", (source / "index.html").read_text(encoding="utf-8"))
+    write_page("/catalog/", catalog)
+    header = catalog[catalog.index('<a class="skip"'):catalog.index('<main id="main"')]
+    footer_at = catalog.index('<footer id="contact-info"')
+    footer = catalog[footer_at:catalog.index('<script>', footer_at)]
+    template = Template((source / "content/template.html").read_text(encoding="utf-8"))
+    pages = json.loads((source / "content/pages.json").read_text(encoding="utf-8"))
+    published = ["/", "/catalog/", "/journal/"]
 
-if __name__=='__main__':
-    ap=argparse.ArgumentParser()
-    ap.add_argument('--legacy',type=Path,required=True)
-    ap.add_argument('--target',type=Path,required=True)
-    ap.add_argument('--commit',required=True)
-    args=ap.parse_args()
-    build(Path(__file__).resolve().parents[1],args.legacy.resolve(),args.target.resolve(),args.commit)
+    def editorial(path, title, description, kind, content, parent, indexed=True):
+        canonical = escape(ORIGIN + path, quote=True)
+        write_page(path, template.substitute(
+            title=escape(title), description=escape(description or title, quote=True),
+            metadata=('<link rel="canonical" href="' + canonical + '"><meta property="og:url" content="' + canonical + '">'
+                      if indexed else '<meta name="robots" content="noindex,follow">'),
+            kind=kind, path=path, parent=parent, body=content, header=header, footer=footer))
+
+    all_articles = sorted((item for item in pages if item.get("listed")), key=lambda item: item["order"])
+    for item in pages:
+        path = item["path"]
+        if item["kind"] == "legal" and re.fullmatch(r"/legal/[a-z0-9-]+\.html", path):
+            file = source / "content" / path.lstrip("/")
+            parent = '<a href="/">Главная</a>'
+        elif item["kind"] == "article" and re.fullmatch(r"/journal/[a-z0-9-]+/", path):
+            file = source / "content/journal" / (path.split("/")[2] + ".html")
+            parent = '<a href="/journal/">Журнал ателье</a>'
+            if item["listed"]:
+                published.append(path)
+        else:
+            raise ValueError("Unexpected content path: " + path)
+        editorial(path, item["title"], item["description"], item["kind"],
+                  file.read_text(encoding="utf-8"), parent, item.get("listed", True))
+    links = "\n".join('<li><a href="' + escape(item["path"]) + '">' + escape(item["title"]) + "</a></li>"
+                      for item in all_articles)
+    editorial("/journal/", "Журнал ателье", "Статьи Бретёр о посадке обуви, моделях и работе мастерской.",
+              "journal", '<h1>Журнал ателье</h1><ul class="journal-index">' + links + "</ul>",
+              '<a href="/">Главная</a>')
+    editorial("/404.html", "Страница не найдена", "", "other",
+              '<h1>Страница не найдена</h1><p><a href="/catalog/">Открыть каталог обуви</a></p>',
+              '<a href="/">Главная</a>', False)
+    ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    ET.register_namespace("", ns)
+    urls = ET.Element("{" + ns + "}urlset")
+    for path in published:
+        entry = ET.SubElement(urls, "{" + ns + "}url")
+        ET.SubElement(entry, "{" + ns + "}loc").text = ORIGIN + path
+    ET.ElementTree(urls).write(public / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    (public / "deployment.json").write_text(json.dumps({
+        "repository": "Kozyrevkozyrev/breter-site", "branch": "main", "commit": commit
+    }) + "\n", encoding="utf-8")
+    for name in ("server/meeting.mjs", "assets/pairs.mjs"):
+        dest = target / "app" / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / name, dest)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--legacy", type=Path, required=True)
+    parser.add_argument("--target", type=Path, required=True)
+    parser.add_argument("--commit", required=True)
+    args = parser.parse_args()
+    build(Path(__file__).resolve().parents[1], args.legacy, args.target, args.commit)

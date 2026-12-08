@@ -28,23 +28,33 @@
 <!-- Бретёр · структура строго по утверждённому тексту (блоки 1–8, блок 9 позже) -->
 <a class="skip" href="#main">К содержанию</a>
 <header class="nav over" id="nav">
-  <div class="l"><button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open"><i></i>Меню</button><a class="t" href="/catalog/">Каталог</a></div>
-  <a class="mark" href="#top">Бретёр</a>
-  <div class="r"><a class="t" href="#method">Метод</a><a class="pill-s pill-s--fill" href="#meet">Встретиться</a></div>
+  <div class="l">
+    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open"><i aria-hidden="true"></i>Меню</button>
+    <a class="t" href="/catalog/">Каталог</a>
+  </div>
+  <a class="mark" href="#top" aria-label="Бретёр — главная">Бретёр</a>
+  <div class="r">
+    <a class="nav-phone" href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="header" data-analytics-button="header_phone">+7 (499) 113-47-47</a>
+    <a class="nav-book pill-s pill-s--fill" href="/#zayavka">Встретиться</a>
+  </div>
 </header>
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Разделы сайта">
-  <div class="head"><span style="font-family:var(--serif);font-size:30px">Бретёр</span><button class="pill-s" type="button" id="menu-close" style="border-color:#fff;color:#fff">Закрыть</button></div>
-  <ol><li><a href="#get">Что вы получаете</a></li><li><a href="#method">Метод</a></li><li><a href="#motion">Стопа в движении</a></li><li><a href="#story">История клиента</a></li><li><a href="#models">Модели</a></li><li><a href="#repeat">Повторный заказ</a></li><li><a href="#meet">Встреча</a></li><li><a href="/catalog/">Весь каталог</a></li></ol>
-</div>
+<dialog class="menu" id="menu" aria-label="Разделы сайта">
+  <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close">Закрыть</button></div>
+  <nav aria-label="Меню сайта"><ul>
+    <li><a href="/catalog/">Каталог</a></li>
+    <li><a href="/#prices">Стоимость пошива</a></li>
+    <li><a href="/#zayavka">Запись на встречу</a></li>
+    <li><a href="#contact-info">Контакты</a></li>
+  </ul></nav>
+</dialog>
 
 <main id="main">
 
 <!-- 1. Витрина (видео на весь экран) -->
 <section class="stage on-photo" id="top" data-analytics-section="top" data-enter aria-labelledby="h1">
-  <!-- СЛОТ ВИДЕО: <video autoplay muted loop playsinline poster="img/hero.jpg" src="video/ramm-oxfords.mp4"></video> -->
-  <img src="/img/hero.jpg" alt="Мужчина в костюме держит бордовые монки ручной работы" fetchpriority="high" style="object-position:center 40%">
+  <video class="hero-film" id="hero-film" autoplay muted loop playsinline preload="auto" poster="/img/atelier-hero-poster.jpg" aria-hidden="true"><source src="/media/atelier-hero.mp4" type="video/mp4"></video>
   <div class="id hero-copy">
-    <p class="over">Ателье мужской обуви · Москва</p>
+    <div class="hero-identity"><img src="/img/breter-hero-logo.svg" alt="Бретёр" width="806" height="906"><p class="over">Ателье мужской обуви · Москва</p></div>
     <h1 id="h1" class="hero-h">Обувь, к которой не приходится привыкать</h1>
     <p class="hero-p">Шьём по меркам ваших стоп и в вашем стиле. Удобство вы проверяете на пробной паре ещё до изготовления финальной.</p>
     <div class="hero-row">
@@ -52,13 +62,14 @@
       <nav class="cats" aria-label="Каталог по категориям">
         <a class="pill-s" href="/catalog/#classic">Классика</a>
         <a class="pill-s" href="/catalog/#boots">Ботинки</a>
-        <a class="pill-s" href="/catalog/#slipon">Без шнурков</a>
+        <a class="pill-s" href="/catalog/#slipon">Лоферы</a>
         <a class="pill-s" href="/catalog/#sneakers">Кроссовки</a>
         <a class="pill-s" href="/catalog/#soft">Мягкая обувь</a>
       </nav>
     </div>
   </div>
   <a class="vcap" href="/media/oxfords.mp4">Сценические оксфорды Александра Рамма <span aria-hidden="true">▷</span></a>
+  <button class="film-toggle" id="hero-film-toggle" type="button" aria-controls="hero-film" aria-label="Приостановить фоновое видео" hidden><span aria-hidden="true">Ⅱ</span></button>
 </section>
 
 <!-- Перебивка -->
@@ -69,7 +80,7 @@
 <!-- 2. Что вы получаете -->
 <div class="chapters page">
   <section class="pair" id="get" data-analytics-section="get" aria-labelledby="h-get">
-    <div class="ph"><img src="/img/boots-amber.webp" alt="Янтарные ботинки ручной работы" loading="lazy"></div>
+    <div class="ph"><img src="/img/desert-boots.jpg" alt="Коричневые кожаные ботинки Бретёр со шнуровкой у новогодней ёлки" width="1280" height="960" loading="lazy"></div>
     <div class="tx">
       <span class="chapter-pill">Что вы получаете</span>
       <h2 id="h-get" class="feature">Три вещи, которые создают комфорт</h2>
@@ -133,14 +144,18 @@
   <div class="cols2">
     <div class="col col--field">
       <h3 class="invite">Как это делалось</h3>
-      <!-- СЛОТ ВИДЕО: технические примерки -->
-      <a class="vframe" href="/media/oxfords.mp4"><img src="/img/step3.webp" alt="Пробная пара с разметкой мастера" loading="lazy" style="object-position:center"><span class="play"><i aria-hidden="true">▷</i>Оксфорды на примерке</span></a>
+      <video class="fitting-film" id="fitting-film" autoplay muted loop playsinline controls preload="metadata" aria-label="Примерка сценических оксфордов Александра Рамма">
+        <source src="/media/oxfords.mp4" type="video/mp4">
+        <a href="/media/oxfords.mp4">Смотреть видео примерки</a>
+      </video>
       <p class="small-t">Идею карбоновых деталей подсказал футляр виолончели. На пробной паре Александр отметил две точки на правой туфле, и мастер исправил колодку до пошива.</p>
     </div>
     <div class="col col--line">
       <h3 class="invite">Что говорит Александр</h3>
-      <!-- СЛОТ ВИДЕО: видеоотзыв с финальной примерки -->
-      <a class="vframe" href="/media/final-fitting.mp4"><img src="/img/ramm-fitting.webp" alt="Александр Рамм на финальной примерке" loading="lazy" style="object-position:center 22%"><span class="play"><i aria-hidden="true">▷</i>Видеоотзыв с финальной примерки</span></a>
+      <video class="review-film" playsinline controls preload="none" poster="/img/ramm-fitting.webp" aria-label="Видеоотзыв Александра Рамма после финальной примерки">
+        <source src="/media/final-fitting.mp4" type="video/mp4">
+        <a href="/media/final-fitting.mp4">Смотреть видеоотзыв Александра</a>
+      </video>
       <p class="quote">«Она просто как родная, как домашние тапочки, скажем так».</p>
       <a class="review" href="https://yandex.ru/maps/org/bretyor/160133078554/reviews/?reviews%5BpublicId%5D=4rmndrkxgqvzw2dd15ywp0rc58&amp;reviews%5BreviewId%5D=96aGX-JfGV9yQR9-EBORoEfrvUALemHF" target="_blank" rel="noopener"><img src="/img/review-card.png" alt="Отзыв Александра Р. на Яндекс Картах" loading="lazy" width="1120" height="360"><span>Отзыв на Яндекс Картах<svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M6 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
     </div>
@@ -155,8 +170,8 @@
   <p class="support" style="margin:20px auto 50px;max-width:560px">Выберите модель из каталога, пришлите фото или просто скажите, куда собираетесь её носить. Мастер предложит варианты.</p>
   <div class="wrapx">
     <img class="cut cut1" src="/img/life/cut-oxford.webp" alt="" aria-hidden="true">
-    <img class="cut cut2" src="/img/models/slipon-02.webp" alt="" aria-hidden="true">
-    <img class="cut cut3" src="/img/models/classic-04.webp" alt="" aria-hidden="true">
+    <img class="cut cut2 product-shot" style="--shoe-mask:url(/assets/model-shapes/slipon-02.svg)" src="/img/models/slipon-02.webp" alt="" aria-hidden="true">
+    <img class="cut cut3 product-shot" style="--shoe-mask:url(/assets/model-shapes/classic-04.svg)" src="/img/models/classic-04.webp" alt="" aria-hidden="true">
     <img class="cut cut4" src="/img/life/cut-boot.webp" alt="" aria-hidden="true">
     <ul>
       <li><a class="category" href="/catalog/#boots">Ботинки</a></li>
@@ -193,6 +208,22 @@
     </div>
   </section>
 </div>
+
+<section class="pricing page" id="prices" data-analytics-section="prices" aria-labelledby="h-prices">
+  <h2 class="feature" id="h-prices">Стоимость пошива</h2>
+  <dl class="price-options">
+    <div>
+      <dt>По размеру и полноте</dt>
+      <dd><strong>от 80 000 ₽</strong><p>Подбираем стандартную колодку по меркам каждой стопы. Модель можно выбрать из каталога.</p></dd>
+    </div>
+    <div>
+      <dt>По индивидуальным колодкам</dt>
+      <dd><strong>от 160 000 ₽</strong><p>В стоимость первой пары входят разработка колодок, две примерочные пары и пошив готовой обуви.</p></dd>
+    </div>
+  </dl>
+  <p class="price-note">Материал верха оплачивается отдельно. Его стоимость зависит от выбранной кожи.</p>
+  <a class="pill" href="#zayavka">Обсудить пошив</a>
+</section>
 
 <!-- 8. Встреча (чёрный фон) -->
 <section class="meet page inv" id="meet" data-analytics-section="meet" aria-labelledby="h-meet">
@@ -251,10 +282,16 @@
   <div class="up"><div class="idm" aria-hidden="true">Бретёр</div></div>
   <div class="down">
     <nav class="cols" aria-label="Разделы">
-      <div><p>Разделы</p><ul><li><a href="#get">Что вы получаете</a></li><li><a href="#method">Метод</a></li><li><a href="#motion">Стопа в движении</a></li><li><a href="#story">История клиента</a></li><li><a href="#models">Модели</a></li><li><a href="#repeat">Повторный заказ</a></li><li><a href="#meet">Встреча</a></li></ul></div>
-      <div><p>Каталог</p><ul><li><a href="/catalog/#classic">Классика</a></li><li><a href="/catalog/#boots">Ботинки</a></li><li><a href="/catalog/#slipon">Без шнурков</a></li><li><a href="/catalog/#sneakers">Кроссовки</a></li><li><a href="/catalog/#soft">Мягкая обувь</a></li></ul></div>
-      <div><p>Ателье</p><ul><li><a href="#meet">Встретиться с мастером</a></li><li><a href="/journal/" data-analytics="journal" data-analytics-placement="footer">Журнал</a></li><li><a href="/atelier/#prices">Стоимость пошива</a></li><li><a href="/legal/privacy.html">Политика конфиденциальности</a></li><li><a href="/legal/company.html">Реквизиты</a></li><li><a href="#top">Наверх</a></li></ul></div>
+      <div><p>Ателье</p><ul>
+        <li><a href="/catalog/">Каталог</a></li>
+        <li><a href="/#prices">Стоимость пошива</a></li>
+        <li><a href="/#zayavka">Запись на встречу</a></li>
+      </ul></div>
       <div><p>Контакты</p><ul><li><a href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="footer">+7 (499) 113-47-47</a></li><li><a href="https://yandex.ru/maps/org/bretyor/160133078554/" data-analytics="route" data-analytics-placement="footer">Москва, Пушкарёв переулок, 20/17</a></li><li><a href="https://t.me/breterbespoke" data-analytics="contact-telegram" data-analytics-placement="footer">Написать Алексею в Telegram</a></li><li><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" data-analytics="contact-max" data-analytics-placement="footer">Написать Алексею в MAX</a></li><li>Бретёр Live · <a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="footer">Telegram</a> · <a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-messenger="max" data-analytics-placement="footer">MAX</a></li></ul></div>
+      <div><p>Документы</p><ul>
+        <li><a href="/legal/privacy.html">Политика конфиденциальности</a></li>
+        <li><a href="/legal/company.html">Реквизиты</a></li>
+      </ul></div>
     </nav>
   </div>
   <div class="fine"><span>© Бретёр · Ателье мужской обуви · Москва</span><span>Основатель — Алексей Гришин</span></div>
@@ -263,11 +300,7 @@
 <aside class="cookie-notice" aria-label="Файлы cookie" hidden><span>Мы используем <a href="/legal/cookies.html">файлы cookie</a>.</span><button type="button" data-cookie-ok>ОК</button></aside>
 
 <script>
-(function(){var m=document.getElementById('menu'),o=document.getElementById('menu-open'),c=document.getElementById('menu-close');
-function set(v){m.classList.toggle('open',v);o.setAttribute('aria-expanded',v);document.body.style.overflow=v?'hidden':'';if(v)c.focus();else o.focus()}
-o.addEventListener('click',function(){set(true)});c.addEventListener('click',function(){set(false)});
-m.addEventListener('click',function(e){if(e.target.closest('a')){m.classList.remove('open');o.setAttribute('aria-expanded','false');document.body.style.overflow=''}});
-addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open'))set(false)})})();
+
 (function(){var n=document.getElementById('nav'),s=document.querySelector('.stage');function f(){n.classList.toggle('over',s.getBoundingClientRect().bottom>74)}addEventListener('scroll',f,{passive:true});f()})();
 </script>
 </body>
