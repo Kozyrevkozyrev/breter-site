@@ -49,11 +49,7 @@
 
 <!-- 1. Витрина (видео на весь экран) -->
 <section class="stage on-photo" id="top" data-analytics-section="top" aria-labelledby="h1">
-  <picture class="hero-cover" aria-hidden="true">
-    <source media="(max-width: 1000px) and (orientation: portrait)" srcset="/img/atelier-hero-mobile.jpg">
-    <img src="/img/atelier-hero-poster.jpg" width="1280" height="720" alt="" fetchpriority="high">
-  </picture>
-  <video class="hero-film" id="hero-film" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+  <video class="hero-film" id="hero-video" autoplay muted loop playsinline controls preload="metadata" poster="/img/atelier-hero-mobile.jpg" aria-label="Видео мастерской Бретёр">
     <source media="(max-width: 1000px) and (orientation: portrait)" src="/media/atelier-hero-mobile.mp4" type="video/mp4">
     <source src="/media/atelier-hero.mp4?v=2" type="video/mp4">
   </video>
@@ -71,9 +67,81 @@
       <a class="pill-s" href="/catalog/#sneakers">Кроссовки</a>
       <a class="pill-s" href="/catalog/#soft">Мягкая обувь</a>
     </nav>
-    <button class="film-toggle" id="hero-film-toggle" type="button" aria-controls="hero-film" aria-label="Воспроизвести фоновое видео" hidden><span aria-hidden="true">▷</span></button>
+    <button class="film-toggle" id="hero-film-toggle" type="button" aria-controls="hero-video" aria-label="Воспроизвести фоновое видео" hidden><span aria-hidden="true">▷</span></button>
   </div>
 </section>
+<script>
+// Keep the first-screen controls available while the rest of the site loads.
+(() => {
+  const video = document.getElementById('hero-video');
+  const button = document.getElementById('hero-film-toggle');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const portrait = matchMedia(video.querySelector('source[media]').media);
+  const mobilePoster = video.poster;
+  function updatePoster() {
+    video.poster = portrait.matches ? mobilePoster : '/img/atelier-hero-poster.jpg';
+  }
+  if (!portrait.matches) updatePoster();
+  portrait.addEventListener('change', updatePoster);
+  let wantsPlayback = !motion.matches;
+  let inView = true;
+  let sourceFailed = false;
+
+  function isPlaying() {
+    return !video.paused && !sourceFailed && video.readyState >= video.HAVE_FUTURE_DATA;
+  }
+  function syncButton() {
+    const playing = isPlaying();
+    button.setAttribute('aria-label', playing ? 'Приостановить фоновое видео' : 'Воспроизвести фоновое видео');
+    button.firstElementChild.textContent = playing ? 'Ⅱ' : '▷';
+  }
+  function play() {
+    video.play().catch(syncButton);
+  }
+  function updatePlayback() {
+    if (!wantsPlayback || document.hidden || !inView) video.pause();
+    else if (video.paused && !sourceFailed && !video.error) play();
+  }
+  function onFailure() {
+    sourceFailed = true;
+    video.pause();
+    syncButton();
+  }
+
+  video.addEventListener('error', onFailure);
+  video.querySelector('source:last-child').addEventListener('error', onFailure);
+  for (const event of ['playing', 'waiting', 'pause']) video.addEventListener(event, syncButton);
+  button.addEventListener('click', () => {
+    const retry = sourceFailed || video.error || video.networkState === video.NETWORK_NO_SOURCE;
+    wantsPlayback = !isPlaying() || Boolean(retry);
+    if (retry) {
+      sourceFailed = false;
+      video.load();
+    }
+    if (wantsPlayback) play();
+    else video.pause();
+  });
+  motion.addEventListener('change', () => {
+    wantsPlayback = !motion.matches;
+    video.autoplay = wantsPlayback;
+    updatePlayback();
+  });
+  document.addEventListener('visibilitychange', updatePlayback);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      updatePlayback();
+    }).observe(video);
+  }
+  video.muted = true;
+  video.autoplay = wantsPlayback;
+  video.controls = false;
+  video.setAttribute('aria-hidden', 'true');
+  syncButton();
+  button.hidden = false;
+  updatePlayback();
+})();
+</script>
 
 <!-- Перебивка -->
 <section class="interlude page" aria-label="Перебивка">
@@ -104,7 +172,7 @@
 <!-- 3. Метод -->
 <section class="method page" id="method" data-analytics-section="method" aria-labelledby="h-method">
   <div class="head">
-    <span class="chapter-pill">Метод без полук&nbsp;· XIX век</span>
+    <span class="chapter-pill">Метод bespoke&nbsp;· XIX век</span>
     <h2 id="h-method" class="feature">Вы проверяете удобство до изготовления финальной пары</h2>
     <p class="support">Метод проверен 220 годами практики.</p>
     <details class="more"><summary>Подробнее<i></i></summary><div class="body"><p>Нам понадобилось 12 лет, чтобы полностью им овладеть. Его опыт мы соединили с современным сервисом.</p></div></details>
