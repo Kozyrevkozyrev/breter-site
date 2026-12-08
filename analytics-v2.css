@@ -1,0 +1,27 @@
+.cookie-notice {
+  position: fixed;
+  z-index: 90;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  padding: 6px 8px 6px 16px;
+  background: #fff;
+  color: #171b1b;
+  border: 1px solid #ddd8d0;
+  border-radius: 12px;
+  box-shadow: 0 3px 18px #0002;
+  font: 14px/1.4 Montserrat, sans-serif;
+}
+.cookie-notice[hidden] { display: none; }
+.cookie-notice a { color: inherit; text-decoration: underline; }
+.cookie-notice button {
+  background: #171b1b; color: #fff; border: 0; border-radius: 8px;
+  min-height: 44px; min-width: 44px; font: inherit; cursor: pointer;
+}
+@media (max-width: 760px) {
+  .cookie-notice { bottom: calc(82px + env(safe-area-inset-bottom)); }
+}

@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {leadFields,meetingServer} from '../server/meeting.mjs';
+import {pairs} from '../assets/pairs.mjs';
+
+function sample(overrides={}) {
+  return {requestId:randomUUID(),name:'Тест',phone:'+7 (000) 000-00-00',contact:'MAX',format:'atelier',
+    note:'Тестовая заявка',pair:'boots-02',consent:true,...overrides};
+}
+test('every card sends its own model, category and contact choice',async()=>{
+  const html=await readFile(new URL('../catalog.html',import.meta.url),'utf8');
+  const keys=Array.from(html.matchAll(/href="\/\?pair=([a-z]+-\d+)#zayavka" data-pair="\1"/g),m=>m[1]);
+  assert.deepEqual(keys.sort(),Object.keys(pairs).sort());
+  for(const key of keys) {
+    const fields=leadFields(sample({pair:key,campaign:{utm_campaign:'test'}}));
+    assert.ok(fields.TITLE.includes(pairs[key]));
+    assert.ok(fields.COMMENTS.includes('Код модели: '+key));
+    assert.ok(fields.COMMENTS.includes('Не звонить: да'));
+    assert.equal(fields.UTM_CAMPAIGN,'test');
+    assert.equal(fields.SOURCE_ID,'UC_A3D87T');
+  }
+  assert.match(leadFields(sample({pair:null,contact:'Звонок',format:'home'})).TITLE,/Встреча с мастером/);
+  for (const bad of [{pair:'not-in-catalog'},{consent:false},{contact:'other'},{format:'other'},{phone:'bad'},{requestId:'bad'}]) {
+    assert.equal(leadFields(sample(bad)),null);
+  }
+});
+test('only confirmed CRM records succeed and retries reuse the same record',async t=>{
+  const saved=new Map();
+  let adds=0, fail=true;
+  const server=meetingServer(async (method,params)=>{
+    if(method==='crm.lead.list'){
+      const id=params.filter['=ORIGIN_ID'];
+      return saved.has(id)?[{ID:'42',ORIGINATOR_ID:'BRETER_SITE_MEETING',ORIGIN_ID:id}]:[];
+    }
+    adds++;
+    if(fail) throw Error('CRM unavailable');
+    saved.set(params.fields.ORIGIN_ID,params.fields);
+    return 42;
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const url='http://127.0.0.1:'+server.address().port+'/api/meeting-request';
+  const post=(data,origin='https://bretershop.ru')=>fetch(url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const body=sample();
+  assert.equal((await post({...body,consent:false})).status,422);
+  assert.equal((await post(body,'https://example.org')).status,403);
+  const refused=await post(body);
+  assert.equal(refused.status,502);
+  assert.deepEqual(await refused.json(),{ok:false});
+  fail=false;
+  const accepted=await Promise.all([post(body),post(body)]);
+  assert.ok(accepted.every(r=>r.status===201));
+  assert.deepEqual(await (await post(body)).json(),{ok:true});
+  assert.equal(saved.size,1);
+  assert.equal(adds,2);
+});

@@ -1,0 +1,22 @@
+[Unit]
+Description=Breter website meeting requests to Bitrix24
+After=network-online.target
+ConditionFileNotEmpty=/etc/breter-classic-order.env
+
+[Service]
+DynamicUser=yes
+Environment=NODE_ENV=production
+Environment=PORT=4175
+EnvironmentFile=/etc/breter-classic-order.env
+WorkingDirectory=/srv/breter-site/current/app
+ExecStart=/usr/local/bin/node /srv/breter-site/current/app/server/meeting.mjs
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

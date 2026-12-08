@@ -361,6 +361,28 @@ details.more .body p+p{margin-top:.7em}
 .pair .tx .small-t{margin-top:20px;max-width:460px}
 .pair .tx .small{font-size:16px;color:var(--ink-2);margin-top:10px}
 .story .acts .pill .todo{color:inherit}
+.rq[hidden], .rq-done[hidden], .rq [hidden] {display:none !important}
+#rq-model {padding:12px 0;border-bottom:1px solid currentColor}
+.catalog-tools {display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0 0}
+.catalog-tools a {font-size:16px;text-underline-offset:.2em}
+.product[id], .cgroup[id] {scroll-margin-top:85px}
+#catalog-pdf {position:fixed;inset:0;margin:auto;padding:0;width:min(390px,calc(100% - 32px));max-height:88dvh;overflow:auto;border:0;border-radius:18px;color:var(--ink);background:white}
+#catalog-pdf::backdrop {background:rgb(0 0 0 / 60%)}
+#catalog-pdf .pdf-cover {display:block;width:100%;height:clamp(150px,32vh,320px);object-fit:cover}
+.pdf-close {position:absolute;right:12px;top:12px;border:0;border-radius:50%;width:42px;height:42px;font-size:26px;background:white;color:var(--ink);cursor:pointer}
+.pdf-copy {padding:24px}
+.pdf-copy h2 {font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:500;margin:0 0 10px}
+.pdf-copy p {margin:0 0 18px}
+.pdf-copy .pill {width:100%;height:auto;min-height:48px;font-size:18px}
+.live-channels {display:none}
+@media(min-width:880px){.closing .cols{max-width:1150px;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+  .live-channels{position:fixed;z-index:15;right:12px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;background:#fff;color:#191919;border:1px solid #ccc;border-radius:22px;padding:0 14px;font-size:13px}
+  .live-channels span{color:#555}.live-channels a{padding:12px 0;text-decoration:none}
+  .live-channels[hidden],body:has(.menu.open) .live-channels,body:has(dialog[open]) .live-channels{display:none}
+  .cookie-notice:not([hidden]){bottom:max(60px,calc(env(safe-area-inset-bottom) + 55px))}
+  .closing .fine{padding-bottom:55px}
+}
 
 .meet.inv{padding:120px 0;background:var(--ink);color:#fff}
 .meet.inv .chapter-pill{border-color:#fff}
