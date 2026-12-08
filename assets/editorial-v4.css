@@ -474,15 +474,15 @@ details.more .body p+p{margin-top:.7em}
   .stage::after{background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.2) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.55))}
 }
 
-/* Keep both boots visible in the original landscape photograph. */
+/* Frame the pair together inside the chapter's vertical capsule. */
 #get{max-width:1320px;margin-inline:auto;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:clamp(36px,5vw,84px)}
-#get .ph{aspect-ratio:4/3;width:100%;border-radius:clamp(18px,2.6vw,40px)}
-#get .ph img{object-fit:contain;transition:none}
+#get .ph{aspect-ratio:4/5;justify-self:end}
+#get .ph img{object-position:8% center;transition:none}
 #get .ph:hover img{transform:none}
 #get .tx{width:100%;max-width:565px;justify-self:start}
 @media(max-width:1000px){
   #get{max-width:620px;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,36px)}
-  #get .tx{justify-self:center}
+  #get .ph,#get .tx{justify-self:center}
 }
 .product-shot{-webkit-mask-image:var(--shoe-mask);mask-image:var(--shoe-mask);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .reading{max-width:860px;margin:0 auto;padding-top:clamp(100px,12vw,150px);padding-bottom:clamp(70px,9vw,145px);overflow-wrap:anywhere}
