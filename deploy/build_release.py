@@ -28,7 +28,17 @@ def build(source, legacy, target, commit):
     for name in PDF_FILES:
         shutil.copyfile(legacy / "downloads" / name, public / "downloads" / name)
 
+    # Render both landing pages as soon as their HTML arrives, including in Safari.
+    landing_styles = {}
+    for asset in ("/assets/editorial-v4.css", "/analytics-v2.css"):
+        link = f'<link rel="stylesheet" href="{asset}">'
+        css = (source / asset.lstrip("/")).read_text(encoding="utf-8")
+        landing_styles[link] = f"<style>\n{css}\n</style>"
+
     def write_page(path, html):
+        if path in ("/", "/catalog/"):
+            for link, inline_style in landing_styles.items():
+                html = html.replace(link, inline_style)
         for asset in ("/assets/editorial-v4.css", "/analytics-v2.css", "/analytics-v2.js"):
             html = html.replace('"' + asset + '"', '"' + asset + '?v=' + commit[:12] + '"')
         file = public / path.lstrip("/")
