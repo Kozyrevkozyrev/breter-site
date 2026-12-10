@@ -94,7 +94,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .textlink:hover{text-underline-offset:8px}
 
 /* ---------- Навигация ---------- */
-.nav{position:fixed;left:0;right:0;top:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:30px;height:74px;padding:0 var(--g);background:var(--canvas);transition:background .3s,color .3s}
+:root{--nav-height:74px;--visible-nav-height:var(--nav-height)}
+:root.nav-hidden{--visible-nav-height:0px}
+.nav{position:fixed;left:0;right:0;top:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:30px;height:var(--nav-height);padding:0 var(--g);background:var(--canvas);transition:background .3s,color .3s,transform .2s ease-out}
+.nav-hidden .nav{transform:translateY(calc(-100% - 1px))}
 .nav .l{display:flex;gap:24px;align-items:center}
 .nav .r{display:flex;gap:12px;justify-content:flex-end;align-items:center}
 .nav-phone{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;text-decoration:none;font-size:15px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
@@ -342,7 +345,7 @@ details.more .body p+p{margin-top:.7em}
 .cat-head h1{font-size:clamp(56px,7vw,100px);line-height:1.05;letter-spacing:-.033em;font-weight:400}
 .cat-head .support{max-width:460px}
 .cat-wrap{display:grid;grid-template-columns:325px 1fr;gap:40px var(--g);align-items:start}
-.rail{position:sticky;top:94px;display:grid;gap:6px}
+.rail{position:sticky;top:calc(var(--visible-nav-height) + 20px);display:grid;gap:6px;transition:top .2s ease-out}
 .rail p{font-size:16px;color:var(--ink-2);margin-bottom:8px}
 .rail a{text-decoration:none;font-family:var(--serif);font-size:clamp(26px,2.2vw,34px);line-height:1.1;letter-spacing:-.045em;opacity:.25;transition:opacity .2s;display:flex;align-items:baseline;gap:8px}
 .rail a span{font-family:var(--sans);font-size:16px}
@@ -372,16 +375,16 @@ details.more .body p+p{margin-top:.7em}
   .squares{grid-template-columns:repeat(2,1fr)}
   .closing .up,.closing .down{grid-template-columns:1fr;gap:40px}
   .cat-wrap{grid-template-columns:1fr}
-  .rail{position:sticky;top:74px;z-index:20;background:var(--canvas);display:flex;gap:18px;overflow-x:auto;padding:10px 0;margin:0 calc(-1 * var(--g));padding-left:var(--g);padding-right:var(--g);border-bottom:1px solid var(--ink);scrollbar-width:none}
+  .rail{position:sticky;top:var(--visible-nav-height);z-index:20;background:var(--canvas);display:flex;gap:18px;overflow-x:auto;padding:10px 0;margin:0 calc(-1 * var(--g));padding-left:var(--g);padding-right:var(--g);border-bottom:1px solid var(--ink);scrollbar-width:none}
   .rail p,.rail .pill-s{display:none}
   .rail a{font-size:28px;white-space:nowrap}
   .grid3{grid-template-columns:repeat(2,1fr)}
   .after-steps ol{grid-template-columns:repeat(2,1fr);row-gap:30px}
 }
 @media (max-width:700px){
-  :root{--g:16px}
+  :root{--g:16px;--nav-height:64px}
   body{font-size:18px}
-  .nav{grid-template-columns:auto 1fr auto;gap:12px;height:64px}
+  .nav{grid-template-columns:auto 1fr auto;gap:12px}
   .nav .l a.t,.nav .r a.t{display:none}
   .nav .nav-book{display:none}
   .nav .menu-btn{gap:7px;font-size:16px}

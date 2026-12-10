@@ -18,6 +18,35 @@ export function campaign() {
 campaign();
 
 const menu = document.getElementById('menu');
+const header = document.getElementById('nav');
+if (header) {
+  const root = document.documentElement;
+  let anchor = Math.max(0, window.scrollY);
+
+  function showHeader() {
+    root.classList.remove('nav-hidden');
+    anchor = Math.max(0, window.scrollY);
+  }
+
+  window.addEventListener('scroll', () => {
+    // Clamp Safari's elastic overscroll at both ends of the page.
+    const y = Math.max(0, Math.min(window.scrollY, root.scrollHeight - root.clientHeight));
+    if (y < header.offsetHeight || menu?.open || header.querySelector(':focus-visible')) {
+      showHeader();
+      anchor = y;
+      return;
+    }
+    const hidden = root.classList.contains('nav-hidden');
+    anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
+    if (hidden ? anchor - y >= 6 : y - anchor >= 14) {
+      root.classList.toggle('nav-hidden', !hidden);
+      anchor = y;
+    }
+  }, {passive:true});
+  header.addEventListener('focusin', showHeader);
+  window.addEventListener('pageshow', showHeader);
+}
+
 if (menu) {
   const opener = document.getElementById('menu-open');
   opener.addEventListener('click', () => {
