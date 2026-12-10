@@ -36,6 +36,10 @@ def build(source, legacy, target, commit):
         landing_styles[link] = f"<style>\n{css}\n</style>"
 
     def write_page(path, html):
+        if path == "/":
+            hero = (source / "assets/hero.mjs").read_text(encoding="utf-8")
+            html = html.replace('<script type="module" async src="/assets/hero.mjs"></script>',
+                                f'<script>\n(() => {{\n"use strict";\n{hero}\n}})();\n</script>')
         if path in ("/", "/catalog/"):
             for link, inline_style in landing_styles.items():
                 html = html.replace(link, inline_style)
