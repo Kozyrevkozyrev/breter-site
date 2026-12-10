@@ -107,7 +107,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav .mark{display:grid;place-items:center;justify-self:center;width:44px;height:44px}
 .nav.over .mark{visibility:hidden}
 .nav.over{background:transparent;color:#fff}
-.nav:not(.over){box-shadow:0 1px 0 var(--ink)}
 .nav.over :focus-visible{outline-color:currentColor}
 .nav.over .pill-s{border-color:#fff;color:#fff}
 .nav.over .pill-s--fill{background:#fff;color:var(--ink)}
