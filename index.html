@@ -49,147 +49,26 @@
 
 <!-- 1. Витрина (видео на весь экран) -->
 <section class="stage on-photo" id="top" data-analytics-section="top" aria-labelledby="h1">
-  <video class="hero-film" id="hero-video" autoplay muted loop playsinline preload="auto" poster="/img/atelier-hero-mobile.jpg" aria-hidden="true">
-    <source media="(max-width: 1000px) and (orientation: portrait)" src="/media/atelier-hero-mobile.mp4" type="video/mp4">
-    <source src="/media/atelier-hero.mp4?v=2" type="video/mp4">
-  </video>
-  <picture class="hero-loop" aria-hidden="true">
-    <source media="(max-width: 1000px) and (orientation: portrait) and (prefers-reduced-motion: no-preference)" srcset="/media/atelier-hero-mobile-loop.webp?v=2">
+  <picture class="hero-backdrop" aria-hidden="true">
     <source media="(max-width: 1000px) and (orientation: portrait)" srcset="/img/atelier-hero-mobile.jpg">
     <img src="/img/atelier-hero-poster.jpg" alt="" fetchpriority="high">
   </picture>
+  <noscript>
+    <picture class="hero-backdrop" aria-hidden="true">
+      <source media="(prefers-reduced-motion: reduce) and (orientation: portrait)" srcset="/img/atelier-hero-mobile.jpg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="/img/atelier-hero-poster.jpg">
+      <source media="(orientation: portrait)" srcset="/media/atelier-hero-mobile-loop.webp?v=2">
+      <img src="/media/atelier-hero-loop.webp" alt="">
+    </picture>
+  </noscript>
   <div class="hero-copy">
     <div class="hero-identity"><img src="/img/breter-hero-logo.svg" alt="Бретёр" width="806" height="906"><p class="over">Сервис мужской обуви · Москва</p></div>
     <h1 id="h1" class="hero-h">Обувь, к которой не приходится привыкать</h1>
     <p class="hero-p">Шьём по меркам ваших стоп и в вашем стиле. Удобство вы проверяете на пробной паре ещё до изготовления финальной.</p>
     <a class="pill pill--white" href="#meet">Встретиться с мастером</a>
   </div>
-  <div class="hero-bottom">
-    <nav class="cats" aria-label="Каталог по категориям">
-      <a class="pill-s" href="/catalog/#classic">Классика</a>
-      <a class="pill-s" href="/catalog/#boots">Ботинки</a>
-      <a class="pill-s" href="/catalog/#slipon">Лоферы</a>
-      <a class="pill-s" href="/catalog/#sneakers">Кроссовки</a>
-      <a class="pill-s" href="/catalog/#soft">Мягкая обувь</a>
-    </nav>
-  </div>
 </section>
-<script>
-(() => {
-  const video = document.getElementById('hero-video');
-  const stage = video.closest('.stage');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const portrait = matchMedia(video.querySelector('source[media]').media);
-  const mobilePoster = video.poster;
-  const loop = stage.querySelector('.hero-loop');
-  const preview = loop.querySelector('img');
-  const progressIntervalMs = 1800;
-  let inView = true;
-  let progressTimer;
-  let pendingFrame = null;
-  let previousFrameTime = null;
-  let lastFrameAt = 0;
-
-  function updatePoster() {
-    video.poster = portrait.matches ? mobilePoster : '/img/atelier-hero-poster.jpg';
-  }
-  function shouldPlay() {
-    return inView && !document.hidden && !motion.matches;
-  }
-  function showLoop() {
-    if (!shouldPlay()) return;
-    if (!portrait.matches && preview.getAttribute('src') !== '/media/atelier-hero-loop.webp') {
-      preview.src = '/media/atelier-hero-loop.webp';
-    }
-    loop.hidden = preview.complete && !preview.naturalWidth;
-  }
-  function watchFrame() {
-    if (!video.requestVideoFrameCallback || pendingFrame !== null || !shouldPlay()) return;
-    pendingFrame = video.requestVideoFrameCallback((now, frame) => {
-      pendingFrame = null;
-      if (!shouldPlay()) return;
-      const first = previousFrameTime === null;
-      if (!first && previousFrameTime !== frame.mediaTime) {
-        lastFrameAt = now;
-        loop.hidden = true;
-      }
-      previousFrameTime = frame.mediaTime;
-      if (first) watchFrame();
-    });
-  }
-  function presentedFrames() {
-    const quality = video.getVideoPlaybackQuality?.();
-    return quality && quality.totalVideoFrames - quality.droppedVideoFrames;
-  }
-  function updatePlayback() {
-    clearInterval(progressTimer);
-    video.autoplay = shouldPlay();
-    if (!video.autoplay) {
-      video.pause();
-      if (pendingFrame !== null) video.cancelVideoFrameCallback(pendingFrame);
-      pendingFrame = null;
-      previousFrameTime = null;
-      loop.hidden = true;
-      return;
-    }
-    if (previousFrameTime === null) {
-      if (portrait.matches) showLoop();
-      else if (preview.getAttribute('src') === '/img/atelier-hero-poster.jpg') loop.hidden = true;
-    }
-    if (video.error) showLoop();
-    else if (video.paused) video.play().catch(error => {
-      if (error.name !== 'AbortError') showLoop();
-    });
-
-    // The playback clock can advance while the viewer still sees the poster.
-    lastFrameAt = performance.now();
-    watchFrame();
-    let previousTime = video.currentTime;
-    let previousFrames = presentedFrames();
-    progressTimer = setInterval(() => {
-      if (video.requestVideoFrameCallback && (portrait.matches || previousFrameTime !== null)) {
-        if (performance.now() - lastFrameAt >= progressIntervalMs) showLoop();
-        watchFrame();
-        return;
-      }
-      const time = video.currentTime;
-      const frames = presentedFrames();
-      const advancing = !video.paused && video.readyState >= video.HAVE_CURRENT_DATA
-        && Math.abs(time - previousTime) > .04
-        && (frames == null || frames !== previousFrames || (!portrait.matches && frames === 0));
-      if (advancing) loop.hidden = true;
-      else showLoop();
-      previousTime = time;
-      previousFrames = frames;
-    }, progressIntervalMs);
-  }
-
-  if (!portrait.matches) updatePoster();
-  portrait.addEventListener('change', () => {
-    updatePoster();
-    if (!loop.hidden) showLoop();
-  });
-  video.addEventListener('timeupdate', watchFrame);
-  preview.addEventListener('error', () => { loop.hidden = true; });
-  video.addEventListener('error', showLoop);
-  video.querySelector('source:last-child').addEventListener('error', showLoop);
-  motion.addEventListener('change', updatePlayback);
-  document.addEventListener('visibilitychange', updatePlayback);
-  window.addEventListener('pageshow', updatePlayback);
-  window.addEventListener('online', () => {
-    if (video.error || video.networkState === video.NETWORK_NO_SOURCE) video.load();
-    updatePlayback();
-  });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      updatePlayback();
-    }).observe(stage);
-  }
-  video.muted = true;
-  updatePlayback();
-})();
-</script>
+<script type="module" async src="/assets/hero.mjs"></script>
 
 <!-- Перебивка -->
 <section class="interlude page" aria-label="Перебивка">
