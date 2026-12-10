@@ -1,5 +1,5 @@
 const stage = document.querySelector('#top');
-const backdrop = stage.querySelector('.hero-backdrop');
+const backdrop = stage.querySelector('.hero-preview');
 const mobile = matchMedia('(max-width: 1000px), (hover: none) and (pointer: coarse)');
 const portrait = matchMedia('(orientation: portrait)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,7 +29,7 @@ function mobileFilm(layout) {
   canvas.width = layout === 'portrait' ? 384 : 560;
   canvas.height = layout === 'portrait' ? 480 : 316;
   const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) return animatedImage(layout);
+  if (!ctx) return null;
   canvas.hidden = true;
   addLayer(canvas);
 
@@ -38,7 +38,8 @@ function mobileFilm(layout) {
   const columns = 6;
   const fps = 24;
   const sheets = new Map();
-  let frame = 0;
+  let frame = 4 * framesPerSheet;
+  let lastDraw = 0;
   let timeout = null;
   function sheetImage(index) {
     const cached = sheets.get(index);
@@ -57,12 +58,15 @@ function mobileFilm(layout) {
       const cell = frame % framesPerSheet;
       const w = canvas.width, h = canvas.height;
       ctx.drawImage(img, (cell % columns) * w, Math.floor(cell / columns) * h, w, h, 0, 0, w, h);
+      lastDraw = performance.now();
       canvas.hidden = false;
       if (cell === 0) {
         sheets.delete((index + sheetCount - 1) % sheetCount);
         sheetImage((index + 1) % sheetCount);
       }
       frame = (frame + 1) % (sheetCount * framesPerSheet);
+    } else if (performance.now() - lastDraw > 350) {
+      canvas.hidden = true;
     }
     timeout = setTimeout(draw, 1000 / fps);
   }
@@ -131,6 +135,7 @@ function sync() {
   const mode = reducedMotion.matches ? 'poster' : mobile.matches
     ? (portrait.matches ? 'portrait' : 'wide') : 'desktop';
   const visible = inView && !document.hidden;
+  stage.classList.toggle('film-paused', !visible);
   if (mode !== currentMode) {
     player?.destroy();
     player = null;

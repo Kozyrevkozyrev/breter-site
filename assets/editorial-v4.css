@@ -129,6 +129,22 @@ html:has(.menu[open]){overflow:hidden}
 .hero-film,.hero-backdrop,.hero-backdrop img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% var(--film-position,55%);pointer-events:none}
 .hero-film::-webkit-media-controls-start-playback-button{display:none!important}
 .hero-film[hidden]{display:none}
+.hero-preview{display:none}
+@media (max-width:1000px), (hover:none) and (pointer:coarse){
+  .hero-preview{display:block;position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none}
+  .hero-preview::before{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:max(100%,80cqh);aspect-ratio:4/5;
+    background-image:url("/media/hero-frames/preview.webp");background-size:1000% 900%;
+    background-position:0 0;background-repeat:no-repeat;
+  }
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero-preview::before{animation:hero-preview-x 1.666667s steps(10,end) infinite,hero-preview-y 15s steps(9,end) infinite}
+}
+@keyframes hero-preview-x{from{background-position-x:0%}to{background-position-x:111.111111%}}
+@keyframes hero-preview-y{from{background-position-y:0%}to{background-position-y:112.5%}}
+.stage.film-paused .hero-preview::before,.stage:has(canvas.hero-film:not([hidden])) .hero-preview::before{animation-play-state:paused}
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.36),rgba(0,0,0,.14) 32%,rgba(0,0,0,.3) 70%,rgba(0,0,0,.42))}
 .hero-copy{position:relative;z-index:1}
 .hero-copy{width:min(100%,830px);justify-self:center;text-align:center;display:flex;flex-direction:column;align-items:center}
