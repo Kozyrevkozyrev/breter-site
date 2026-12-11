@@ -383,13 +383,6 @@
   </div>
   <div class="fine"><span>© Бретёр · Сервис мужской обуви · Москва</span><span>Основатель — Алексей Гришин</span></div>
 </footer>
-<nav class="portfolio-dock" aria-labelledby="portfolio-dock-label">
-  <p id="portfolio-dock-label">Портфолио и каталоги</p>
-  <div class="portfolio-links">
-    <a href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-button="dock_telegram" data-analytics-purpose="catalog" data-analytics-messenger="telegram">Telegram</a>
-    <a href="https://max.ru/join/EOSqUWQtrnf5YN2bnG0y0cKHfJ2cYFSu19QbcTRdo2Y" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="dock" data-analytics-button="dock_max" data-analytics-purpose="catalog" data-analytics-messenger="max">MAX</a>
-  </div>
-</nav>
 <aside class="cookie-notice" aria-label="Файлы cookie" hidden><span>Мы используем <a href="/legal/cookies.html">файлы cookie</a>.</span><button type="button" data-cookie-ok>ОК</button></aside>
 
 <script>
@@ -397,11 +390,9 @@
 (() => {
   const header = document.getElementById('nav');
   const stage = document.querySelector('.stage');
-  const dock = document.querySelector('.portfolio-dock');
   function updateContrast() {
     const bottom = stage.getBoundingClientRect().bottom;
     header.classList.toggle('over', bottom > 74);
-    dock.classList.toggle('over-hero', bottom >= window.innerHeight - 1);
   }
   addEventListener('scroll', updateContrast, {passive:true});
   addEventListener('resize', updateContrast);
