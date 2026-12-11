@@ -1,5 +1,5 @@
 // Engagement layer: the task list that opens the visitor's own task,
-// the moving collage of pairs, and the portfolio reveal. All of it stays still
+// the models accordion and the block numbers. Motion stays still
 // for visitors who ask for reduced motion.
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -57,20 +57,7 @@ if (list) {
   show(0, false);
 }
 
-// 2. The collage only moves while it is on screen.
-const reel = document.querySelector('[data-reel]');
-if (reel) {
-  // Lazy loading misses tiles that slide in sideways, so load the whole collage once it is near.
-  const near = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    reel.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
-    near.disconnect();
-  }, {rootMargin: '600px 0px'});
-  near.observe(reel);
-  if (!still) whenVisible(reel, on => reel.classList.toggle('live', on), 0);
-}
-
-// 2b. Models accordion: the chosen kind of shoe opens wide.
+// 2. Models accordion: the chosen kind of shoe opens wide.
 const acc = document.querySelector('[data-acc]');
 if (acc) {
   const panels = [...acc.querySelectorAll('[data-acc-p]')];
@@ -87,7 +74,7 @@ if (acc) {
   });
 }
 
-// 3. Portfolio: pairs rise into place as the visitor scrolls.
+// 3. Block numbers rise into place as the visitor scrolls.
 const reveal = document.querySelectorAll('[data-reveal]');
 if (reveal.length) {
   if (still || !('IntersectionObserver' in window)) reveal.forEach(el => el.classList.add('in'));
