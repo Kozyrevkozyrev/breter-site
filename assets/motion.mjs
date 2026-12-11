@@ -2,60 +2,95 @@
 // the models accordion and the block numbers. Motion stays still
 // for visitors who ask for reduced motion.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-function whenVisible(element, callback, threshold = 0.35) {
-  if (!('IntersectionObserver' in window)) { callback(true); return; }
-  new IntersectionObserver(([entry]) => callback(entry.isIntersecting), {threshold}).observe(element);
-}
-
-// 1. "Узнаёте свою задачу?" — the chosen task grows, its answer opens and the photo changes.
+// 1. Each interval of normal page scroll selects one task and its photo.
 const list = document.querySelector('[data-tasks]');
 if (list) {
+  const panel = list.closest('.tasks-sec');
+  const track = panel.parentElement;
   const items = [...list.children];
-  const photos = [...document.querySelectorAll('.tasks-sec [data-task]')];
-  const period = 5500;
-  let current = 0;
-  let timer = null;
-  let visible = false;
-  let touched = false;
+  const photos = [...panel.querySelectorAll('[data-task]')];
+  let current = 0, slot = -1, pin = 0, step = 0, frame = 0;
+  let width = 0, height = 0;
 
-  function show(index, run) {
+  function show(index) {
     current = index;
     items.forEach((item, i) => {
       const on = i === index;
       item.classList.toggle('on', on);
-      item.classList.remove('run');
       item.querySelector('button').setAttribute('aria-expanded', String(on));
+      item.querySelector('.ans').setAttribute('aria-hidden', String(!on));
+      photos[i].classList.toggle('on', on);
     });
-    photos.forEach((photo, i) => photo.classList.toggle('on', i === index));
-    if (run) {
-      void items[index].offsetWidth; // restart the progress line
-      items[index].classList.add('run');
+  }
+
+  function progress() {
+    return pin - track.getBoundingClientRect().top - track.clientTop - parseFloat(getComputedStyle(track).paddingTop);
+  }
+  function followScroll() {
+    frame = 0;
+    if (!step) return;
+    const next = Math.max(0, Math.min(items.length - 1, Math.round(progress() / step)));
+    if (slot !== next) {
+      slot = next;
+      if (current !== next) show(next);
     }
   }
-  function stop() { clearTimeout(timer); timer = null; items.forEach(item => item.classList.remove('run')); }
-  function cycle() {
-    stop();
-    if (reducedMotion.matches || touched || !visible || document.hidden) return;
-    items[current].classList.add('run');
-    timer = setTimeout(() => { show((current + 1) % items.length, true); cycle(); }, period);
+  function layout() {
+    width = innerWidth;
+    height = innerHeight;
+    const enabled = !reducedMotion.matches && height >= 500;
+    track.classList.toggle('task-track', enabled);
+    step = 0;
+    slot = -1;
+    if (!enabled) return;
+    // Reserve the tallest answer once. Opening another item must not move
+    // either the sticky boundary or the section below it.
+    list.classList.add('measuring');
+    list.style.removeProperty('--list-height');
+    const active = current;
+    let tallest = 0;
+    items.forEach((_, i) => {
+      show(i);
+      tallest = Math.max(tallest, list.offsetHeight);
+    });
+    show(active);
+    list.style.setProperty('--list-height', tallest + 'px');
+    list.classList.remove('measuring');
+    const room = height - panel.offsetHeight;
+    const clearance = document.getElementById('nav').offsetHeight + 10;
+    pin = Math.floor(Math.min(room - 14, Math.max(clearance, room / 2)));
+    step = Math.round(Math.min(410, Math.max(210, height * .38)));
+    track.style.setProperty('--pin', pin + 'px');
+    track.style.setProperty('--travel', step * (items.length - 1) + 'px');
+    followScroll();
   }
-  function choose(index) {
-    touched = true;
-    stop();
-    show(index, false);
-  }
+
   items.forEach((item, i) => {
-    const button = item.querySelector('button');
-    button.addEventListener('click', () => choose(i));
-    if (fine) button.addEventListener('mouseenter', () => choose(i));
+    item.querySelector('button').addEventListener('click', () => {
+      show(i);
+      if (!step) return;
+      const delta = progress();
+      // A manual selection inside the pinned interval also moves its scroll
+      // position, without jumping when a visitor is entering/leaving the panel.
+      if (delta >= -1 && delta <= step * (items.length - 1) + 1) {
+        slot = i;
+        window.scrollBy({top:i * step - delta, behavior:'instant'});
+      }
+    });
   });
-  list.style.setProperty('--t', period + 'ms');
-  whenVisible(list, on => { visible = on; cycle(); });
-  document.addEventListener('visibilitychange', cycle);
-  reducedMotion.addEventListener('change', cycle);
-  show(0, false);
+  addEventListener('scroll', () => {
+    if (step && !frame) frame = requestAnimationFrame(followScroll);
+  }, {passive:true});
+  addEventListener('resize', () => {
+    // Don't reset the list while the iOS browser toolbar slides in or out.
+    if (width !== innerWidth || Math.abs(height - innerHeight) > 125) layout();
+  });
+  addEventListener('pageshow', followScroll);
+  reducedMotion.addEventListener('change', layout);
+  show(0);
+  layout();
+  document.fonts.ready.then(layout);
 }
 
 // 2. Models accordion: the chosen kind of shoe opens wide.

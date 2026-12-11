@@ -17,9 +17,24 @@ export function campaign() {
 }
 campaign();
 
-// Phone links only respond to a direct user action, never a scripted click.
+// Keep ordinary navigation free of call URLs. Only activate a phone link
+// during a genuine tap on the number, or keyboard activation of that link.
 window.addEventListener('click', event => {
-  if (!event.isTrusted && event.target.closest?.('a[href^="tel:" i]')) event.preventDefault();
+  const link = event.target.closest?.('a[data-dial], a[href^="tel:" i]');
+  if (!link) return;
+  const dialog = document.querySelector('dialog[open]');
+  const rect = link.getBoundingClientRect();
+  const outside = event.detail > 0 && (event.clientX < rect.left - 1 || event.clientX > rect.right + 1 ||
+    event.clientY < rect.top - 1 || event.clientY > rect.bottom + 1);
+  if (!event.isTrusted || event.button !== 0 || outside || (dialog && !dialog.contains(link))) {
+    event.preventDefault();
+    return;
+  }
+  if (link.dataset.dial) {
+    link.href = 'tel:' + link.dataset.dial;
+    // Leave the default action to the browser. No synthetic click or redirect.
+    setTimeout(() => link.setAttribute('href', '#contact-info'), 0);
+  }
 }, true);
 const menu = document.getElementById('menu');
 const header = document.getElementById('nav');
