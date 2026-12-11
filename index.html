@@ -388,6 +388,13 @@
 (() => {
   const header = document.getElementById('nav');
   const stage = document.querySelector('.stage');
+  const meeting = stage.querySelector('.hero-copy > .pill');
+  meeting.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') meeting.classList.add('pressed');
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    meeting.addEventListener(type, () => meeting.classList.remove('pressed'));
+  }
   const theme = document.querySelector('meta[name="theme-color"]');
   function updateContrast() {
     const over = stage.getBoundingClientRect().bottom > header.offsetHeight;

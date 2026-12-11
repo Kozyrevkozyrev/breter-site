@@ -180,7 +180,8 @@ body[data-page-type="home"] .menu{
 .hero-p{max-width:490px;font-size:clamp(15px,1.18vw,18px);line-height:1.4;margin-top:clamp(14px,2.5svh,22px);color:rgba(255,255,255,.94)}
 .hero-copy>.pill{margin-top:clamp(18px,3.3svh,34px);background:transparent;color:#fff;border:1px solid #fff}
 @media (hover:hover){.hero-copy>.pill:hover{background:#fff;color:#000}}
-.hero-copy>.pill:focus-visible,.hero-copy>.pill:active{background:#fff;color:#000}
+.hero-copy>.pill:focus-visible,.hero-copy>.pill:active,.hero-copy>.pill.pressed{background:#fff;color:#000}
+.hero-copy>.pill.pressed{transition:none}
 @media (max-width:700px), (max-width:940px) and (max-height:520px) and (pointer:coarse){
   body:has(.rq :is(input[type="text"],input[type="tel"],textarea):focus) .cookie-notice{bottom:max(8px,env(safe-area-inset-bottom))}
 }
