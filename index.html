@@ -21,6 +21,7 @@
 <meta name="yandex-verification" content="4bc3037178eda126">
 <meta name="google-site-verification" content="gvg0KZ6YUIQskeEPNOEBHj2HoHfsrHTxAtOxHAWpFZk">
 <script type="module" src="/assets/meeting.mjs"></script>
+<script type="module" src="/assets/motion.mjs"></script>
 </head>
 <body data-page-type="home" data-page-path="/" data-metrica="113166068">
 <!-- Бретёр · структура R → D → B: задача клиента, отличие, доверие, затем стоимость и заявка -->
@@ -28,7 +29,7 @@
 <header class="nav over" id="nav">
   <div class="l">
     <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open"><i aria-hidden="true"></i>Меню</button>
-    <a class="t" href="/catalog/">Каталог</a>
+    <a class="t" href="/portfolio/">Портфолио</a>
   </div>
   <a class="mark" href="#top" aria-label="Бретёр — главная"><img src="/img/breter-monogram.svg" width="22" height="33" alt=""></a>
   <div class="r">
@@ -39,6 +40,7 @@
 <dialog class="menu" id="menu" aria-label="Разделы сайта">
   <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close">Закрыть</button></div>
   <nav aria-label="Меню сайта"><ul>
+    <li><a href="/portfolio/">Портфолио</a></li>
     <li><a href="/catalog/">Каталог</a></li>
     <li><a href="/#method">Как идёт работа</a></li>
     <li><a href="/#guarantees">Гарантии</a></li>
@@ -81,51 +83,46 @@
   <p>Обувь в магазине штампуют на среднюю стопу. Поэтому даже ваш размер может не подходить.</p>
 </section>
 
-<!-- 2. С чем к нам приходят -->
+<!-- 2. С чем к нам приходят · удержание: посетитель выбирает свою задачу, она раскрывается, фото меняется -->
 <div class="chapters page">
-  <section class="pair" id="tasks" data-analytics-section="tasks" aria-labelledby="h-tasks">
-    <div class="ph"><img src="/img/desert-boots.jpg" alt="Коричневые кожаные ботинки Бретёр со шнуровкой у новогодней ёлки" width="1280" height="960" loading="eager" decoding="async"></div>
+  <section class="pair tasks-sec" id="tasks" data-analytics-section="tasks" aria-labelledby="h-tasks">
+    <div class="ph swap" aria-hidden="true">
+      <img src="/img/step3.webp" alt="" width="1250" height="834" loading="lazy" decoding="async" data-task="0" class="on">
+      <img src="/img/hero.jpg" alt="" width="1200" height="800" loading="lazy" decoding="async" data-task="1">
+      <img src="/img/step1.webp" alt="" width="1250" height="834" loading="lazy" decoding="async" data-task="2">
+      <img src="/img/step2.webp" alt="" width="1250" height="833" loading="lazy" decoding="async" data-task="3">
+    </div>
     <div class="tx">
       <span class="chapter-pill">С чем к нам приходят</span>
       <h2 id="h-tasks" class="feature">Узнаёте свою задачу?</h2>
-      <ul class="three tasks">
-        <li><b>Обувь приходится разнашивать месяцами.</b><span>Шьём на колодках по форме ваших стоп. Удобство вы проверяете на пробной паре, до пошива.</span></li>
-        <li><b>Нужна пара под костюм, событие или сцену.</b><span>Модель, кожу и детали подбираем под ваш гардероб и повод.</span></li>
-        <li><b>Нет времени ездить на примерки.</b><span>Мастер приезжает домой или в офис. Организацию можно поручить помощнику.</span></li>
-        <li><b>Хочется решить вопрос с обувью на годы.</b><span>Ваши колодки хранятся у мастера. Следующие пары — без новых замеров.</span></li>
-      </ul>
+      <ol class="tasklist" data-tasks>
+        <li class="on"><button type="button" id="task-b0" aria-expanded="true" aria-controls="task-a0">Обувь приходится разнашивать месяцами</button><div class="ans" id="task-a0" role="region" aria-labelledby="task-b0"><p>Шьём на колодках по форме ваших стоп. Удобство вы проверяете на пробной паре, до пошива.</p></div><i class="bar" aria-hidden="true"></i></li>
+        <li><button type="button" id="task-b1" aria-expanded="false" aria-controls="task-a1">Нужна пара под костюм, событие или сцену</button><div class="ans" id="task-a1" role="region" aria-labelledby="task-b1"><p>Модель, кожу и детали подбираем под ваш гардероб и повод.</p></div><i class="bar" aria-hidden="true"></i></li>
+        <li><button type="button" id="task-b2" aria-expanded="false" aria-controls="task-a2">Нет времени ездить на примерки</button><div class="ans" id="task-a2" role="region" aria-labelledby="task-b2"><p>Мастер приезжает домой или в офис. Организацию можно поручить помощнику.</p></div><i class="bar" aria-hidden="true"></i></li>
+        <li><button type="button" id="task-b3" aria-expanded="false" aria-controls="task-a3">Хочется решить вопрос с обувью на годы</button><div class="ans" id="task-a3" role="region" aria-labelledby="task-b3"><p>Ваши колодки хранятся у мастера. Следующие пары — без новых замеров.</p></div><i class="bar" aria-hidden="true"></i></li>
+      </ol>
     </div>
   </section>
 </div>
 
-<!-- 3. Пары на людях -->
-<section class="index page" id="models" data-analytics-section="models" aria-labelledby="h-index">
-  <span class="chapter-pill">Модели</span>
-  <h2 id="h-index" class="feature" style="max-width:14em;margin:0 auto">Какую пару вы хотите носить?</h2>
-  <p class="support" style="margin:20px auto 50px;max-width:560px">Выберите модель из каталога, пришлите фото или просто скажите, куда собираетесь её носить. Любую модель мастер сошьёт на ваших колодках, а кожу, цвет и детали выберете вы.</p>
-  <div class="wrapx">
-    <img class="cut cut1" src="/img/models/thumb/classic-07.webp" alt="" aria-hidden="true" width="720" height="540" decoding="async" loading="lazy">
-    <img class="cut cut2" src="/img/models/thumb/slipon-02.webp" alt="" aria-hidden="true" width="720" height="540" decoding="async" loading="lazy">
-    <img class="cut cut3" src="/img/models/thumb/classic-04.webp" alt="" aria-hidden="true" width="720" height="540" decoding="async" loading="lazy">
-    <img class="cut cut4" src="/img/models/thumb/boots-02.webp" alt="" aria-hidden="true" width="720" height="540" decoding="async" loading="lazy">
-    <ul>
-      <li><a class="category" href="/catalog/#boots">Ботинки</a></li>
-      <li><a class="category" href="/catalog/#classic">Дерби</a></li>
-      <li><a class="category" href="/catalog/#slipon">Лоферы</a></li>
-      <li><a class="category" href="/catalog/#classic">Классические туфли</a></li>
-    </ul>
+<!-- 3. Модели · удержание: тёмный блок, коллаж работ в движении, переход в портфолио (не в магазин) -->
+<section class="reel inv" id="models" data-analytics-section="models" aria-labelledby="h-index">
+  <div class="reel-head page">
+    <span class="chapter-pill">Модели</span>
+    <h2 id="h-index" class="feature">Какую пару вы хотите носить?</h2>
+    <p class="support">Пары, которые мы уже сшили. Любую повторим по вашим меркам — в вашей коже и цвете.</p>
   </div>
-  <div class="acts"><a class="pill" href="/catalog/">Открыть каталог</a></div>
+  <div class="reel-rows" data-reel>
+    <div class="row r1"><div class="track"><a class="tile" href="/portfolio/#classic-04"><img src="/img/models/thumb/classic-04.webp" alt="Оксфорды с патиной" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/"><img src="/img/life/stairs-patina.webp" alt="Оксфорды с патиной на мраморной лестнице" width="1500" height="1000" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-01"><img src="/img/models/thumb/boots-01.webp" alt="Челси с патиной" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-01"><img src="/img/models/thumb/slipon-01.webp" alt="Лоферы с кисточками" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-03"><img src="/img/models/thumb/classic-03.webp" alt="Рыжие цельнокроеные" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/"><img src="/img/life/stone-tassel.webp" alt="Бордовые лоферы с кисточками на камне" width="1536" height="764" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-05"><img src="/img/models/thumb/boots-05.webp" alt="Рыжие броги" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-07"><img src="/img/models/thumb/classic-07.webp" alt="Синие полуброги" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#sneakers-02"><img src="/img/models/thumb/sneakers-02.webp" alt="Коньячные" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-04" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/classic-04.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/" tabindex="-1" aria-hidden="true"><img src="/img/life/stairs-patina.webp" alt="" width="1500" height="1000" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-01" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/boots-01.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-01" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/slipon-01.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-03" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/classic-03.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/" tabindex="-1" aria-hidden="true"><img src="/img/life/stone-tassel.webp" alt="" width="1536" height="764" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-05" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/boots-05.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-07" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/classic-07.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#sneakers-02" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/sneakers-02.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a></div></div>
+    <div class="row r2"><div class="track"><a class="tile" href="/portfolio/#sneakers-08"><img src="/img/models/thumb/sneakers-08.webp" alt="С патиной" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-04"><img src="/img/models/thumb/slipon-04.webp" alt="Фактурная кожа" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/"><img src="/img/life/home-sneakers.webp" alt="Кожаные кроссовки в интерьере" width="2000" height="996" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-02"><img src="/img/models/thumb/boots-02.webp" alt="Ботинки бордо" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-06"><img src="/img/models/thumb/classic-06.webp" alt="Серые с патиной" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#sneakers-10"><img src="/img/models/thumb/sneakers-10.webp" alt="Зелёная замша" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/"><img src="/img/life/stairs-boots.webp" alt="Коричневые броги с джинсами на лестнице" width="2000" height="996" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-03"><img src="/img/models/thumb/slipon-03.webp" alt="Оливковые пенни" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-09"><img src="/img/models/thumb/classic-09.webp" alt="Дерби-броги" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#sneakers-08" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/sneakers-08.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-04" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/slipon-04.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/" tabindex="-1" aria-hidden="true"><img src="/img/life/home-sneakers.webp" alt="" width="2000" height="996" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-02" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/boots-02.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-06" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/classic-06.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#sneakers-10" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/sneakers-10.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/" tabindex="-1" aria-hidden="true"><img src="/img/life/stairs-boots.webp" alt="" width="2000" height="996" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-03" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/slipon-03.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-09" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/classic-09.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a></div></div>
+    <div class="row r3"><div class="track"><a class="tile" href="/portfolio/#boots-07"><img src="/img/models/thumb/boots-07.webp" alt="Чукка с патиной" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-02"><img src="/img/models/thumb/classic-02.webp" alt="Оксфорды бордо" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/"><img src="/img/life/stairs-black.webp" alt="Чёрные оксфорды с серыми брюками" width="1500" height="1000" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#sneakers-03"><img src="/img/models/thumb/sneakers-03.webp" alt="Двухцветные" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-08"><img src="/img/models/thumb/slipon-08.webp" alt="Синие лоферы" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-09"><img src="/img/models/thumb/boots-09.webp" alt="С пряжками" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/"><img src="/img/hero.jpg" alt="Мужчина в костюме держит бордовые монки" width="1200" height="800" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-10"><img src="/img/models/thumb/classic-10.webp" alt="Коньячные дерби" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-06"><img src="/img/models/thumb/slipon-06.webp" alt="Коричневые лоферы" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-07" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/boots-07.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-02" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/classic-02.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/" tabindex="-1" aria-hidden="true"><img src="/img/life/stairs-black.webp" alt="" width="1500" height="1000" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#sneakers-03" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/sneakers-03.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-08" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/slipon-08.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#boots-09" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/boots-09.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile wide" href="/portfolio/" tabindex="-1" aria-hidden="true"><img src="/img/hero.jpg" alt="" width="1200" height="800" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#classic-10" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/classic-10.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a><a class="tile" href="/portfolio/#slipon-06" tabindex="-1" aria-hidden="true"><img src="/img/models/thumb/slipon-06.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></a></div></div>
+  </div>
+  <div class="reel-acts page"><a class="pill pill--white" href="/portfolio/">Погрузиться в портфолио <span aria-hidden="true">→</span></a></div>
 </section>
 
-<section class="social page" aria-labelledby="h-social">
-  <p id="h-social" class="interlude-t">Носите с первого дня.</p>
-  <div class="squares">
-    <div><img src="/img/life/stone-tassel.webp" alt="Бордовые лоферы с кисточками на каменной плитке" loading="lazy" width="1536" height="764" decoding="async"></div>
-    <div><img src="/img/life/home-sneakers.webp" alt="Кожаные кроссовки ручной работы в интерьере" loading="lazy" width="2000" height="996" decoding="async"></div>
-    <div><img src="/img/life/soft-home.webp" alt="Мягкая обувь дома" loading="lazy" width="1024" height="508" decoding="async"></div>
-    <div><img src="/img/loafers-olive.webp" alt="Оливковые лоферы в мастерской" loading="lazy" width="1350" height="901" decoding="async"></div>
-  </div>
+<!-- Отдых -->
+<section class="interlude page" aria-label="Перебивка">
+  <p>Носите с первого дня.</p>
 </section>
 
 <!-- ===== D · Отличие: «почему здесь» ===== -->
@@ -331,6 +328,7 @@
   <div class="down">
     <nav class="cols" aria-label="Разделы">
       <div><p>Сервис мужской обуви</p><ul>
+        <li><a href="/portfolio/">Портфолио</a></li>
         <li><a href="/catalog/">Каталог</a></li>
         <li><a href="/#method">Как идёт работа</a></li>
         <li><a href="/#guarantees">Гарантии</a></li>

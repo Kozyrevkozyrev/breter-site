@@ -61,12 +61,13 @@ def build(source, legacy, target, commit):
     catalog = (source / "catalog.html").read_text(encoding="utf-8")
     write_page("/", (source / "index.html").read_text(encoding="utf-8"))
     write_page("/catalog/", catalog)
+    write_page("/portfolio/", (source / "portfolio.html").read_text(encoding="utf-8"))
     header = catalog[catalog.index('<a class="skip"'):catalog.index('<main id="main"')]
     footer_at = catalog.index('<footer id="contact-info"')
     footer = catalog[footer_at:catalog.index('<script>', footer_at)]
     template = Template((source / "content/template.html").read_text(encoding="utf-8"))
     pages = json.loads((source / "content/pages.json").read_text(encoding="utf-8"))
-    published = ["/", "/catalog/", "/journal/"]
+    published = ["/", "/portfolio/", "/catalog/", "/journal/"]
 
     def editorial(path, title, description, kind, content, parent, indexed=True):
         canonical = escape(ORIGIN + path, quote=True)

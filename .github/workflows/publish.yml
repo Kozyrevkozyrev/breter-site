@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 24
       - run: node --test tests/*.test.mjs
-      - run: node --check assets/site.mjs && node --check assets/hero.mjs && node --check assets/meeting.mjs && node --check analytics-v2.js
+      - run: node --check assets/site.mjs && node --check assets/hero.mjs && node --check assets/meeting.mjs && node --check assets/motion.mjs && node --check analytics-v2.js
       - run: python3 -m py_compile deploy/*.py
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
