@@ -1052,3 +1052,17 @@ main>section.meet:not(.stage){margin-bottom:0!important}
   .hero-copy>*{animation:none}
 }
 .acc-sec{overflow-x:clip}
+/* Блок 02 на телефоне: закрытые панели крупнее и без фото, открытая во всю ширину */
+@media (max-width:760px){
+  .acc-p{flex:0 0 92px;background:#161412}
+  .acc-p.on{flex:0 0 440px}
+  .acc-p:not(.on) img{opacity:0}
+  .acc-p:not(.on)::after{opacity:0}
+  .acc-p img{transition:opacity .6s ease,filter .8s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .acc-p::after{transition:opacity .6s ease}
+  .acc-in{left:var(--g);right:var(--g);bottom:auto;top:50%;transform:translateY(-50%)}
+  .acc-p.on .acc-in{top:auto;bottom:28px;transform:none}
+  .acc-h .t{font-size:28px;letter-spacing:-.035em}
+  .acc-h .n{font-size:14px;opacity:.6}
+  .acc-p.on .acc-h .t{font-size:38px}
+}
