@@ -143,7 +143,12 @@ if (reveal.length) {
         io.unobserve(entry.target);
       }
     }, {rootMargin: '0px 0px -8% 0px', threshold: 0.12});
-    reveal.forEach(el => io.observe(el));
+    // Keep content readable if this module is delayed or unavailable.
+    reveal.forEach(el => {
+      if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
+      else io.observe(el);
+    });
+    document.documentElement.classList.add('reveal-ready');
     // A fast scroll can skip past an item; anything already passed is shown.
     let queued = false;
     addEventListener('scroll', () => {

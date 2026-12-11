@@ -15,7 +15,6 @@
 <meta property="og:url" content="https://bretershop.ru/catalog/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/analytics-v2.css">
-<script defer src="/analytics-v2.js"></script>
 <script type="module" src="/assets/site.mjs"></script>
 <script type="module" src="/assets/meeting.mjs"></script>
 </head>
@@ -23,7 +22,7 @@
 <a class="skip" href="#main">К содержанию</a>
 <header class="nav" id="nav">
   <div class="l">
-    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open"><i aria-hidden="true"></i>Меню</button>
+    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open" commandfor="menu" command="show-modal"><i aria-hidden="true"></i>Меню</button>
     <a class="t" href="/catalog/">Каталог</a>
   </div>
   <a class="mark" href="/" aria-label="Бретёр — главная"><img src="/img/breter-monogram.svg" width="22" height="33" alt=""></a>
@@ -33,7 +32,7 @@
   </div>
 </header>
 <dialog class="menu" id="menu" aria-label="Разделы сайта">
-  <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close">Закрыть</button></div>
+  <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close" commandfor="menu" command="close">Закрыть</button></div>
   <nav aria-label="Меню сайта"><ul>
     <li><a href="/catalog/">Каталог</a></li>
     <li><a href="/#prices">Стоимость пошива</a></li>
@@ -299,5 +298,6 @@ function mark(id){links.forEach(function(a){var on=a.getAttribute('href')==='#'+
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)mark(e.target.id)})},{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('.cgroup').forEach(function(s){io.observe(s)});mark((location.hash||'#classic').slice(1))})();
 </script>
+<script async src="/analytics-v2.js"></script>
 </body>
 </html>

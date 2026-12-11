@@ -49,11 +49,15 @@ if (header) {
 
 if (menu) {
   const opener = document.getElementById('menu-open');
-  opener.addEventListener('click', () => {
+  opener.addEventListener('click', event => {
+    event.preventDefault();
     menu.showModal();
     opener.setAttribute('aria-expanded','true');
   });
-  document.getElementById('menu-close').addEventListener('click', () => menu.close());
+  document.getElementById('menu-close').addEventListener('click', event => {
+    event.preventDefault();
+    menu.close();
+  });
   menu.addEventListener('click', event => { if (event.target.closest('a[href]')) menu.close(); });
   menu.addEventListener('close', () => opener.setAttribute('aria-expanded','false'));
 }

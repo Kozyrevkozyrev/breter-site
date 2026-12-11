@@ -1,6 +1,5 @@
 """Build the public site, branded editorial pages and the private meeting service."""
 import argparse
-import base64
 import json
 import re
 import shutil
@@ -45,11 +44,6 @@ def build(source, legacy, target, commit):
             if hero_script in html:
                 hero = (source / "assets/hero.mjs").read_text(encoding="utf-8")
                 html = html.replace(hero_script, f'<script>\n(() => {{\n"use strict";\n{hero}\n}})();\n</script>')
-            # Keep the mobile film visible even when only the HTML request succeeds.
-            preview_url = 'url("/media/hero-frames/preview.webp")'
-            if preview_url in html:
-                preview = base64.b64encode((source / "media/hero-frames/preview.webp").read_bytes()).decode("ascii")
-                html = html.replace(preview_url, f'url("data:image/webp;base64,{preview}")')
         for asset in ("/assets/editorial-v4.css", "/analytics-v2.css", "/analytics-v2.js"):
             html = html.replace('"' + asset + '"', '"' + asset + '?v=' + commit[:12] + '"')
         file = public / path.lstrip("/")

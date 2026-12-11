@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preload" as="image" type="image/webp" href="/media/hero-frames/portrait-4.webp" media="(max-width: 1000px) and (orientation: portrait) and (prefers-reduced-motion: no-preference)" fetchpriority="high">
+<link rel="preload" as="image" href="/img/atelier-hero-mobile.jpg" media="(max-width: 1000px) and (orientation: portrait)" fetchpriority="high">
 <title>Бретёр — сервис мужской обуви в Москве</title>
 <meta name="description" content="Шьём мужскую обувь по меркам ваших стоп и в вашем стиле. Удобство вы проверяете на пробной паре ещё до изготовления финальной. Москва.">
 <meta name="site-kind" content="other"><meta name="page-type" content="service">
@@ -16,19 +16,17 @@
 <meta property="og:url" content="https://bretershop.ru/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/analytics-v2.css">
-<script defer src="/analytics-v2.js"></script>
 <script type="module" src="/assets/site.mjs"></script>
 <meta name="yandex-verification" content="4bc3037178eda126">
 <meta name="google-site-verification" content="gvg0KZ6YUIQskeEPNOEBHj2HoHfsrHTxAtOxHAWpFZk">
 <script type="module" src="/assets/meeting.mjs"></script>
-<script type="module" src="/assets/motion.mjs"></script>
 </head>
 <body data-page-type="home" data-page-path="/" data-metrica="113166068">
 <!-- Бретёр · структура R → D → B: задача клиента, отличие, доверие, затем стоимость и заявка -->
 <a class="skip" href="#main">К содержанию</a>
 <header class="nav over" id="nav">
   <div class="l">
-    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open"><i aria-hidden="true"></i>Меню</button>
+    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open" commandfor="menu" command="show-modal"><i aria-hidden="true"></i>Меню</button>
     <a class="t" href="/catalog/">Каталог</a>
   </div>
   <a class="mark" href="#top" aria-label="Бретёр — главная"><img src="/img/breter-monogram.svg" width="22" height="33" alt=""></a>
@@ -38,7 +36,7 @@
   </div>
 </header>
 <dialog class="menu" id="menu" aria-label="Разделы сайта">
-  <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close">Закрыть</button></div>
+  <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close" commandfor="menu" command="close">Закрыть</button></div>
   <nav aria-label="Меню сайта"><ul>
     <li><a href="/catalog/">Каталог</a></li>
     <li><a href="/#method">Как идёт работа</a></li>
@@ -414,5 +412,7 @@ document.addEventListener('click', async event => {
   setTimeout(() => { button.textContent = label; }, 2500);
 });
 </script>
+<script type="module" async src="/assets/motion.mjs"></script>
+<script async src="/analytics-v2.js"></script>
 </body>
 </html>
