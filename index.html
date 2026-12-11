@@ -35,8 +35,8 @@
     <a class="nav-book pill-s" href="/#zayavka">Встретиться</a>
   </div>
 </header>
-<dialog class="menu" id="menu" aria-label="Разделы сайта">
-  <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close" commandfor="menu" command="close">Закрыть</button></div>
+<dialog class="menu" id="menu" autofocus aria-label="Разделы сайта">
+  <div class="head"><span class="menu-mark">Бретёр</span><button class="menu-close" type="button" id="menu-close" commandfor="menu" command="close" aria-label="Закрыть меню"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l18 18M22 4 4 22"/></svg></button></div>
   <nav aria-label="Меню сайта"><ul>
     <li><a href="/catalog/">Каталог</a></li>
     <li><a href="/#method">Как идёт работа</a></li>
@@ -68,9 +68,9 @@
   <div class="hero-preview" aria-hidden="true"></div>
   <div class="hero-copy">
     <div class="hero-identity"><img src="/img/breter-hero-logo.svg" alt="Бретёр" width="806" height="906"><p class="over">Сервис мужской обуви · Москва</p></div>
-    <h1 id="h1" class="hero-h">Обувь, к которой не приходится привыкать</h1>
+    <h1 id="h1" class="hero-h"><span>Обувь, к которой</span> <span>не приходится</span> <span>привыкать</span></h1>
     <p class="hero-p">Вы ставите задачу, мы отвечаем за посадку, сроки и результат. Удобство вы проверяете на пробной паре ещё до пошива финальной.</p>
-    <a class="pill pill--white" href="#meet">Встретиться с мастером</a>
+    <a class="pill" href="#meet">Встретиться с мастером</a>
   </div>
 </section>
 <script type="module" async src="/assets/hero.mjs"></script>
@@ -249,7 +249,7 @@
   <ul class="facts" aria-label="Сервис в цифрах">
     <li><b>12 лет</b><span>шьём обувь по методу bespoke</span></li>
     <li><b>2 000+</b><span>индивидуальных колодок</span></li>
-    <li><b>7 пар</b><span>за полтора года у одного клиента. <a class="textlink" href="https://yandex.ru/maps/org/bretyor/160133078554/reviews/?reviews%5BpublicId%5D=hka3q9qx0rhayuh2fv9ww4xxhw&amp;reviews%5BreviewId%5D=LUZ9BwNj9sU3ewkxSGmFpYB9kkiJZq" target="_blank" rel="noopener">Отзыв Сергея ↗</a></span></li>
+    <li><b>7 пар</b><span>за полтора года у одного клиента. <a class="textlink" href="https://yandex.ru/maps/org/bretyor/160133078554/reviews/?reviews%5BpublicId%5D=hka3q9qx0rhayuh2fv9ww4xxhw&amp;reviews%5BreviewId%5D=LUZ9BwNj9sU3ewkxSGmFpYB9kkiJZq" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-5 3.5v-3.7A3 3 0 0 1 2 11V6a3 3 0 0 1 3-3Z"/><path d="M6 7h8m-8 3h5"/></svg>Отзыв Сергея</a></span></li>
   </ul>
   <div class="head">
     <span class="num" aria-hidden="true" data-reveal>08</span>
@@ -372,7 +372,7 @@
         <li><a href="/#prices">Стоимость и сроки</a></li>
         <li><a href="/#zayavka">Запись на встречу</a></li>
       </ul></div>
-      <div><p>Контакты</p><ul><li><a href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="footer">+7 (499) 113-47-47</a></li><li><a href="https://yandex.ru/maps/org/bretyor/160133078554/" data-analytics="route" data-analytics-placement="footer">Москва, Пушкарёв переулок, 20/17</a></li><li><a href="https://t.me/breterbespoke" data-analytics="contact-telegram" data-analytics-placement="footer">Написать Алексею в Telegram</a></li><li><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" data-analytics="contact-max" data-analytics-placement="footer">Написать Алексею в MAX</a></li><li>Бретёр Live · <a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="footer">Telegram</a> · <a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-messenger="max" data-analytics-placement="footer">MAX</a></li></ul></div>
+      <div><p>Контакты</p><ul class="contact-links"><li><a href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="footer">+7 (499) 113-47-47</a></li><li><a href="https://yandex.ru/maps/org/bretyor/160133078554/" data-analytics="route" data-analytics-placement="footer">Москва, Пушкарёв переулок, 20/17</a></li><li><a href="https://t.me/breterbespoke" data-analytics="contact-telegram" data-analytics-placement="footer">Написать Алексею в Telegram</a></li><li><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" data-analytics="contact-max" data-analytics-placement="footer">Написать Алексею в MAX</a></li><li>Бретёр Live · <a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="footer">Telegram</a> · <a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-messenger="max" data-analytics-placement="footer">MAX</a></li></ul></div>
       <div><p>Документы</p><ul>
         <li><a href="/legal/privacy.html">Политика конфиденциальности</a></li>
         <li><a href="/legal/company.html">Реквизиты</a></li>

@@ -31,8 +31,8 @@
     <a class="nav-book pill-s" href="/#zayavka">Встретиться</a>
   </div>
 </header>
-<dialog class="menu" id="menu" aria-label="Разделы сайта">
-  <div class="head"><span class="menu-mark">Бретёр</span><button class="pill-s" type="button" id="menu-close" commandfor="menu" command="close">Закрыть</button></div>
+<dialog class="menu" id="menu" autofocus aria-label="Разделы сайта">
+  <div class="head"><span class="menu-mark">Бретёр</span><button class="menu-close" type="button" id="menu-close" commandfor="menu" command="close" aria-label="Закрыть меню"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l18 18M22 4 4 22"/></svg></button></div>
   <nav aria-label="Меню сайта"><ul>
     <li><a href="/catalog/">Каталог</a></li>
     <li><a href="/#prices">Стоимость пошива</a></li>
@@ -243,13 +243,17 @@
   <section class="cx-end page" aria-labelledby="h-ix">
     <h2 id="h-ix">Не нашли свою модель?</h2>
     <p>Пришлите фото или опишите словами — мастер предложит варианты.</p>
-    <button type="button" class="pill pill--fill" data-discuss-general aria-haspopup="dialog">Обсудить с мастером</button>
+    <button type="button" class="discuss" data-discuss-general aria-haspopup="dialog">Обсудить с мастером<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10L10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </section>
 </main>
-<dialog class="catalog-modal photo-modal" id="model-photo" aria-labelledby="photo-title">
-  <div class="modal-head"><h2 id="photo-title"></h2><button type="button" class="modal-close" data-dismiss aria-label="Закрыть фотографию">×</button></div>
-  <div class="photo-stage"><img id="photo-large" width="1280" height="960" alt=""></div>
-  <div class="photo-actions"><button type="button" class="discuss" id="photo-discuss">Обсудить с мастером</button></div>
+<dialog class="catalog-modal photo-modal" id="model-photo" autofocus aria-labelledby="photo-title">
+  <div class="modal-head"><h2 id="photo-title"></h2><button type="button" class="modal-close" data-dismiss aria-label="Закрыть фотографию"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l18 18M22 4 4 22"/></svg></button></div>
+  <div class="photo-stage"><img id="photo-large" width="1280" height="960" alt="" draggable="false"></div>
+  <button type="button" class="photo-scale" aria-controls="photo-large">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="vertical" d="M10 7v6"/></svg>
+    <span>Показать целиком</span>
+  </button>
+  <div class="photo-actions"><button type="button" class="discuss" id="photo-discuss">Обсудить с мастером<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10L10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </dialog>
 <dialog class="catalog-modal request-modal" id="model-request" aria-labelledby="discussion-title">
   <div class="modal-head"><h2 id="discussion-title">Обсудить с мастером</h2><button type="button" class="modal-close" data-dismiss aria-label="Закрыть форму">×</button></div>
@@ -281,7 +285,7 @@
         <li><a href="/#prices">Стоимость пошива</a></li>
         <li><a href="/#zayavka">Запись на встречу</a></li>
       </ul></div>
-      <div><p>Контакты</p><ul><li><a href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="footer">+7 (499) 113-47-47</a></li><li><a href="https://yandex.ru/maps/org/bretyor/160133078554/" data-analytics="route" data-analytics-placement="footer">Москва, Пушкарёв переулок, 20/17</a></li><li><a href="https://t.me/breterbespoke" data-analytics="contact-telegram" data-analytics-placement="footer">Написать Алексею в Telegram</a></li><li><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" data-analytics="contact-max" data-analytics-placement="footer">Написать Алексею в MAX</a></li><li>Бретёр Live · <a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="footer">Telegram</a> · <a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-messenger="max" data-analytics-placement="footer">MAX</a></li></ul></div>
+      <div><p>Контакты</p><ul class="contact-links"><li><a href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="footer">+7 (499) 113-47-47</a></li><li><a href="https://yandex.ru/maps/org/bretyor/160133078554/" data-analytics="route" data-analytics-placement="footer">Москва, Пушкарёв переулок, 20/17</a></li><li><a href="https://t.me/breterbespoke" data-analytics="contact-telegram" data-analytics-placement="footer">Написать Алексею в Telegram</a></li><li><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" data-analytics="contact-max" data-analytics-placement="footer">Написать Алексею в MAX</a></li><li>Бретёр Live · <a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="footer">Telegram</a> · <a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-messenger="max" data-analytics-placement="footer">MAX</a></li></ul></div>
       <div><p>Документы</p><ul>
         <li><a href="/legal/privacy.html">Политика конфиденциальности</a></li>
         <li><a href="/legal/company.html">Реквизиты</a></li>
@@ -293,10 +297,58 @@
 <aside class="cookie-notice" aria-label="Файлы cookie" hidden><span>Мы используем <a href="/legal/cookies.html">файлы cookie</a>.</span><button type="button" data-cookie-ok>ОК</button></aside>
 <script>
 
-(function(){var links=[].slice.call(document.querySelectorAll('.catbar a[href^="#"]'));
-function mark(id){links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.setAttribute('aria-current',on?'true':'false');if(on){var r=a.parentNode;if(r.scrollWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-r.clientWidth/2+a.clientWidth/2}})}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)mark(e.target.id)})},{rootMargin:'-45% 0px -50% 0px'});
-document.querySelectorAll('.cgroup').forEach(function(s){io.observe(s)});mark((location.hash||'#classic').slice(1))})();
+(() => {
+  const bar = document.querySelector('.catbar .page');
+  const tabs = [...bar.querySelectorAll('a')];
+  const groups = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let active, pending;
+
+  function align(animate = false) {
+    const box = active.getBoundingClientRect();
+    const x = box.left - bar.getBoundingClientRect().left + bar.scrollLeft;
+    bar.style.setProperty('--tab-x', x + 'px');
+    bar.style.setProperty('--tab-width', box.width + 'px');
+    if (bar.scrollWidth > bar.clientWidth) {
+      bar.scrollTo({left: x + (box.width - bar.clientWidth) / 2,
+        behavior: animate && !reduced.matches ? 'smooth' : 'auto'});
+    }
+  }
+
+  function select(tab) {
+    if (active === tab) return;
+    const animate = Boolean(active);
+    active = tab;
+    for (const item of tabs) item.setAttribute('aria-current', String(item === tab));
+    align(animate);
+  }
+
+  function trackSection() {
+    const edge = innerHeight * .42;
+    const next = groups.findIndex(group => group.getBoundingClientRect().bottom > edge);
+    select(next < 0 ? tabs[tabs.length - 1] : tabs[next]);
+  }
+
+  // Keep the requested tab selected while native anchor scrolling crosses other groups.
+  function waitForScroll() {
+    clearTimeout(pending);
+    pending = setTimeout(() => { pending = null; trackSection(); }, 180);
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', event => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      select(tab);
+      waitForScroll();
+    });
+  }
+  addEventListener('scroll', () => pending ? waitForScroll() : trackSection(), {passive:true});
+  const initial = tabs.find(tab => tab.hash === location.hash);
+  if (initial) select(initial);
+  else trackSection();
+  const resize = new ResizeObserver(() => align());
+  resize.observe(bar);
+  for (const tab of tabs) resize.observe(tab);
+})();
 </script>
 <script async src="/analytics-v2.js"></script>
 </body>

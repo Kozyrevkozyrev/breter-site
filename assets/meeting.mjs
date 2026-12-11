@@ -55,7 +55,7 @@ function openDiscussion(key, trigger, placement) {
   goal('b2_ui_click', {...context,control_id:'discuss'});
   if (key) goal('b2_model_discuss', context);
 }
-// Catalog cards open in place across the full row; the photo follows the pointer at 2.2x.
+// Wide screens with a mouse: expand the row and inspect the pair on hover.
 const swap = change => document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
   ? document.startViewTransition(change) : change();
 function zoomAt(card, event) {
@@ -99,6 +99,9 @@ document.addEventListener('keydown', event => {
 
 if (discussion) {
   const large = document.getElementById('photo-large');
+  const useViewer = matchMedia('(max-width:760px), (pointer:coarse)');
+  let photoTrigger;
+  const viewer = setupViewer(photo, large);
   document.addEventListener('click', event => {
     const trigger = event.target.closest('a[data-photo],button[data-pair],button[data-discuss-general]');
     if (!trigger) return;
@@ -108,49 +111,34 @@ if (discussion) {
       if (!Object.hasOwn(pairs,key)) return;
       event.preventDefault();
       const card = trigger.closest('.mc');
-      if (card) {
-        // Catalog: the card opens in place, like the accordion on the homepage.
+      if (card && !useViewer.matches && event.pointerType !== 'touch') {
         if (!card.classList.contains('open')) {
           openCard(card, trigger);
           goal('b2_model_view', modelContext(key, 'model_card'));
-        } else if (event.pointerType && event.pointerType !== 'mouse' && !event.target.closest('.zoom')) {
-          zoomAt(card, event);
-          card.classList.toggle('zoomed');
         } else closeCard(card);
         return;
       }
       photoKey = key;
+      photoTrigger = trigger;
+      trigger.setAttribute('aria-expanded', 'true');
       large.src = trigger.href;
       large.alt = pairs[key];
       document.getElementById('photo-title').textContent = pairs[key];
       photo.showModal();
+      viewer.reset();
       goal('b2_model_view', modelContext(key, 'model_card'));
     } else {
       openDiscussion(trigger.dataset.pair || null, trigger, 'model_card');
     }
   });
-  document.getElementById('photo-discuss').addEventListener('click', () => {
-    const trigger = document.getElementById(photoKey).querySelector('[data-photo]');
-    photo.close();
-    openDiscussion(photoKey,trigger,'model_viewer');
+  photo.addEventListener('close', () => {
+    photoTrigger?.setAttribute('aria-expanded', 'false');
+    if (!discussion.open) photoTrigger?.focus({preventScroll:true});
   });
-  // Inspect the pair up close: the photo follows the pointer at 2.4x; on touch, a tap zooms in and out.
-  const stage = photo.querySelector('.photo-stage');
-  if (stage) {
-    const at = event => {
-      const r = stage.getBoundingClientRect();
-      large.style.transformOrigin = `${((event.clientX - r.left) / r.width) * 100}% ${((event.clientY - r.top) / r.height) * 100}%`;
-    };
-    const zoom = on => stage.classList.toggle('zoomed', on);
-    stage.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') { at(event); zoom(true); } });
-    stage.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') zoom(false); });
-    stage.addEventListener('click', event => {
-      if (event.pointerType === 'mouse') return;
-      at(event);
-      zoom(!stage.classList.contains('zoomed'));
-    });
-    photo.addEventListener('close', () => zoom(false));
-  }
+  document.getElementById('photo-discuss').addEventListener('click', () => {
+    photo.close();
+    openDiscussion(photoKey, photoTrigger, 'model_viewer');
+  });
   for (const dialog of [discussion,photo]) {
     dialog.querySelector('[data-dismiss]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => {
@@ -166,6 +154,83 @@ if (discussion) {
   const params = new URLSearchParams(location.search);
   const matches = Object.keys(pairs).filter(key => pairs[key] === params.get('model'));
   selectPair(Object.hasOwn(pairs,params.get('pair')) ? params.get('pair') : matches.length === 1 ? matches[0] : null);
+}
+
+// The card is already full width on phones. Open at 2x, then allow a
+// tap to fit, a drag to inspect details or a pinch around the fingers.
+function setupViewer(dialog, image) {
+  const stage = dialog.querySelector('.photo-stage');
+  const toggle = dialog.querySelector('.photo-scale');
+  const label = toggle.querySelector('span');
+  const touches = new Map();
+  let scale = 1, x = 0, y = 0, start, dragged;
+  const clamp = (value, limit) => Math.max(-limit, Math.min(value, limit));
+
+  function paint() {
+    // All catalogue photos are 4:3. Clamp to the contained photo, excluding
+    // the white space above and below it on portrait screens.
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const width = Math.min(w, h * 4 / 3) * scale;
+    x = clamp(x, Math.max(0, (width - w) / 2));
+    y = clamp(y, Math.max(0, (width * .75 - h) / 2));
+    image.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+    const zoomed = scale > 1;
+    if (zoomed !== stage.classList.contains('zoomed')) {
+      stage.classList.toggle('zoomed', zoomed);
+      label.textContent = zoomed ? 'Показать целиком' : 'Увеличить';
+    }
+  }
+  function reset(next = 2) {
+    touches.clear();
+    scale = next;
+    x = y = 0;
+    paint();
+  }
+  toggle.addEventListener('click', () => reset(scale > 1 ? 1 : 2));
+  function position() {
+    const [a, b = a] = touches.values();
+    const box = stage.getBoundingClientRect();
+    return {cx:(a.x + b.x - box.left - box.right) / 2,
+      cy:(a.y + b.y - box.top - box.bottom) / 2,
+      distance:Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x, y, scale};
+  }
+  // Handle image gestures here, without the browser interpreting a drag
+  // as a fling and consuming the next tap on a control.
+  stage.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
+  stage.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || touches.size >= 2) return;
+    stage.setPointerCapture(e.pointerId);
+    touches.set(e.pointerId, e);
+    start = position();
+    dragged = touches.size > 1;
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, e);
+    const p = position();
+    if (!dragged && Math.hypot(p.cx - start.cx, p.cy - start.cy) < 5) return;
+    dragged = true;
+    scale = Math.max(1, Math.min(3, start.scale * p.distance / start.distance));
+    x = p.cx - (start.cx - start.x) * scale / start.scale;
+    y = p.cy - (start.cy - start.y) * scale / start.scale;
+    paint();
+  });
+  function release(e) {
+    if (!touches.delete(e.pointerId)) return;
+    if (touches.size) { start = position(); return; }
+    if (!dragged && e.type === 'pointerup') {
+      scale = scale > 1 ? 1 : 2;
+      x = -start.cx;
+      y = -start.cy;
+      paint();
+    }
+  }
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('lostpointercapture', release);
+  stage.addEventListener('pointercancel', release);
+  dialog.addEventListener('close', () => touches.clear());
+  new ResizeObserver(() => { if (dialog.open) paint(); }).observe(stage);
+  return {reset};
 }
 
 for (const link of document.querySelectorAll('[data-format]')) {
