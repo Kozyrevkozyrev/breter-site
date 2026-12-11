@@ -12,6 +12,113 @@ ORIGIN = "https://bretershop.ru"
 PDF_FILES = ("Breter-Classic-2026.pdf", "Breter-Boots-2026-2027.pdf")
 
 
+def render_collection(source, write, revision, catalog, header, footer, articles):
+    """Render search-ready HTML. The journal and links work even without JavaScript."""
+    template = Template((source / 'content/collection.html').read_text(encoding="utf-8"))
+    org = {"@type": "Organization", "@id": ORIGIN + "/#breter", "name": "Бретёр", "url": ORIGIN + "/"}
+    journal = "/journal/"
+    topics = ("Пошив", "Модели", "Посадка", "Материалы", "Стиль", "Уход")
+
+    def page(kind, path, title, description, body, cover, schema, modal=""):
+        url = ORIGIN + path
+        crumbs = [("Главная", "/")]
+        if kind == "article":
+            crumbs.append(("Журнал", journal))
+        crumbs.append((title, path))
+        trail = {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i, "item": ORIGIN + href, "name": name}
+            for i, (name, href) in enumerate(crumbs, 1)]}
+        schema.update(name=title, description=description, url=url, image=ORIGIN + cover)
+        graph = json.dumps({"@context": "https://schema.org", "@graph": [schema, trail]},
+                           ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        script = {"gift": "meeting", "journal": "journal"}.get(kind)
+        tag = f'<script type="module" src="/assets/{script}.mjs?v={revision[:12]}"></script>' if script else ""
+        write(path, template.substitute(
+            kind=kind, path=path, title=escape(title), description=escape(description), canonical=url,
+            image=ORIGIN+cover, og_type="article" if kind == "article" else "website",
+            schema=graph, scripts=tag, header=header, footer=footer, body=body, modal=modal))
+
+    # Use the same booking fields, privacy links and validation as the catalogue.
+    start = catalog.index('<dialog class="catalog-modal request-modal" id="model-request"')
+    modal = catalog[start:catalog.index('</dialog>', start)+9]
+    modal = modal.replace('Обсудить с мастером</h2>', 'Заявка на сертификат</h2>')
+    modal = modal.replace('обсудит эту пару.', 'обсудит оформление сертификата.')
+    page("gift", "/gift/", "Подарочный сертификат на пошив мужской обуви в Москве",
+         "Именной сертификат «Бретёр» от 30 000 до 500 000 ₽ в кожаном конверте. Срок действия — 6 месяцев. Выберите номинал и оставьте заявку на оформление.",
+         (source / "content/gift.html").read_text(encoding="utf-8"), "/img/journal/pervaya-vstrecha-1536.webp",
+         {"@type": "Service", "provider": org, "areaServed": "Москва", "offers": {
+             "@type": "Offer", "url": ORIGIN + "/gift/", "priceSpecification": {
+                 "@type": "PriceSpecification", "priceCurrency": "RUB", "minPrice": 30000, "maxPrice": 500000}}}, modal)
+
+    def cover_for(p):
+        key = p.get("cover", p["path"].split("/")[2])
+        if not re.fullmatch(r"[a-z0-9-]+", key):
+            raise ValueError("Invalid cover name")
+        src = f"/img/journal/{key}-1536.webp"
+        if not (source / src[1:]).is_file():
+            raise ValueError("Missing cover " + src)
+        return src
+
+    def card(p, feature=False):
+        title = escape(p["title"])
+        src, path, topic = cover_for(p), p["path"], escape(p["topic"])
+        extra = (f'<p>{escape(p["description"])}</p><span class="read-on">Читать статью</span>' if feature else '')
+        loading = 'fetchpriority="high"' if feature else 'loading="lazy" decoding="async"'
+        return (f'<a class="{"featured" if feature else "story-link"}" href="{path}" data-topic="{topic}">'
+                f'<div class="story-shot"><img src="{src}" alt="" width="1536" height="1024" {loading}></div>'
+                f'<div class="story-label"><span>{topic}</span><h2>{title}</h2>{extra}</div></a>')
+
+    for p in articles:
+        path, title = p["path"], p["title"]
+        source_file = source / "content/journal" / (path.split("/")[2] + ".html")
+        body = source_file.read_text(encoding="utf-8")
+        # Lift the opening paragraphs and photograph into the editorial spread.
+        opening, rest = body.split("<section>", 1)
+        photo = re.search(r'<img\b[^>]+>', opening)
+        alt = ""
+        if photo:
+            match = re.search(r'alt="([^"]*)"', photo[0])
+            alt = match[1] if match else ""
+            opening = opening.replace(photo[0], "")
+        cover = cover_for(p)
+        toc = ''.join(f'<a href="#{key}">{text}</a>' for key, text in
+                      re.findall(r'<h2 id="(part-\d+)">([^<>]+)</h2>', rest))
+        same = [entry for entry in articles if entry["topic"] == p["topic"]]
+        i = same.index(p)
+        others = same[i+1:]+same[:i]
+        related = ''.join(card(item) for item in others[:3])
+        meta = f'<a href="/journal/">Журнал</a><span aria-hidden="true"> / </span>{escape(p["topic"])}'
+        article = (
+            f'<article><div class="article-top"><div><nav aria-label="Раздел журнала">{meta}</nav>{opening}</div>'
+            f'<img src="{cover}" alt="{alt}" width="1536" height="1024" fetchpriority="high"></div>'
+            f'<div class="article-grid"><nav aria-label="В статье">{toc}</nav>'
+            f'<div class="article-copy"><section>{rest}</div></div></article>'
+            '<div class="editorial-next"><a class="pill" href="/catalog/">Выбрать модель</a>'
+            '<a class="pill" href="/#prices">Стоимость пошива</a></div>'
+            f'<div class="further"><h2>Читайте также</h2><div class="story-grid">{related}</div></div>')
+        page('article', path, title, p["description"], article, cover, {
+            "@type": "Article", "mainEntityOfPage": ORIGIN+path, "headline":title, "inLanguage":"ru",
+            "publisher":org, "articleSection":p["topic"]})
+
+    lead = next(p for p in articles if p["path"] == '/journal/premium-poshiv-obuvi/')
+    news = [p for p in articles if p != lead]
+    filters = ''.join(f'<button type="button" aria-pressed="false">{label}</button>' for label in topics)
+    library = (
+        '<div class="journal-head"><h1>Журнал</h1><p>О выборе мужской обуви, индивидуальном пошиве и уходе за любимой парой.</p></div>'
+        '<div class="journal-tools" hidden><div class="journal-tabs" role="group" aria-label="Темы журнала">'
+        f'<button type="button" aria-pressed="true">Все</button>{filters}</div>'
+        '<input type="search" aria-label="Поиск по заголовкам статей" placeholder="Найти статью" maxlength="100" autocomplete="off"></div>'
+        f'<div id="journal-items">{card(lead, True)}<div class="story-grid">{"".join(card(p) for p in news)}</div></div>'
+        '<div class="journal-empty" role="status" hidden>По вашему запросу статей нет. <button type="button">Сбросить фильтры</button></div>'
+        '<button class="pill more-stories" type="button" aria-controls="journal-items" hidden>Показать ещё</button>')
+    page("journal", journal, "Журнал о мужской обуви, пошиве и уходе",
+         "Как выбрать мужскую обувь по меркам, оценить посадку и ухаживать за кожей. Материалы «Бретёра» о пошиве на заказ, моделях и стиле.",
+         library, cover_for(lead), {"@type":"CollectionPage", "inLanguage":"ru", "publisher":org,
+            "mainEntity":{"@type":"ItemList", "numberOfItems":len(articles),
+                          "itemListElement":[{"@type":"ListItem", "position":i, "name":a["title"], "url":ORIGIN+a["path"]}
+                                             for i,a in enumerate([lead]+news,1)]}})
+
+
 def build(source, legacy, target, commit):
     if not re.fullmatch(r"[a-f0-9]{40}", commit):
         raise ValueError("Expected a full Git revision")
@@ -22,6 +129,12 @@ def build(source, legacy, target, commit):
         shutil.copytree(source / folder, public / folder)
     for name in ("analytics-v2.css", "analytics-v2.js", "robots.txt", "favicon.svg"):
         shutil.copyfile(source / name, public / name)
+
+    # The entry point and the form must share a single instance of the menu module.
+    meeting = public / "assets/meeting.mjs"
+    if meeting.exists():
+        script = meeting.read_text(encoding="utf-8").replace("'./site.mjs'", f"'./site.mjs?v={commit[:12]}'")
+        meeting.write_text(script, encoding="utf-8")
 
     # Previously shared PDF links stay valid. No legacy HTML goes into the web root.
     (public / "downloads").mkdir()
@@ -45,7 +158,7 @@ def build(source, legacy, target, commit):
                 tag = f'<script type="module" async src="/assets/{name}.mjs"></script>'
                 script = (source / f"assets/{name}.mjs").read_text(encoding="utf-8")
                 html = html.replace(tag, f'<script>\n(() => {{\n"use strict";\n{script}\n}})();\n</script>')
-        for asset in ("/assets/editorial-v4.css", "/analytics-v2.css", "/analytics-v2.js"):
+        for asset in ("/assets/editorial-v4.css", "/assets/collection.css", "/assets/site.mjs", "/assets/meeting.mjs", "/analytics-v2.css", "/analytics-v2.js"):
             html = html.replace('"' + asset + '"', '"' + asset + '?v=' + commit[:12] + '"')
         file = public / path.lstrip("/")
         if path.endswith("/"):
@@ -72,6 +185,7 @@ def build(source, legacy, target, commit):
             kind=kind, path=path, parent=parent, body=content, header=header, footer=footer))
 
     all_articles = sorted((item for item in pages if item.get("listed")), key=lambda item: item["order"])
+    modern = (source / "content/collection.html").is_file()
     for item in pages:
         path = item["path"]
         if item["kind"] == "legal" and re.fullmatch(r"/legal/[a-z0-9-]+\.html", path):
@@ -82,15 +196,21 @@ def build(source, legacy, target, commit):
             parent = '<a href="/journal/">Журнал сервиса «Бретёр»</a>'
             if item["listed"]:
                 published.append(path)
+                if modern:
+                    continue
         else:
             raise ValueError("Unexpected content path: " + path)
         editorial(path, item["title"], item["description"], item["kind"],
                   file.read_text(encoding="utf-8"), parent, item.get("listed", True))
-    links = "\n".join('<li><a href="' + escape(item["path"]) + '">' + escape(item["title"]) + "</a></li>"
-                      for item in all_articles)
-    editorial("/journal/", "Журнал сервиса", "Статьи Бретёр о посадке обуви, моделях и работе мастерской.",
-              "journal", '<h1>Журнал сервиса «Бретёр»</h1><ul class="journal-index">' + links + "</ul>",
-              '<a href="/">Главная</a>')
+    if modern:
+        render_collection(source, write_page, commit, catalog, header, footer, all_articles)
+        published.append("/gift/")
+    else:
+        links = "\n".join('<li><a href="' + escape(item["path"]) + '">' + escape(item["title"]) + "</a></li>"
+                          for item in all_articles)
+        editorial("/journal/", "Журнал сервиса", "Статьи Бретёр о посадке обуви, моделях и работе мастерской.",
+                  "journal", '<h1>Журнал сервиса «Бретёр»</h1><ul class="journal-index">' + links + "</ul>",
+                  '<a href="/">Главная</a>')
     editorial("/404.html", "Страница не найдена", "", "other",
               '<h1>Страница не найдена</h1><p><a href="/catalog/">Открыть каталог обуви</a></p>',
               '<a href="/">Главная</a>', False)

@@ -130,6 +130,8 @@
     try {window.ym(COUNTER,'reachGoal',name,{site_version:'bretershop_v2',page_type:pageType,...params},callback);return true;} catch {return false;}
   }
   function trackLink(event,el,name,params) {
+    // Never trade the browser's original user gesture for an analytics callback.
+    if (el.closest('#menu, #nav')) {send(name,params);return;}
     // A bounded delay only for ordinary same-tab page navigation. Hash jumps stay immediate.
     let url;try{url=new URL(el.href,location.href);}catch{}
     const wait=el.tagName==='A'&&url&&/^https?:$/.test(url.protocol)&&!el.hasAttribute('download')&&(!el.target||el.target==='_self')&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0&&(url.origin!==location.origin||url.pathname!==location.pathname||url.search!==location.search)&&enabled&&started;
@@ -172,6 +174,7 @@
       return;
     }
     if(kind.startsWith('contact-')) {
+      if(kind==='contact-phone' && !event.isTrusted) return;
       const channel=kind.slice(8);
       if(!['telegram','max','whatsapp','phone'].includes(channel))return;
       const payload=el.closest('#contact-choice') ? {...(contactContext||{placement:'contact_dialog',purpose:'contact'})} : p;

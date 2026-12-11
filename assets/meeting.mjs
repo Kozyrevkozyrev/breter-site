@@ -11,6 +11,9 @@ const button = form.querySelector('button[type="submit"]');
 const serverError = document.getElementById('rq-server-err');
 const modelLabel = document.getElementById('rq-model');
 const discussion = document.getElementById('model-request');
+const gift = document.getElementById('gift-amount');
+const rubles = new Intl.NumberFormat('ru-RU');
+const amountText = amount => rubles.format(amount) + ' ₽';
 const attempts = new Map();
 let pair;
 let attempt;
@@ -31,24 +34,34 @@ function showState() {
   if (attempt.failed) serverError.textContent = 'Отправку пока не удалось подтвердить. Повторите попытку или позвоните в сервис.';
 }
 function selectPair(key) {
-  if (pair !== key || !attempt) {
+  const id = gift ? gift.value : key;
+  if (pair !== key || !attempt || (gift && !attempts.has(id))) {
     form.reset();
     form.querySelectorAll('.err').forEach(el => { el.hidden = true; });
     form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
   }
   pair = key;
-  if (!attempts.has(key)) attempts.set(key,{});
-  attempt = attempts.get(key);
+  if (!attempts.has(id)) attempts.set(id,{});
+  attempt = attempts.get(id);
   modelLabel.textContent = key ? categories[key.split('-')[0]] + ' · ' + pairs[key] + ' · ' + key : '';
   modelLabel.hidden = !key;
   showState();
 }
 function openDiscussion(key, trigger, placement) {
-  selectPair(key);
+  if (gift) {
+    const amount = gift.valueAsNumber;
+    selectPair(null);
+    modelLabel.hidden = false;
+    modelLabel.textContent = 'Номинал сертификата · ' + amountText(amount);
+  } else selectPair(key);
   returnTo = trigger;
   discussion.showModal();
   discussion.scrollTop = 0;
   if (attempt.accepted) done.focus({preventScroll:true});
+  if (gift) {
+    goal('b2_ui_click', {...modelContext(null, 'page'), control_id:'gift_request', action:'open'});
+    return;
+  }
   const context = {...modelContext(key, placement),purpose:key ? 'model' : 'tailoring',action:'open'};
   goal('b2_ui_click', {...context,control_id:'discuss'});
   if (key) goal('b2_model_discuss', context);
@@ -205,11 +218,28 @@ function setupInspection() {
 }
 
 if (discussion) {
-  const inspect = setupInspection();
+  if (gift) {
+    const total = document.getElementById('gift-total');
+    const paper = document.querySelector('.paper-value');
+    const update = () => {
+      const amount = gift.valueAsNumber;
+      const pct = 100 * (amount - Number(gift.min)) / (Number(gift.max) - Number(gift.min));
+      gift.style.setProperty('--progress', pct + '%');
+      gift.setAttribute('aria-valuetext', rubles.format(amount) + ' рублей');
+      total.value = paper.textContent = amountText(amount);
+    };
+    gift.addEventListener('input', update);
+    window.addEventListener('pageshow', update);
+    update();
+    document.querySelector('.amount-select').hidden = false;
+    document.querySelector('.gift-call').hidden = true;
+  }
+  const inspect = gift ? null : setupInspection();
   document.addEventListener('click', event => {
     const trigger = event.target.closest('a[data-photo],button[data-pair],button[data-discuss-general]');
     if (!trigger) return;
     if (trigger.hasAttribute('data-photo')) {
+      if (!inspect) return;
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const key = trigger.dataset.photo;
       if (!Object.hasOwn(pairs,key)) return;
@@ -273,7 +303,7 @@ form.addEventListener('submit', async event => {
   const contact = fields.namedItem('contact').value;
   const format = fields.namedItem('format').value;
   const data = {requestId:record.id, name, phone, contact, format, note:fields.namedItem('note').value.trim(),
-    pair:selected, consent:true, campaign:campaign()};
+    pair:selected, consent:true, campaign:campaign(), ...(gift ? {giftAmount:gift.valueAsNumber} : {})};
   try {
     const response = await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
@@ -290,6 +320,7 @@ form.addEventListener('submit', async event => {
   }
   if (record.accepted) {
     const contactCode = {'Звонок':'phone','WhatsApp':'whatsapp','Telegram':'telegram','MAX':'max'}[contact];
+    if (gift) return goal('b2_gift_request_success', {...modelContext(null, 'page'), contact:contactCode});
     goal('b2_meeting_request_success', {...modelContext(selected, discussion ? 'model_card' : 'booking'), contact:contactCode,format});
   }
 });

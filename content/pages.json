@@ -35,7 +35,8 @@
     "description": "За похожими словами могут стоять разные возможности. Главный вопрос — как создают и меняют колодку.",
     "kind": "article",
     "listed": true,
-    "order": 5
+    "order": 5,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/bolshoy-razmer-muzhskoy-obuvi/",
@@ -43,15 +44,19 @@
     "description": "Размерный ряд магазина заканчивается, но это не значит, что любая более длинная пара решит проблему. Рассказываем о полноте, подъёме и пропорциях.",
     "kind": "article",
     "listed": true,
-    "order": 41
+    "order": 41,
+    "cover": "razmer-i-polnota",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/botinok-davit-pod-lodyzhkoy-kak-iskat-prichinu/",
     "title": "Ботинок давит под лодыжкой: как искать причину",
     "description": "Длина и ширина подходят, но боковой край давит возле лодыжки. Как показать точку контакта и проверить влияние стельки, края и регулировки.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 45,
+    "cover": "gorodskie-botinki",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/brogi/",
@@ -59,7 +64,8 @@
     "description": "Перфорация может появляться на разных моделях. Сначала выберите основу пары, затем решите, сколько деталей вам нужно.",
     "kind": "article",
     "listed": true,
-    "order": 29
+    "order": 29,
+    "topic": "Модели"
   },
   {
     "path": "/journal/chakka-i-dezerty/",
@@ -67,7 +73,8 @@
     "description": "Похожие очертания не означают одинаковые материалы и подошвы. Разбираемся, какие различия важны в носке.",
     "kind": "article",
     "listed": true,
-    "order": 31
+    "order": 31,
+    "topic": "Модели"
   },
   {
     "path": "/journal/chelsi-kak-proverit-posadku/",
@@ -75,7 +82,9 @@
     "description": "У челси нет привычной регулировки шнурками. Поэтому важно отдельно оценить подъём, пятку и то, как ботинок держится в движении.",
     "kind": "article",
     "listed": true,
-    "order": 40
+    "order": 40,
+    "cover": "gorodskie-botinki",
+    "topic": "Модели"
   },
   {
     "path": "/journal/chernaya-korichnevaya-sinyaya/",
@@ -83,15 +92,18 @@
     "description": "Решение проще, когда цвет отвечает на задачу гардероба, а не просто нравится на отдельном образце.",
     "kind": "article",
     "listed": true,
-    "order": 37
+    "order": 37,
+    "topic": "Стиль"
   },
   {
     "path": "/journal/davlenie-na-sustav-bolshogo-paltsa-kak-otsenit-posadku/",
     "title": "Давление на сустав большого пальца: как оценить посадку",
     "description": "Что показать мастеру, если обувь давит у основания большого пальца, и где заканчивается оценка посадки и начинается медицинский вопрос.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 46,
+    "cover": "razmer-i-polnota",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/derbi/",
@@ -99,15 +111,18 @@
     "description": "Модель удобно обсуждать как основу повседневной классики, но её посадка всё равно зависит от колодки.",
     "kind": "article",
     "listed": true,
-    "order": 26
+    "order": 26,
+    "topic": "Модели"
   },
   {
     "path": "/journal/derbi-davyat-po-linii-soyuzki-kakie-parametry-proverit/",
     "title": "Дерби давят по линии союзки: какие параметры проверить",
     "description": "Открытая шнуровка не гарантирует свободной посадки. Как описать давление перед шнуровкой и отличить контакт детали от общего недостатка объёма.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 47,
+    "cover": "derbi",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/dublenie/",
@@ -115,7 +130,8 @@
     "description": "Технология подготовки кожи влияет на её свойства, но выбирать обувь только по способу дубления было бы слишком просто.",
     "kind": "article",
     "listed": true,
-    "order": 12
+    "order": 12,
+    "topic": "Материалы"
   },
   {
     "path": "/journal/forma-myska/",
@@ -123,7 +139,8 @@
     "description": "Круглый, вытянутый или мягко квадратный — форма носочной части меняет характер обуви, но сначала должна подходить стопе.",
     "kind": "article",
     "listed": true,
-    "order": 4
+    "order": 4,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/formoderzhateli/",
@@ -131,7 +148,8 @@
     "description": "Колодка для хранения и колодка, на которой шьют обувь, решают разные задачи. Домашний формодержатель подбирают к готовой паре.",
     "kind": "article",
     "listed": true,
-    "order": 18
+    "order": 18,
+    "topic": "Уход"
   },
   {
     "path": "/journal/gladkaya-kozha/",
@@ -139,7 +157,8 @@
     "description": "Цвет на образце — только начало разговора. Важны поверхность, отделка и готовность ухаживать за материалом.",
     "kind": "article",
     "listed": true,
-    "order": 10
+    "order": 10,
+    "topic": "Материалы"
   },
   {
     "path": "/journal/gorodskie-botinki/",
@@ -147,7 +166,8 @@
     "description": "Высота верха не делает любую пару зимней. Важны материал, подкладка, подошва и реальные условия на улице.",
     "kind": "article",
     "listed": true,
-    "order": 30
+    "order": 30,
+    "topic": "Модели"
   },
   {
     "path": "/journal/hranenie-mezhdu-sezonami/",
@@ -155,7 +175,8 @@
     "description": "Удобное хранение начинается до коробки: пару нужно очистить, просушить и осмотреть.",
     "kind": "article",
     "listed": true,
-    "order": 20
+    "order": 20,
+    "topic": "Уход"
   },
   {
     "path": "/journal/kabluk/",
@@ -163,7 +184,8 @@
     "description": "Каблук участвует в общей геометрии обуви. Его нельзя оценивать только по высоте на фотографии.",
     "kind": "article",
     "listed": true,
-    "order": 38
+    "order": 38,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/kak-proverit-posadku/",
@@ -171,15 +193,18 @@
     "description": "Пять минут перед зеркалом мало что говорят о целом дне в обуви. Разбираем, на что обратить внимание во время примерки.",
     "kind": "article",
     "listed": true,
-    "order": 0
+    "order": 0,
+    "topic": "Посадка"
   },
   {
     "path": "/journal/kogda-bolshoy-palets-kasaetsya-verha-obuvi/",
     "title": "Обувь давит на пальцы сверху: что проверить",
     "description": "Большой палец или несколько пальцев упираются в верх. Как проверить высоту носочной части, вкладки и контакт при шаге.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 48,
+    "cover": "forma-myska",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/konstruktsiya-obuvi/",
@@ -187,15 +212,18 @@
     "description": "Наружная кожа — лишь часть устройства обуви. Разбираем конструкцию без попытки выбрать победителя по одному названию.",
     "kind": "article",
     "listed": true,
-    "order": 7
+    "order": 7,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/kostochka-na-pyatke-i-zhestkiy-zadnik-chto-proverit-do-pokupki/",
     "title": "Косточка на пятке и жёсткий задник: что проверить до покупки",
     "description": "Как выбирать обувь, если выступ сзади пятки чувствителен к давлению, и почему обувной мастер не должен ставить диагноз по внешнему виду.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 49,
+    "cover": "kak-proverit-posadku",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/kozha-i-patina/",
@@ -203,7 +231,8 @@
     "description": "Переходы оттенков делают пару выразительной. Чтобы результат совпал с ожиданием, обсуждать нужно распределение цвета, а не только его название.",
     "kind": "article",
     "listed": true,
-    "order": 13
+    "order": 13,
+    "topic": "Материалы"
   },
   {
     "path": "/journal/lofery/",
@@ -211,15 +240,18 @@
     "description": "В обуви без шнуровки особенно заметны отношения между подъёмом, пяткой и внутренним объёмом.",
     "kind": "article",
     "listed": true,
-    "order": 27
+    "order": 27,
+    "topic": "Модели"
   },
   {
     "path": "/journal/mizinets-upiraetsya-v-obuv-pri-hodbe-problema-razmera-ili-formy/",
     "title": "Мизинец упирается в обувь при ходьбе: проблема размера или формы",
     "description": "Спереди есть запас, а мизинцу тесно. Как определить точку контакта и сравнить длину, глубину и наружную линию передней части обуви.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 50,
+    "cover": "oksfordy",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/mokasiny-i-lofery/",
@@ -227,7 +259,8 @@
     "description": "Обе категории часто обходятся без шнурков, но внешнее сходство не описывает устройство и назначение каждой пары.",
     "kind": "article",
     "listed": true,
-    "order": 32
+    "order": 32,
+    "topic": "Модели"
   },
   {
     "path": "/journal/monki/",
@@ -235,7 +268,8 @@
     "description": "Пряжка меняет силуэт и способ регулировки. Важно проверить, как она работает на вашей ноге.",
     "kind": "article",
     "listed": true,
-    "order": 28
+    "order": 28,
+    "topic": "Модели"
   },
   {
     "path": "/journal/novaya-para/",
@@ -243,7 +277,8 @@
     "description": "Начните с короткого понятного маршрута, чтобы оценить обувь в обычной жизни и вовремя заметить неудобство.",
     "kind": "article",
     "listed": true,
-    "order": 24
+    "order": 24,
+    "topic": "Уход"
   },
   {
     "path": "/journal/obuv-k-chinosam/",
@@ -251,7 +286,8 @@
     "description": "Лаконичные брюки оставляют много свободы, но фактура и силуэт обуви всё равно меняют общий тон.",
     "kind": "article",
     "listed": true,
-    "order": 35
+    "order": 35,
+    "topic": "Стиль"
   },
   {
     "path": "/journal/obuv-k-dzhinsam/",
@@ -259,7 +295,8 @@
     "description": "Важен не запрет на отдельную модель, а то, насколько сочетаются фактуры, объём и степень строгости.",
     "kind": "article",
     "listed": true,
-    "order": 34
+    "order": 34,
+    "topic": "Стиль"
   },
   {
     "path": "/journal/obuv-k-kostyumu/",
@@ -267,7 +304,8 @@
     "description": "Сначала определите повод, ткань и пропорции. После этого выбирать пару становится заметно проще.",
     "kind": "article",
     "listed": true,
-    "order": 33
+    "order": 33,
+    "topic": "Стиль"
   },
   {
     "path": "/journal/obuv-k-lnu/",
@@ -275,15 +313,18 @@
     "description": "Выразительная ткань задаёт настроение сама. Обуви остаётся поддержать его и соответствовать ситуации.",
     "kind": "article",
     "listed": true,
-    "order": 36
+    "order": 36,
+    "topic": "Стиль"
   },
   {
     "path": "/journal/obuv-kazhetsya-svobodnoy-v-pyatke-i-tesnoy-v-noske-chto-eto-znachit/",
     "title": "Обувь кажется свободной в пятке и тесной в носке: что это значит",
     "description": "Меньший размер давит на пальцы, больший плохо держит пятку. Как выйти из этого противоречия и сравнивать форму колодки, а не только номера.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 51,
+    "cover": "primerochnaya-para",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/obuv-v-chemodane/",
@@ -291,15 +332,18 @@
     "description": "Несколько минут подготовки помогают сохранить форму пары и не испачкать вещи в поездке.",
     "kind": "article",
     "listed": true,
-    "order": 23
+    "order": 23,
+    "topic": "Уход"
   },
   {
     "path": "/journal/odna-stopa-dlinnee-drugoy-kak-primeryat-gotovuyu-obuv/",
     "title": "Одна стопа длиннее другой: как примерять готовую обувь",
     "description": "Как выбирать готовую пару при разной длине стоп: не сдавить большую и не потерять фиксацию меньшей, сравнивая модели по обеим сторонам.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 52,
+    "cover": "konstruktsiya-obuvi",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/oksfordy/",
@@ -307,7 +351,8 @@
     "description": "Закрытая шнуровка задаёт характер модели. Остальные детали позволяют сделать пару строже или свободнее.",
     "kind": "article",
     "listed": true,
-    "order": 25
+    "order": 25,
+    "topic": "Модели"
   },
   {
     "path": "/journal/olenya-kozha-dlya-obuvi/",
@@ -315,7 +360,9 @@
     "description": "Оленья кожа может быть очень мягкой и пластичной, но не заменяет правильную колодку. Разберём ощущения, форму и разумный выбор материала.",
     "kind": "article",
     "listed": true,
-    "order": 43
+    "order": 43,
+    "cover": "gladkaya-kozha",
+    "topic": "Материалы"
   },
   {
     "path": "/journal/pervaya-vstrecha/",
@@ -323,31 +370,38 @@
     "description": "Небольшая подготовка помогает обсудить будущую пару предметно: от повседневного маршрута до конкретной точки давления.",
     "kind": "article",
     "listed": true,
-    "order": 3
+    "order": 3,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/pochemu-k-vecheru-tufli-stanovyatsya-tesnymi/",
     "title": "Почему к вечеру туфли становятся тесными",
     "description": "Утром туфли сидят спокойно, вечером хочется их снять. Как учесть изменение ощущений в течение дня и не покупать лишнюю длину вместо подходящего объёма.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 53,
+    "cover": "novaya-para",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/pochemu-novaya-obuv-davit-sboku-tolko-na-odnoy-noge/",
     "title": "Обувь давит только на одной ноге: что проверить",
     "description": "Одна полупара удобна, другая сдавливает стопу. Как сравнить ощущения и выбрать адресную доработку, не растягивая обе туфли наугад.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 54,
+    "cover": "pervaya-vstrecha",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/pochemu-vysokiy-zadnik-natiraet-ahill/",
     "title": "Задний край обуви натирает область ахилла: что проверить",
     "description": "Как отличить трение верхнего края обуви от боли в области ахиллова сухожилия и что сравнивать в конструкции, прежде чем просить размягчение.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 55,
+    "cover": "chakka-i-dezerty",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/podoshva-dlya-goroda/",
@@ -355,7 +409,8 @@
     "description": "Начните с погоды и маршрута: красивая подошва должна соответствовать тому, как вы будете носить пару.",
     "kind": "article",
     "listed": true,
-    "order": 9
+    "order": 9,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/primerochnaya-para/",
@@ -363,7 +418,8 @@
     "description": "Промежуточная обувь помогает проверить решения до завершения заказа. На этом этапе важнее ощущения, чем внешний блеск.",
     "kind": "article",
     "listed": true,
-    "order": 6
+    "order": 6,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/profilaktika-podoshvy/",
@@ -371,15 +427,18 @@
     "description": "Тонкая накладка меняет контакт обуви с дорогой. Решение зависит от конструкции пары и условий носки.",
     "kind": "article",
     "listed": true,
-    "order": 21
+    "order": 21,
+    "topic": "Уход"
   },
   {
     "path": "/journal/pyatka-podnimaetsya-v-botinke-gde-iskat-prichinu/",
     "title": "Пятка поднимается в ботинке: где искать причину",
     "description": "Пальцам свободно, но пятка движется вверх при шаге. Как проверить регулировку и внутренний объём, не удерживая ногу чрезмерной затяжкой.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 56,
+    "cover": "lofery",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/rant-i-remont/",
@@ -387,7 +446,8 @@
     "description": "Полоска по краю подошвы может участвовать в конструкции или быть отделкой. По фотографии эти случаи легко перепутать.",
     "kind": "article",
     "listed": true,
-    "order": 8
+    "order": 8,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/razmer-i-polnota/",
@@ -395,7 +455,8 @@
     "description": "Одинаковая маркировка на двух парах не обещает одинаковых ощущений. Разберёмся, чего не сообщает номер размера.",
     "kind": "article",
     "listed": true,
-    "order": 1
+    "order": 1,
+    "topic": "Посадка"
   },
   {
     "path": "/journal/shchetki-i-polirovka/",
@@ -403,7 +464,8 @@
     "description": "Соберите небольшой понятный набор вместо коллекции средств, которые могут не подходить вашей обуви.",
     "kind": "article",
     "listed": true,
-    "order": 22
+    "order": 22,
+    "topic": "Уход"
   },
   {
     "path": "/journal/skladki-i-zalomy/",
@@ -411,7 +473,8 @@
     "description": "Кожа сгибается вместе с ногой. Важно отличать естественные следы движения от повреждений и неудобной посадки.",
     "kind": "article",
     "listed": true,
-    "order": 19
+    "order": 19,
+    "topic": "Уход"
   },
   {
     "path": "/journal/slovar-pervogo-zakaza/",
@@ -419,7 +482,8 @@
     "description": "Эти слова помогут обсуждать будущую пару, но учить профессиональный словарь перед встречей необязательно.",
     "kind": "article",
     "listed": true,
-    "order": 39
+    "order": 39,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/stelka-i-podkladka/",
@@ -427,7 +491,8 @@
     "description": "Внутри обуви есть несколько разных элементов. Разбираем, почему их нельзя свести к одному обещанию мягкости.",
     "kind": "article",
     "listed": true,
-    "order": 14
+    "order": 14,
+    "topic": "Пошив"
   },
   {
     "path": "/journal/supinator-i-stelka-raznitsa/",
@@ -435,7 +500,9 @@
     "description": "Одним словом «супинатор» называют разные элементы обуви. Разберёмся в терминах и выясним, как проверить совместимость обуви с вашей стелькой.",
     "kind": "article",
     "listed": true,
-    "order": 42
+    "order": 42,
+    "cover": "stelka-i-podkladka",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/sushka-posle-dozhdya/",
@@ -443,7 +510,8 @@
     "description": "После дождя важнее равномерно просушить пару, чем как можно быстрее вернуть её в шкаф.",
     "kind": "article",
     "listed": true,
-    "order": 17
+    "order": 17,
+    "topic": "Уход"
   },
   {
     "path": "/journal/trekkingovye-botinki-dlya-goroda/",
@@ -451,15 +519,19 @@
     "description": "Высокие берцы и выраженный протектор выглядят уверенно, но городская обувь требует своих решений. Разбираем вес, сцепление и посадку.",
     "kind": "article",
     "listed": true,
-    "order": 44
+    "order": 44,
+    "cover": "chakka-i-dezerty",
+    "topic": "Модели"
   },
   {
     "path": "/journal/tufli-natirayut-pyatku-posle-chasa-hodby-chto-proverit/",
     "title": "Туфли натирают пятку после часа ходьбы: что проверить",
     "description": "На примерке удобно, а после прогулки появляется натёртость. Разбираем место контакта, движение пятки и порядок повторной проверки.",
     "kind": "article",
-    "listed": false,
-    "order": null
+    "listed": true,
+    "order": 57,
+    "cover": "podoshva-dlya-goroda",
+    "topic": "Посадка"
   },
   {
     "path": "/journal/uhod-gladkaya-kozha/",
@@ -467,7 +539,8 @@
     "description": "Рабочий набор начинается с понимания материала. Большое количество банок не заменяет аккуратную последовательность действий.",
     "kind": "article",
     "listed": true,
-    "order": 15
+    "order": 15,
+    "topic": "Уход"
   },
   {
     "path": "/journal/uhod-zamsha/",
@@ -475,7 +548,8 @@
     "description": "Основная задача — очищать ворс, не превращая его в гладкое покрытие. Начните с сухой поверхности и подходящего инструмента.",
     "kind": "article",
     "listed": true,
-    "order": 16
+    "order": 16,
+    "topic": "Уход"
   },
   {
     "path": "/journal/vysokiy-podem/",
@@ -483,7 +557,8 @@
     "description": "Если обувь давит сверху, стоит проверить её объём и конструкцию, прежде чем затягивать или отпускать шнурки.",
     "kind": "article",
     "listed": true,
-    "order": 2
+    "order": 2,
+    "topic": "Посадка"
   },
   {
     "path": "/journal/zamsha-i-nubuk/",
@@ -491,6 +566,17 @@
     "description": "Бархатистый вид объединяет эти материалы, но не делает их взаимозаменяемыми при выборе и уходе.",
     "kind": "article",
     "listed": true,
-    "order": 11
+    "order": 11,
+    "topic": "Материалы"
+  },
+  {
+    "path": "/journal/premium-poshiv-obuvi/",
+    "title": "Премиальный пошив мужской обуви в Москве: из чего складывается цена",
+    "description": "Почему индивидуальный пошив обуви стоит дороже? Сравниваем цены от 80 000 и 160 000 ₽, выбор кожи, разработку колодок и примерки в «Бретёре».",
+    "kind": "article",
+    "listed": true,
+    "order": 58,
+    "topic": "Пошив",
+    "cover": "bespoke-mto-mtm"
   }
 ]

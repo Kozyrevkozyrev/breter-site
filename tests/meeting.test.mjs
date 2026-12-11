@@ -92,3 +92,18 @@ test('only confirmed CRM records succeed and retries reuse the same record',asyn
   assert.equal(saved.size,1);
   assert.equal(adds,2);
 });
+
+test('gift requests carry the selected amount without mixing a catalog model or a fitting',()=>{
+  const gift=giftAmount=>sample({pair:null,format:'later',giftAmount});
+  for (const n of [30000,80000,161000,500000]) {
+    const fields=leadFields(gift(n));
+    assert.match(fields.TITLE,/Подарочный сертификат/);
+    assert.ok(fields.TITLE.replace(/\s/g,'').includes(String(n)+'₽'));
+    assert.match(fields.COMMENTS,/bretershop\.ru\/gift\//);
+    assert.doesNotMatch(fields.COMMENTS,/Формат встречи/);
+  }
+  for(const n of [null,-1,29000,'80000',81001,30000.5,501000]) assert.equal(leadFields(gift(n)),null);
+  assert.equal(leadFields(sample({giftAmount:80000})),null);
+  assert.equal(leadFields({...gift(80000),pair:'boots-01'}),null);
+  assert.equal(leadFields({...gift(80000),consent:false}),null);
+});

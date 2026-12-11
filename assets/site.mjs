@@ -17,6 +17,10 @@ export function campaign() {
 }
 campaign();
 
+// Phone links only respond to a direct user action, never a scripted click.
+window.addEventListener('click', event => {
+  if (!event.isTrusted && event.target.closest?.('a[href^="tel:" i]')) event.preventDefault();
+}, true);
 const menu = document.getElementById('menu');
 const header = document.getElementById('nav');
 if (header) {
@@ -58,7 +62,20 @@ if (menu) {
     event.preventDefault();
     menu.close();
   });
-  menu.addEventListener('click', event => { if (event.target.closest('a[href]')) menu.close(); });
+  // Keep the link attached to an open dialog throughout native activation.
+  // Local anchors need the rest of the page to be active for scrolling.
+  menu.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.origin === location.origin && link.pathname === location.pathname &&
+        link.search === location.search && link.hash) {
+      menu.close();
+    }
+  });
+  // Back/forward cache may restore the page with a modal still open.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && menu.open) menu.close();
+  });
   menu.addEventListener('close', () => opener.setAttribute('aria-expanded','false'));
 }
 
