@@ -204,18 +204,18 @@
 
 <!-- 6. Без затрат вашего времени -->
 <div class="chapters page">
-  <section class="pair flip" id="service" data-analytics-section="service" aria-labelledby="h-service">
+  <section class="pair flip tasks-sec" id="service" data-analytics-section="service" aria-labelledby="h-service">
     <div class="ph"><img src="/img/life/oxfords-window.webp" alt="Мастер ставит пару чёрных оксфордов на деревянный стол у окна" loading="lazy" width="1536" height="1536" decoding="async"></div>
     <div class="tx">
       <span class="num" aria-hidden="true" data-reveal>05</span>
     <span class="chapter-pill">Сервис</span>
       <h2 id="h-service" class="feature">Минимум вашего времени</h2>
       <p class="support">Замер и примерки — у вас, а организацию можно поручить помощнику.</p>
-      <ul class="three">
-        <li><b>Мастер приезжает к вам.</b><span>Домой или в офис, в удобное время. Привозит образцы кожи и моделей.</span></li>
-        <li><b>Один ответственный за ваш заказ.</b><span>От замера до выдачи вы знаете, кому написать.</span></li>
-        <li><b>О каждом этапе сообщаем заранее.</b><span>Что готово, когда примерка, что нужно от вас.</span></li>
-        <li><b>Организацию ведёт ваш помощник.</b><span>Даты и детали согласуем с ним. Решение о посадке остаётся за вами.</span></li>
+      <ul class="tasklist" data-tasks>
+        <li class="on"><button type="button" id="service-b0" aria-expanded="true" aria-controls="service-a0">Мастер приезжает к вам.</button><div class="ans" id="service-a0" role="region" aria-labelledby="service-b0"><p>Домой или в офис, в удобное время. Привозит образцы кожи и моделей.</p></div></li>
+        <li><button type="button" id="service-b1" aria-expanded="false" aria-controls="service-a1">Один ответственный за ваш заказ.</button><div class="ans" id="service-a1" role="region" aria-labelledby="service-b1"><p>От замера до выдачи вы знаете, кому написать.</p></div></li>
+        <li><button type="button" id="service-b2" aria-expanded="false" aria-controls="service-a2">О каждом этапе сообщаем заранее.</button><div class="ans" id="service-a2" role="region" aria-labelledby="service-b2"><p>Что готово, когда примерка, что нужно от вас.</p></div></li>
+        <li><button type="button" id="service-b3" aria-expanded="false" aria-controls="service-a3">Организацию ведёт ваш помощник.</button><div class="ans" id="service-a3" role="region" aria-labelledby="service-b3"><p>Даты и детали согласуем с ним. Решение о посадке остаётся за вами.</p></div></li>
       </ul>
     </div>
   </section>
@@ -274,7 +274,7 @@
     <p class="quote">«На сцене во время выступления ничего не должно отвлекать».</p>
   </div>
   <div class="cols2">
-    <div class="col col--field">
+    <div class="col">
       <h3 class="invite">Что сделали на пробной паре</h3>
       <video class="fitting-film" id="fitting-film" muted loop playsinline controls preload="none" poster="/img/oxfords-fitting-poster.jpg" aria-label="Примерка сценических оксфордов Александра Рамма">
         <source src="/media/oxfords.mp4" type="video/mp4">

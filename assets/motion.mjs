@@ -3,9 +3,8 @@
 // for visitors who ask for reduced motion.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-// 1. Each interval of normal page scroll selects one task and its photo.
-const list = document.querySelector('[data-tasks]');
-if (list) {
+// Shared by chapters 01 and 05. Only the first has a photo per item.
+for (const list of document.querySelectorAll('[data-tasks]')) {
   const panel = list.closest('.tasks-sec');
   const track = panel.parentElement;
   const items = [...list.children];
@@ -20,7 +19,7 @@ if (list) {
       item.classList.toggle('on', on);
       item.querySelector('button').setAttribute('aria-expanded', String(on));
       item.querySelector('.ans').setAttribute('aria-hidden', String(!on));
-      photos[i].classList.toggle('on', on);
+      photos[i]?.classList.toggle('on', on);
     });
   }
 
@@ -88,6 +87,7 @@ if (list) {
   });
   addEventListener('pageshow', followScroll);
   reducedMotion.addEventListener('change', layout);
+  list.classList.add('interactive');
   show(0);
   layout();
   document.fonts.ready.then(layout);

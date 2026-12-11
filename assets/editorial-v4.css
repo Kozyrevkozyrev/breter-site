@@ -510,7 +510,7 @@ details.more .body p+p{margin-top:.7em}
 .story{padding:110px 0}
 .cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g);max-width:1240px;margin:0 auto}
 .col{padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;gap:22px}
-.col--field{background:var(--field)}
+.story .head .quote{margin-top:30px;text-wrap:balance}
 .col--line{border:1px solid var(--ink)}
 .col .review{align-self:center;max-width:29rem;margin:4px auto 0;background:#fff}
 .col .review img{padding:clamp(12px,1.5vw,22px);object-fit:contain}
@@ -1172,14 +1172,22 @@ main>section.meet:not(.stage){margin-bottom:0!important}
 .task-track .tasks-sec .ph{max-height:78vh;max-height:78svh}
 .task-track .tasklist{min-height:var(--list-height)}
 .tasklist.measuring *{transition:none!important}
+.tasklist:not(.interactive) .ans{grid-template-rows:1fr}
+#service .tasklist li.on button{font-size:clamp(29px,2.7vw,38px)}
 @media (max-width:860px){
   .tasks-sec.pair{row-gap:0}
   .tasks-sec .tx{display:contents}
   .tasks-sec .chapter-pill{justify-self:start;margin-bottom:16px}
   .tasks-sec .ph.swap{grid-row:4;width:100%;aspect-ratio:2/1;max-height:28vh;max-height:28svh;margin-top:24px}
+  #service .ph{grid-row:5;aspect-ratio:1.78;margin-top:22px}
+  #service .ph img{object-position:center 45%}
+  #service .support{margin-top:14px;font-size:15px}
+  #service .tasklist li.on button{font-size:clamp(23px,6.35vw,28px)}
   .tasks-sec .tasklist{margin-top:16px}
   .tasks-sec .tasklist button{padding-block:13px;font-size:15px}
   .tasks-sec .tasklist li.on button{font-size:clamp(21px,5.7vw,25px);padding:14px 0 8px}
   .tasks-sec .tasklist li.on .ans>p{padding-bottom:12px}
   .tasks-sec .tasklist .ans>p{font-size:14px}
 }
+
+.story .head .support{max-width:39em;font-size:14px;line-height:1.55;text-wrap:pretty}
