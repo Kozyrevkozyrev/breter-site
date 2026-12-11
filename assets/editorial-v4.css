@@ -872,3 +872,16 @@ html:has(.catalog-modal[open]){overflow:hidden}
 }
 .pair+.pair{margin-top:clamp(170px,15vw,230px)}
 .acc-sec{margin-top:clamp(130px,12vw,180px)}
+/* Перебивки: очень крупный текст ступенчатыми строками */
+.interlude.big{padding:clamp(130px,14vw,230px) 0;text-align:left}
+.interlude.big p{max-width:none;margin:0;font:400 clamp(44px,6.8vw,116px)/.98 var(--serif);letter-spacing:-.06em;text-wrap:initial}
+.interlude.big .l{display:block;padding-left:var(--x);white-space:nowrap}
+.interlude.big .mute{color:#a9a59d}
+@media (max-width:760px){
+  .interlude.big{padding:110px 0}
+  .interlude.big p{font-size:clamp(34px,10.4vw,52px);line-height:1.02}
+  .interlude.big .l{padding-left:calc(var(--x) * .45);white-space:normal}
+}
+.interlude.big p{font-size:clamp(40px,6vw,104px)}
+.interlude.big{overflow:hidden}
+@media (max-width:760px){.interlude.big p{font-size:clamp(32px,9vw,46px)}.interlude.big .l{padding-left:calc(var(--x) * .3)}}
