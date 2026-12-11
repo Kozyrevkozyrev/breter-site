@@ -850,3 +850,5 @@ html:has(.catalog-modal[open]){overflow:hidden}
   .mc.open .nm{flex-direction:column}
   .mc.open .discuss{width:100%;min-height:60px;justify-content:space-between;padding:0 20px}
 }
+.g-ph img{border-radius:9999px 9999px 0 0;background:#0e1013}
+.g-ph img{height:auto}
