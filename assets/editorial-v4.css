@@ -598,3 +598,35 @@ html:has(.catalog-modal[open]){overflow:hidden}
 .request-modal .rq button{justify-self:stretch;min-height:46px;height:auto;padding:10px 16px;font-size:18px}
 .request-modal .rq-done h3{font-size:28px;line-height:1.2;margin-bottom:12px}
 @media(max-width:500px){.modal-head{padding:10px 15px}.request-modal .rq,.request-modal .rq-done{padding:14px 16px 20px}.catalog-modal{border-radius:16px}}
+
+/* ---------- Структура R → D → B (ветка home/rdb-structure) ---------- */
+.three.tasks{max-width:500px}
+.m4 .part{display:inline-block;margin-top:14px;padding-top:10px;border-top:1px solid var(--soft);font-style:normal;font-size:15px;letter-spacing:-.01em;color:var(--ink)}
+.m4 .accept .part{border:0;padding:6px 14px;border-radius:9999px;background:var(--ink);color:#fff}
+.guarantees{padding:110px 0;background:var(--field)}
+.guarantees .head{text-align:center;max-width:820px;margin:0 auto 56px;display:flex;flex-direction:column;align-items:center}
+.guarantees .head .support{margin-top:22px}
+.glist{list-style:none;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,76px);counter-reset:g}
+.glist li{display:grid;grid-template-columns:44px 1fr;column-gap:14px;padding:20px 0;border-top:1px solid var(--ink)}
+.glist li::before{counter-increment:g;content:counter(g);grid-row:span 2;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--ink);border-radius:50%;font-size:15px}
+.glist b{font-weight:400;font-size:22px;line-height:1.2}
+.glist span{font-size:17px;line-height:1.4;color:var(--ink-2);margin-top:4px}
+.glist .todo{color:#3d3300}
+.facts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);max-width:1080px;margin:0 auto 100px}
+.facts li{border-top:1px solid var(--ink);padding-top:16px}
+.facts b{display:block;font-weight:400;font-size:clamp(44px,5vw,72px);line-height:1;letter-spacing:-.05em}
+.facts span{display:block;margin-top:10px;font-size:17px;line-height:1.4;color:var(--ink-2)}
+.terms{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);margin:0 0 34px}
+.terms li{border-top:1px solid var(--soft);padding-top:14px}
+.terms b{display:block;font-weight:400;font-size:19px}
+.terms span{display:block;margin-top:6px;font-size:17px;color:var(--ink-2)}
+.price-acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.share-link{min-height:44px}
+@media (max-width:1000px){.glist{grid-template-columns:1fr}}
+@media (max-width:700px){
+  .guarantees{padding:80px 0}
+  .facts{grid-template-columns:1fr;gap:28px;margin-bottom:70px}
+  .terms{grid-template-columns:1fr;gap:16px}
+  .glist b{font-size:20px}
+  .price-acts .pill{width:100%}
+}
