@@ -852,3 +852,22 @@ html:has(.catalog-modal[open]){overflow:hidden}
 }
 .g-ph img{border-radius:9999px 9999px 0 0;background:#0e1013}
 .g-ph img{height:auto}
+
+/* Заголовки по левому краю, блок 07 без кружков, цены, отступы, единые кнопки */
+.pair .tx{text-align:left;align-items:flex-start}
+.pair .tx .acts{justify-content:flex-start}
+.glist li::before{border:0;border-radius:0;width:auto;height:auto;place-items:start;font-size:22px;line-height:1.2;color:#9a978f}
+.glist li{grid-template-columns:32px 1fr}
+.price-options strong{font-size:clamp(24px,2.3vw,32px);margin:6px 0 10px}
+.price-note{margin:34px 0 30px;padding-top:16px;border-top:1px solid var(--soft)}
+.motion{padding:clamp(130px,12vw,180px) 0}
+.pair+.pair{margin-top:clamp(130px,12vw,180px)}
+.guarantees{margin-top:clamp(130px,12vw,180px)}
+.pill,.rq button,.request-modal .rq button,.story .acts .pill,.mc--note .pill,.acc-b .pill,.price-acts .pill-s{height:56px;min-height:56px;padding:0 28px;font-size:17px;letter-spacing:0;border-radius:0}
+.request-modal .rq button{height:auto}
+@media (max-width:760px){
+  .method .head,.story .head,.guarantees .head,.meet .head,.acc-head,.cx-end{text-align:left;align-items:flex-start}
+  .meet .head>.num{justify-content:flex-start}
+  .story .acts .pill{height:auto;min-height:56px;padding:10px 22px;text-align:left}
+}
+.pair+.pair{margin-top:clamp(170px,15vw,230px)}
