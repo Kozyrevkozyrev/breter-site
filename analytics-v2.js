@@ -82,6 +82,17 @@
     }
     if (started) return;
     started=true;
+    if (location.hostname === 'bretershop.ru' && !document.querySelector('script[data-breter-webvisor]')) {
+      for (const element of document.querySelectorAll('form, .ym-hide-content, .mf-excluded, [contenteditable="true"]')) {
+        element.classList.add('wv-block');
+      }
+      const tracker = document.createElement('script');
+      tracker.async = true;
+      tracker.dataset.breterWebvisor = '';
+      tracker.dataset.site = 'bretershop.ru';
+      tracker.src = '/wv.js';
+      document.head.append(tracker);
+    }
     if (location.hostname === 'bretershop.ru' && !document.querySelector('script[data-breter-gtm]')) {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
@@ -333,7 +344,7 @@
       const name=part.trim().split('=')[0];if(!/^(_ga(?:_|$)|_gid$|_ym|ym_|yandexuid|yuidss|ymex|tzr_(?:id|permission)$|mf_(?!block$))/.test(name))continue;
       for(const domain of ['',location.hostname,'.'+location.hostname])document.cookie=name+'=; Max-Age=0; Path=/;'+(domain?' Domain='+domain+';':'')+' SameSite=Lax';
     }
-    try{for(const storage of [localStorage,sessionStorage])for(let i=storage.length-1;i>=0;i--){const key=storage.key(i);if(/^(_ym|ytm_|zz$|tzr_id$|mf_(?!block$))/.test(key))storage.removeItem(key);}}catch{}
+    try{for(const storage of [localStorage,sessionStorage])for(let i=storage.length-1;i>=0;i--){const key=storage.key(i);if(/^(wv_vid$|wv_sess$|_ym|ytm_|zz$|tzr_id$|mf_(?!block$))/.test(key))storage.removeItem(key);}}catch{}
   }
   const enable = document.querySelector('[data-analytics-enable]');
   if (enable) enable.disabled = privacySignal;
@@ -341,6 +352,7 @@
     if (privacySignal) return;
     enabled = true;
     pref = consentWithTazeros;
+    try { localStorage.removeItem('wv_optout'); } catch {}
     try { localStorage.setItem(KEY, pref); } catch {}
     start();
     updatePolicyStatus();
@@ -348,13 +360,14 @@
   function updatePolicyStatus() {
     const status = document.querySelector('[data-analytics-status]');
     if (status) status.textContent = !enabled ? 'Аналитика отключена.' :
-      pref === consentWithTazeros ? 'Метрика, Google Analytics, Mouseflow и Tazeros включены.' : 'Метрика, Google Analytics и Mouseflow включены.';
+      pref === consentWithTazeros ? 'Метрика, Google Analytics, Mouseflow, Вебвизор Бретёра и Tazeros включены.' : 'Метрика, Google Analytics, Mouseflow и Вебвизор Бретёра включены.';
   }
   updatePolicyStatus();
   document.querySelector('[data-analytics-disable]')?.addEventListener('click', () => {
     const running = started;
     enabled = false;
     try { localStorage.setItem(KEY, 'off'); } catch {}
+    try { window.wv?.optOut(); } catch {}
     try { window.mouseflow?.stopSession?.(); } catch {}
     try { if (started) window.ym(COUNTER, 'destruct'); } catch {}
     started = false;
