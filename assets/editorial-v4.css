@@ -108,8 +108,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav.over .mark{visibility:hidden}
 .nav.over{background:transparent;color:#fff}
 .nav.over :focus-visible{outline-color:currentColor}
-.nav.over .pill-s{border-color:#fff;color:#fff}
-.nav.over .pill-s--fill{background:#fff;color:var(--ink)}
+.nav .nav-book,.nav .nav-book:hover{background:transparent;color:inherit;border-color:currentColor}
+.nav .nav-book:hover{text-decoration:underline;text-underline-offset:4px}
 .menu-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:20px}
 .menu-btn i{display:grid;gap:5px;width:22px}
 .menu-btn i::before,.menu-btn i::after{content:"";height:1.5px;background:currentColor}
