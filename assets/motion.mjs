@@ -75,6 +75,35 @@ if (acc) {
   });
 }
 
+// Keep native <details> semantics. Only close after the content has slid out.
+for (const item of document.querySelectorAll('details.more')) {
+  const summary = item.querySelector('summary');
+  let slide;
+  summary.addEventListener('click', event => {
+    if (reducedMotion.matches || !item.animate) return;
+    event.preventDefault();
+    if (slide) {
+      item.classList.toggle('collapsing');
+      slide.reverse();
+      return;
+    }
+    const closing = item.open;
+    item.classList.toggle('collapsing', closing);
+    item.open = true;
+    const heights = [summary.offsetHeight, item.offsetHeight];
+    slide = item.animate(heights.map(px => ({height: px + 'px'})), {
+      duration: 380, easing: 'cubic-bezier(.42,0,.22,1)', fill: 'both',
+      direction: closing ? 'reverse' : 'normal'
+    });
+    slide.onfinish = () => {
+      item.open = !item.classList.contains('collapsing');
+      item.classList.remove('collapsing');
+      slide.cancel();
+      slide = null;
+    };
+  });
+}
+
 // 3a. Reading order. Each block appears the way it is read: label, heading,
 // subheading, then its list one item at a time; photos settle in as they
 // arrive. Only opacity and transform move, so nothing shifts the layout.

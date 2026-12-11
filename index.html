@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-type="service">
+<html lang="ru" data-type="service" class="hero-visible">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,7 +7,7 @@
 <title>Бретёр — сервис мужской обуви в Москве</title>
 <meta name="description" content="Шьём мужскую обувь по меркам ваших стоп и в вашем стиле. Удобство вы проверяете на пробной паре ещё до изготовления финальной. Москва.">
 <meta name="site-kind" content="other"><meta name="page-type" content="service">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b0b0b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Бретёр — обувь, к которой не приходится привыкать">
 <meta property="og:image" content="https://bretershop.ru/img/hero.jpg">
@@ -286,7 +286,7 @@
   <dl class="price-options">
     <div>
       <dt>По размеру и полноте</dt>
-      <dd><strong>от 80 000 ₽</strong><p>Подбираем стандартную колодку по меркам каждой стопы. Модель можно выбрать из каталога.</p></dd>
+      <dd><strong>от 80 000 ₽</strong><p>Подбираем стандартную колодку по меркам каждой стопы.<br>Модель можно выбрать из каталога.</p></dd>
     </div>
     <div>
       <dt>По индивидуальным колодкам</dt>
@@ -388,9 +388,13 @@
 (() => {
   const header = document.getElementById('nav');
   const stage = document.querySelector('.stage');
+  const theme = document.querySelector('meta[name="theme-color"]');
   function updateContrast() {
-    const bottom = stage.getBoundingClientRect().bottom;
-    header.classList.toggle('over', bottom > 74);
+    const over = stage.getBoundingClientRect().bottom > header.offsetHeight;
+    if (header.classList.contains('over') === over) return;
+    header.classList.toggle('over', over);
+    document.documentElement.classList.toggle('hero-visible', over);
+    theme.content = over ? '#0b0b0b' : '#ffffff';
   }
   addEventListener('scroll', updateContrast, {passive:true});
   addEventListener('resize', updateContrast);
