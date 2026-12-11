@@ -40,10 +40,11 @@ def build(source, legacy, target, commit):
             for link, inline_style in landing_styles.items():
                 html = html.replace(link, inline_style)
         if path == "/":
-            hero_script = '<script type="module" async src="/assets/hero.mjs"></script>'
-            if hero_script in html:
-                hero = (source / "assets/hero.mjs").read_text(encoding="utf-8")
-                html = html.replace(hero_script, f'<script>\n(() => {{\n"use strict";\n{hero}\n}})();\n</script>')
+            # Keep each script next to its markup. Neither needs another network round trip.
+            for name in ("hero", "motion"):
+                tag = f'<script type="module" async src="/assets/{name}.mjs"></script>'
+                script = (source / f"assets/{name}.mjs").read_text(encoding="utf-8")
+                html = html.replace(tag, f'<script>\n(() => {{\n"use strict";\n{script}\n}})();\n</script>')
         for asset in ("/assets/editorial-v4.css", "/analytics-v2.css", "/analytics-v2.js"):
             html = html.replace('"' + asset + '"', '"' + asset + '?v=' + commit[:12] + '"')
         file = public / path.lstrip("/")

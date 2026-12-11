@@ -1,7 +1,7 @@
 // Engagement layer: the task list that opens the visitor's own task,
 // the models accordion and the block numbers. Motion stays still
 // for visitors who ask for reduced motion.
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 function whenVisible(element, callback, threshold = 0.35) {
@@ -37,7 +37,7 @@ if (list) {
   function stop() { clearTimeout(timer); timer = null; items.forEach(item => item.classList.remove('run')); }
   function cycle() {
     stop();
-    if (still || touched || !visible || document.hidden) return;
+    if (reducedMotion.matches || touched || !visible || document.hidden) return;
     items[current].classList.add('run');
     timer = setTimeout(() => { show((current + 1) % items.length, true); cycle(); }, period);
   }
@@ -54,6 +54,7 @@ if (list) {
   list.style.setProperty('--t', period + 'ms');
   whenVisible(list, on => { visible = on; cycle(); });
   document.addEventListener('visibilitychange', cycle);
+  reducedMotion.addEventListener('change', cycle);
   show(0, false);
 }
 
@@ -104,7 +105,7 @@ if (acc) {
     return {b, to, tail: m[2], spaced: /\s/.test(m[1].trim())};
   }).filter(Boolean);
   const fmt = (n, spaced) => spaced ? n.toLocaleString('ru-RU').replace(/ | /g, ' ') : String(n);
-  if (counters.length && !still && 'IntersectionObserver' in window) {
+  if (counters.length && !reducedMotion.matches && 'IntersectionObserver' in window) {
     const run = c => {
       const t0 = performance.now(), dur = 1400;
       const step = now => {
@@ -134,7 +135,7 @@ if (acc) {
 // 3. Block numbers rise into place as the visitor scrolls.
 const reveal = document.querySelectorAll('[data-reveal]');
 if (reveal.length) {
-  if (still || !('IntersectionObserver' in window)) reveal.forEach(el => el.classList.add('in'));
+  if (!('IntersectionObserver' in window)) reveal.forEach(el => el.classList.add('in'));
   else {
     const io = new IntersectionObserver(entries => {
       for (const entry of entries) {

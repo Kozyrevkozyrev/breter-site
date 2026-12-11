@@ -83,26 +83,41 @@ function mobileFilm(layout) {
   };
 }
 
-function desktopFilm() {
+function film(layout) {
+  const onPhone = layout !== 'desktop';
   const video = document.createElement('video');
   video.muted = video.defaultMuted = video.loop = video.playsInline = true;
   video.disablePictureInPicture = true;
-  video.poster = '/img/atelier-hero-poster.jpg';
-  video.src = '/media/atelier-hero.mp4?v=2';
+  video.setAttribute('muted', '');
+  video.setAttribute('playsinline', '');
+  video.tabIndex = -1;
+  if (!onPhone) video.poster = '/img/atelier-hero-poster.jpg';
+  video.src = layout === 'portrait' ? '/media/atelier-hero-mobile.mp4?v=2' : '/media/atelier-hero.mp4?v=2';
   addLayer(video);
+  // Reveal the player only when frames advance. Safari can show controls on a paused video.
   let progressTimer = null;
   let fallback;
   function useFallback() {
-    if (progressTimer !== null && !fallback) {
-      fallback = animatedImage('wide', video);
-    }
+    if (progressTimer === null || fallback) return;
+    video.classList.remove('advancing');
+    fallback = onPhone ? mobileFilm(layout) : animatedImage('wide', video);
+    fallback?.setPlaying(true);
   }
   function clearFallback() {
     fallback?.destroy();
     fallback = null;
   }
+  function updateFrame() {
+    if (progressTimer === null || video.paused || video.currentTime <= 0) return;
+    video.classList.add('advancing');
+    if (fallback) clearFallback();
+  }
+  video.addEventListener('timeupdate', updateFrame);
+  video.addEventListener('pause', useFallback);
+  video.addEventListener('error', useFallback);
   function setPlaying(playing) {
     if (!playing) {
+      video.classList.remove('advancing');
       clearInterval(progressTimer);
       progressTimer = null;
       video.pause();
@@ -111,7 +126,7 @@ function desktopFilm() {
       let lastTime = video.currentTime;
       progressTimer = setInterval(() => {
         if (video.paused || video.currentTime === lastTime) useFallback();
-        else if (fallback) clearFallback();
+        else updateFrame();
         lastTime = video.currentTime;
       }, 1800);
       video.play().catch(useFallback);
@@ -121,6 +136,9 @@ function desktopFilm() {
     setPlaying,
     destroy() {
       setPlaying(false);
+      video.removeEventListener('timeupdate', updateFrame);
+      video.removeEventListener('pause', useFallback);
+      video.removeEventListener('error', useFallback);
       video.remove();
       video.removeAttribute('src');
       video.load();
@@ -142,7 +160,7 @@ function sync() {
     currentMode = mode;
   }
   if (!player && visible && mode !== 'poster') {
-    player = mode === 'desktop' ? desktopFilm() : mobileFilm(mode);
+    player = film(mode);
   }
   player?.setPlaying(visible);
 }
