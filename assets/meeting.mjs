@@ -64,10 +64,12 @@ function zoomAt(card, event) {
     `${((event.clientX - box.left) / box.width) * 100}% ${((event.clientY - box.top) / box.height) * 100}%`;
 }
 function closeCard(card) {
-  swap(() => {
+  const done = swap(() => {
     card.classList.remove('open', 'zoomed');
     card.querySelector('[data-photo]').setAttribute('aria-expanded', 'false');
   });
+  const settle = () => card.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  done?.finished ? done.finished.then(settle) : settle();
 }
 function openCard(card, trigger) {
   const img = card.querySelector('.ph img');
@@ -111,11 +113,10 @@ if (discussion) {
         if (!card.classList.contains('open')) {
           openCard(card, trigger);
           goal('b2_model_view', modelContext(key, 'model_card'));
-        } else if (event.target.closest('.zoom')) closeCard(card);
-        else if (event.pointerType && event.pointerType !== 'mouse') {
+        } else if (event.pointerType && event.pointerType !== 'mouse' && !event.target.closest('.zoom')) {
           zoomAt(card, event);
           card.classList.toggle('zoomed');
-        }
+        } else closeCard(card);
         return;
       }
       photoKey = key;
