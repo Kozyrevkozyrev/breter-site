@@ -871,3 +871,4 @@ html:has(.catalog-modal[open]){overflow:hidden}
   .story .acts .pill{height:auto;min-height:56px;padding:10px 22px;text-align:left}
 }
 .pair+.pair{margin-top:clamp(170px,15vw,230px)}
+.acc-sec{margin-top:clamp(130px,12vw,180px)}
