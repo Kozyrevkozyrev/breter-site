@@ -885,3 +885,4 @@ html:has(.catalog-modal[open]){overflow:hidden}
 .interlude.big p{font-size:clamp(40px,6vw,104px)}
 .interlude.big{overflow:hidden}
 @media (max-width:760px){.interlude.big p{font-size:clamp(32px,9vw,46px)}.interlude.big .l{padding-left:calc(var(--x) * .3)}}
+.review-film{object-position:50% 58%}
