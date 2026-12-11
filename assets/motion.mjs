@@ -70,6 +70,23 @@ if (reel) {
   if (!still) whenVisible(reel, on => reel.classList.toggle('live', on), 0);
 }
 
+// 2b. Models accordion: the chosen kind of shoe opens wide.
+const acc = document.querySelector('[data-acc]');
+if (acc) {
+  const panels = [...acc.querySelectorAll('[data-acc-p]')];
+  const open = p => panels.forEach(q => {
+    const on = q === p;
+    q.classList.toggle('on', on);
+    q.querySelector('.acc-h').setAttribute('aria-expanded', String(on));
+    q.querySelector('.acc-b').inert = !on;
+  });
+  const hover = matchMedia('(hover: hover) and (pointer: fine)');
+  panels.forEach(p => {
+    p.addEventListener('click', () => open(p));
+    p.addEventListener('mouseenter', () => { if (hover.matches) open(p); });
+  });
+}
+
 // 3. Portfolio: pairs rise into place as the visitor scrolls.
 const reveal = document.querySelectorAll('[data-reveal]');
 if (reveal.length) {
