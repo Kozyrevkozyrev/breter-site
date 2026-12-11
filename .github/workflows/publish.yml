@@ -34,4 +34,4 @@ jobs:
           umask 077
           printf '%s\n' "$RELEASE_KEY" > "$RUNNER_TEMP/breter-key"
           trap 'rm -f "$RUNNER_TEMP/breter-key"' EXIT
-          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=deploy/known_hosts -i "$RUNNER_TEMP/breter-key" breter-site-publish@5.159.100.190 "publish $GITHUB_SHA"
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=deploy/known_hosts -i "$RUNNER_TEMP/breter-key" breter-site-publish@62.113.108.46 "publish $GITHUB_SHA"
