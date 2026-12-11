@@ -753,3 +753,90 @@ html:has(.catalog-modal[open]){overflow:hidden}
   .mc .discuss{padding:12px 14px;font-size:11px}
   .mc--note{min-height:240px}
 }
+
+/* Правки: заголовок, прямоугольные кнопки, отступы, фото */
+.hero-h{letter-spacing:-.022em;line-height:1.05}
+.pill,.pill-s,.discuss,.catalog-channel,.choice span,.portfolio-links,.skip,.reading .document-action{border-radius:0}
+.pill{height:52px;padding:0 26px;font-size:17px;letter-spacing:0}
+.pill svg{width:14px;height:14px}
+.pill-s{height:40px;padding:0 18px;font-size:15px}
+.choice span{height:46px;padding:0 20px;font-size:16px}
+.discuss,.catalog-channel{font-size:14px}
+.mc--note .pill{font-size:17px}
+/* Фото и текст рядом: две равные колонки, ровный зазор */
+.pair{grid-template-columns:repeat(2,minmax(0,540px));justify-content:center;column-gap:clamp(40px,5vw,88px)}
+.pair .ph,.pair .tx{justify-self:stretch;width:100%}
+/* Стопа в движении: фото крупнее */
+.motion{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(40px,5vw,72px);max-width:1320px}
+.small-ph{width:100%;justify-self:stretch}
+/* Четыре этапа и аккордеон: зазор 1 px, без скруглений */
+.m4{column-gap:1px}
+.m4 li>:not(.f){margin-right:clamp(12px,1.4vw,20px)}
+.acc,.acc-sec .acc{gap:1px}
+.acc-p{border-radius:0}
+.acc-sec{padding-bottom:0}
+/* Гарантии: портрет основателя рядом со списком */
+.g-body{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(32px,4.4vw,72px);max-width:1180px;margin:0 auto;align-items:start}
+.g-body .glist{grid-template-columns:1fr;max-width:none;margin:0}
+.g-ph{margin:0;position:sticky;top:calc(var(--nav-height) + 24px)}
+.g-ph img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.g-ph figcaption{font-size:15px;color:var(--ink-2);margin-top:12px}
+@media (max-width:860px){
+  .pair{grid-template-columns:1fr}
+  .motion{grid-template-columns:1fr}
+  .g-body{grid-template-columns:1fr}
+  .g-ph{position:static;max-width:340px}
+}
+/* Каталог: шрифт и написание как на всём сайте, без заглавных */
+.cx-label,.cx-h,.catbar a,.cx .cgroup .gh h2,.cx .cgroup .gh p,.cx .cgroup .gh .catalog-channel,.mc .nm small,.mc .discuss,.mc--note .t,.cx-end h2{text-transform:none}
+.cx-label{font-size:15px;letter-spacing:-.027em;color:var(--ink);border-color:var(--ink);padding:0 15px;height:32px;align-items:center}
+.cx-label b{font-weight:400}
+.cx-h{font:400 clamp(46px,5.6vw,86px)/1 var(--serif);letter-spacing:-.055em;max-width:12em}
+.cx-h .mute{color:#a3a09a}
+.catbar a{font-size:17px;letter-spacing:-.02em}
+.cx .cgroup .gh h2{font:400 clamp(40px,4.4vw,66px)/1 var(--serif);letter-spacing:-.05em}
+.cx .cgroup .gh p{font-size:17px;letter-spacing:-.02em;color:var(--ink-2)}
+.cx .cgroup .gh .catalog-channel{font-size:15px;letter-spacing:-.02em}
+.mc .nm h3{font-weight:400;font-size:clamp(19px,1.5vw,23px)}
+.mc .nm small{font-size:15px;letter-spacing:-.02em;color:#8d8a84}
+.mc .discuss{font:400 15px/1 var(--sans);letter-spacing:-.01em}
+.mc--note .t{font-size:clamp(32px,3.4vw,52px);letter-spacing:-.05em}
+.cx-end h2{font-size:clamp(36px,4vw,60px);letter-spacing:-.05em}
+/* Плюсик на фото и крупный просмотр с увеличением */
+.mc .ph{position:relative}
+.mc .zoom{position:absolute;top:16px;right:16px;width:44px;height:44px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;transition:background .25s,transform .3s}
+.mc .zoom::before,.mc .zoom::after{content:"";position:absolute;width:16px;height:1.5px;background:var(--ink);transition:background .25s}
+.mc .zoom::after{transform:rotate(90deg)}
+.mc:hover .zoom{background:var(--ink);transform:scale(1.06)}
+.mc:hover .zoom::before,.mc:hover .zoom::after{background:#fff}
+.photo-modal{width:min(1120px,calc((92dvh - 136px)*1.33333))}
+.photo-stage{overflow:hidden;cursor:zoom-in;touch-action:manipulation}
+.photo-stage img{transition:transform .35s ease-out;will-change:transform}
+.photo-stage.zoomed img{transform:scale(2.4)}
+.photo-stage.zoomed{cursor:zoom-out}
+.pair .ph{aspect-ratio:3/4}
+/* Карточка каталога раскрывается на всю ширину, как аккордеон */
+.mc-grid{grid-auto-flow:dense}
+.mc.open{grid-column:1/-1}
+.mc.open .ph{aspect-ratio:auto;height:min(76vh,800px);cursor:zoom-in}
+.mc.open .ph img{object-fit:contain;transition:transform .3s ease-out}
+.mc.open:hover .ph img{transform:none}
+.mc.open.zoomed .ph img{transform:scale(2.2)}
+.mc.open.zoomed .ph{cursor:zoom-out}
+.mc.open .zoom{cursor:pointer}
+.mc.open .zoom::before{transform:rotate(45deg)}
+.mc.open .zoom::after{transform:rotate(135deg)}
+.mc .zoom::before,.mc .zoom::after{transition:background .25s,transform .35s}
+.mc.open .nm{display:grid;grid-template-columns:1fr;padding:0;gap:0}
+.mc.open .nm>div{padding:22px 24px}
+.mc.open .discuss{width:100%;height:68px;justify-content:space-between;padding:0 24px;font-size:18px}
+.mc.open .discuss svg{width:14px;height:14px}
+.mc.open:hover .discuss{transform:none}
+@media (max-width:760px){.mc.open .ph{height:auto;aspect-ratio:4/3}}
+/* Всплывающие окна: прямые углы, крестик без обводки, кнопка — полоса внизу */
+.catalog-modal{border-radius:0}
+.modal-close{border:0;border-radius:0;font-size:28px}
+.photo-actions{padding:0;border-top:1px solid #e6e6e6}
+.photo-actions .discuss{width:100%;height:64px;border:0;border-radius:0;background:var(--ink);color:#fff;font-size:18px}
+.photo-actions .discuss:hover{background:#3a3a38}
+.request-modal .rq button,.rq button{border-radius:0}
