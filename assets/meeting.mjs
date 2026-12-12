@@ -274,6 +274,24 @@ for (const link of document.querySelectorAll('[data-format]')) {
     requestAnimationFrame(() => nameField.focus({preventScroll:true}));
   });
 }
+// The form may finish before analytics-v2.js or its asynchronous /wv.js.
+function trackAcceptedLead() {
+  const state = () => document.documentElement.dataset.analyticsState;
+  function send() {
+    if (state() !== 'on' || navigator.globalPrivacyControl === true) return;
+    try {
+      if (localStorage.getItem('wv_optout') === '1' || localStorage.getItem('breter_analytics_preference') === 'off') return;
+      window.wv?.goal?.('lead');
+    } catch { /* Analytics must not interfere with a confirmed booking. */ }
+  }
+  function whenReady() {
+    if (state() !== 'on') return;
+    if (typeof window.wv?.goal === 'function') send();
+    else document.querySelector('script[data-breter-webvisor]')?.addEventListener('load', send, {once:true});
+  }
+  if (state()) whenReady();
+  else document.addEventListener('breter:analytics-state', whenReady, {once:true});
+}
 function validation(input, message, valid) {
   document.getElementById(message).hidden = valid;
   input.setAttribute('aria-invalid', String(!valid));
@@ -315,6 +333,7 @@ form.addEventListener('submit', async event => {
     }
   }
   if (record.accepted) {
+    trackAcceptedLead();
     const contactCode = {'Звонок':'phone','WhatsApp':'whatsapp','Telegram':'telegram','MAX':'max'}[contact];
     if (gift) return goal('b2_gift_request_success', {...modelContext(null, 'page'), contact:contactCode});
     goal('b2_meeting_request_success', {...modelContext(selected, discussion && !visit ? 'model_card' : 'booking'), contact:contactCode,format});
