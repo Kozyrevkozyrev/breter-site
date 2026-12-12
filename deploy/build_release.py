@@ -45,7 +45,7 @@ def render_collection(source, write, revision, catalog, header, footer, articles
     modal = modal.replace('обсудит эту пару.', 'обсудит оформление сертификата.')
     page("gift", "/gift/", "Подарочный сертификат на пошив мужской обуви в Москве",
          "Именной сертификат «Бретёр» от 30 000 до 500 000 ₽ в кожаном конверте. Срок действия — 6 месяцев. Выберите номинал и оставьте заявку на оформление.",
-         (source / "content/gift.html").read_text(encoding="utf-8"), "/img/gift/oxfords-1536.webp",
+         (source / "content/gift.html").read_text(encoding="utf-8"), "/img/gift/envelope-1536.webp",
          {"@type": "Service", "provider": org, "areaServed": "Москва", "offers": {
              "@type": "Offer", "url": ORIGIN + "/gift/", "priceSpecification": {
                  "@type": "PriceSpecification", "priceCurrency": "RUB", "minPrice": 30000, "maxPrice": 500000}}}, modal)

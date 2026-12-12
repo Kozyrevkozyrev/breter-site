@@ -48,8 +48,7 @@
 .amount-select .pill,.gift-call{width:100%;display:flex;justify-content:center}
 .amount-select .pill{margin-top:30px;font-size:16px}
 .gift-note{text-align:center;margin-top:14px}
-.gift-more{display:grid;grid-template-columns:1fr 1fr;gap:7vw;align-items:center;margin-top:clamp(72px,9vw,150px)}
-.gift-more img{border-radius:8px;aspect-ratio:1.5;object-fit:cover}
+.gift-more{max-width:760px;margin:clamp(72px,9vw,150px) auto 0}
 .gift-faq>p{margin:22px 0 32px}
 .gift-faq details{border-top:1px solid #dedcd8;padding:18px 0}
 .gift-faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font:500 clamp(18px,1.6vw,24px)/1.3 var(--serif);letter-spacing:-.03em}
@@ -148,7 +147,6 @@
   .amount-select{margin-top:22px}
   .amount-select .pill{margin-top:22px}
   .gift-settings .gift-note{margin-top:12px;font-size:clamp(12px,3.3vw,14px)}
-  .gift-more img,.article-top img{aspect-ratio:1.5}
   .gift-faq p,.journal-head p,.featured p,.article-copy{font-size:15px}
   .journal-head{gap:16px;max-width:none;margin-bottom:24px}
   .journal-tabs button{font-size:14px;min-height:48px;padding-inline:12px}
