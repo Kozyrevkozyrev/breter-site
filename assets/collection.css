@@ -32,7 +32,7 @@
 .gift-settings{grid-area:2/2;align-self:start;margin-top:24px}
 .gift-lead{font-size:clamp(15px,1.22vw,17px);max-width:31em;text-wrap:pretty}
 .amount-heading,.gift-limits{display:flex;justify-content:space-between;align-items:baseline}
-.amount-select,.gift-call{margin-top:clamp(26px,3vw,44px)}
+.amount-select{margin-top:clamp(26px,3vw,44px)}
 .amount-heading{gap:10px;font-size:14px}
 .amount-heading output{font:400 clamp(30px,3vw,44px)/1.1 var(--serif);letter-spacing:-.045em}
 #gift-amount{
@@ -47,6 +47,8 @@
 .gift-limits,.gift-settings .gift-note{font-size:13px;color:#625f5b}
 .amount-select .pill,.gift-call{width:100%;display:flex;justify-content:center}
 .amount-select .pill{margin-top:30px;font-size:16px}
+.amount-select .pill:disabled{background:var(--field);color:var(--ink-2);border-color:transparent;cursor:progress}
+.gift-call{margin-top:20px;text-align:center;align-items:center;min-height:44px}
 .gift-note{text-align:center;margin-top:14px}
 .gift-more{max-width:760px;margin:clamp(72px,9vw,150px) auto 0}
 .gift-faq>p{margin:22px 0 32px}
@@ -141,11 +143,19 @@
   .collection{padding-block:calc(var(--nav-height) + 28px) 68px}
   .gift-intro,.gift-more,.article-top,.journal-head,.featured{display:flex;flex-direction:column;align-items:stretch;gap:24px;max-width:620px;margin-inline:auto}
   .gift-intro h1,.journal-head h1{font-size:clamp(38px,10.6vw,56px)}
-  .gift-preview{align-self:center;max-width:460px}
-  .gift-settings{margin-top:0;width:100%}
-  .gift-lead{max-width:none;font-size:15px;line-height:1.5}
-  .amount-select{margin-top:22px}
-  .amount-select .pill{margin-top:22px}
+  [data-page-type="gift"] .collection{padding-top:calc(var(--nav-height) + 16px)}
+  .gift-intro{gap:16px}
+  .gift-intro h1{text-align:center;font-size:clamp(32px,9.6vw,48px)}
+  .gift-preview{
+    align-self:center;
+    max-width:38vh;
+    max-width:min(420px,clamp(170px,100svh - 410px,40svh))
+  }
+  .gift-settings{display:flex;flex-direction:column;margin-top:0;width:100%}
+  .gift-lead{order:1;max-width:none;margin-top:24px;font-size:15px;line-height:1.5}
+  .amount-select,.gift-settings .gift-note{font-family:var(--serif)}
+  .amount-select{margin-top:0}
+  .amount-select .pill{margin-top:16px}
   .gift-settings .gift-note{margin-top:12px;font-size:clamp(12px,3.3vw,14px)}
   .gift-faq p,.journal-head p,.featured p,.article-copy{font-size:15px}
   .journal-head{gap:16px;max-width:none;margin-bottom:24px}

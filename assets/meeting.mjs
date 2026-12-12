@@ -224,19 +224,10 @@ function setupInspection() {
 
 if (discussion) {
   if (gift) {
-    const total = document.getElementById('gift-total');
-    const paper = document.querySelector('.paper-value');
-    const update = () => {
-      const amount = gift.valueAsNumber;
-      const pct = 100 * (amount - Number(gift.min)) / (Number(gift.max) - Number(gift.min));
-      gift.style.setProperty('--progress', pct + '%');
-      gift.setAttribute('aria-valuetext', rubles.format(amount) + ' рублей');
-      total.value = paper.textContent = amountText(amount);
-    };
-    gift.addEventListener('input', update);
-    window.addEventListener('pageshow', update);
-    update();
-    document.querySelector('.amount-select').hidden = false;
+    const order = document.querySelector('.amount-select button');
+    order.textContent = 'Заказать сертификат';
+    order.disabled = false;
+    order.hidden = false;
     document.querySelector('.gift-call').hidden = true;
   }
   const inspect = gift || visit ? null : setupInspection();
