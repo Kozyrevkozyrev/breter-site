@@ -12,7 +12,103 @@ ORIGIN = "https://bretershop.ru"
 PDF_FILES = ("Breter-Classic-2026.pdf", "Breter-Boots-2026-2027.pdf")
 
 
-def render_collection(source, write, revision, catalog, header, footer, articles):
+REGIONS = ["Москва", "Московская область"]
+VISIT = "/vyezd-mastera/"
+
+
+def category_path(group):
+    return "/catalog/" + group["slug"] + "/"
+
+
+def category_pages(catalog, groups, articles, write):
+    """Reuse the actual cards, actions, navigation and booking dialog of the full catalogue."""
+    start = catalog.index('<div class="cx-top page">')
+    cards_start = catalog.index('<section class="cgroup page"')
+    tail = catalog.index('<section class="cx-end page"')
+    bar = catalog[catalog.index('<nav class="catbar"'):cards_start]
+    cards = {key: block for block, key in re.findall(
+        r'(<section class="cgroup page" id="([a-z]+)".*?</section>)', catalog, re.S)}
+    if set(cards) != {g["key"] for g in groups}:
+        raise ValueError("Category data must match catalogue sections")
+    guide_names = {a["path"].split("/")[2]: a["title"] for a in articles}
+
+    for g in groups:
+        key, slug = g["key"], g["slug"]
+        path = category_path(g)
+        url = ORIGIN + path
+        block = cards[key]
+        models = re.findall(r'<article class="mc" id="([a-z]+-\d+)">.*?<h3>([^<]+)</h3>', block, re.S)
+        if not models or len(models) != block.count('data-pair=') or g["cover"] not in dict(models):
+            raise ValueError("Incomplete model data for " + key)
+        covers = {m: f"/img/models/{m}.webp" for m, _ in models}
+        cover = covers[g["cover"]]
+        count = len(models)
+        number = f'{count} ' + ('модель' if count == 1 else 'модели' if 2 <= count <= 4 else 'моделей')
+        title = escape(g["title"]) + " — Бретёр"
+        desc = escape(g["description"])
+        crumbs = [("Главная", "/"), ("Каталог", "/catalog/"), (g["name"], path)]
+        graph = {"@context": "https://schema.org", "@graph": [
+            {"@type": "CollectionPage", "name": g["title"], "url": url, "description": g["description"],
+             "inLanguage": "ru", "image": ORIGIN + cover, "mainEntity": {
+                 "@type": "ItemList", "numberOfItems": count, "itemListElement": [
+                     {"@type": "ListItem", "position": i, "name": name, "url": url + "#" + m,
+                      "image": ORIGIN + covers[m]} for i, (m, name) in enumerate(models, 1)]}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": name, "item": ORIGIN+href}
+                for i, (name, href) in enumerate(crumbs, 1)]}]}
+        ld = json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        head = catalog[:start]
+        head = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', head)
+        head = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]+"',
+                      lambda m: m[1]+desc+'"', head)
+        head = re.sub(r'<meta property="og:title" [^>]+>', f'<meta property="og:title" content="{title}">', head)
+        head = re.sub(r'<meta property="og:image" [^>]+>', f'<meta property="og:image" content="{ORIGIN+cover}">', head)
+        head = head.replace(f'"{ORIGIN}/catalog/"', f'"{url}"')
+        head = re.sub(r'<script type="application/ld\+json">.*?</script>',
+                      lambda _: '<script type="application/ld+json">'+ld+'</script>', head, flags=re.S)
+        head = head.replace('data-page-type="catalog" data-page-path="/catalog/"',
+                            f'data-page-type="category" data-page-path="{path}" data-category-id="{slug}"')
+        intro = (
+            '<div class="cx-top page category-top"><div>'
+            '<nav class="service-trail" aria-label="Навигация по сайту"><a href="/">Главная</a> / '
+            f'<a href="/catalog/">Каталог</a> / {escape(g["name"])}</nav>'
+            f'<h1 class="cx-h">{escape(g["heading"])} <span class="mute">на заказ</span></h1></div>'
+            f'<div class="cx-sub"><p>{escape(g["intro"])}</p>'
+            '<a href="#order">Стоимость и сроки</a></div></div>')
+        tabs = bar.replace(f'href="{path}"', f'href="{path}" aria-current="true"')
+        block = re.sub(r'<h2 id="h-[a-z]+">.*?</h2><p>.*?</p>',
+                       f'<h2 id="h-{key}">{number}</h2><p>{" · ".join(map(escape, g["features"]))}</p>', block)
+        block = block.replace('loading="lazy"', 'loading="eager"', 2)
+        guides = ''.join(f'<li><a href="/journal/{s}/">{escape(guide_names[s])}</a></li>' for s in g["guides"])
+        advice = (
+            '<section class="category-notes page" id="order" aria-labelledby="category-price">'
+            f'<div><h2>{escape(g["question"])}</h2><p>{escape(g["detail"])}</p>'
+            f'<ul class="category-guides">{guides}</ul></div>'
+            '<div><h2 id="category-price">Стоимость и сроки</h2>'
+            '<p>По размеру и полноте — от 80 000 ₽. По индивидуальным колодкам — от 160 000 ₽. '
+            'В обоих случаях материал верха оплачивается отдельно.</p>'
+            '<p>От замера до готовой пары обычно проходит 2–2,5 месяца. '
+            'Мастер бесплатно приезжает домой или в офис по Москве и Московской области.</p>'
+            '<div class="category-acts"><a class="pill" href="/vyezd-mastera/">Выезд мастера</a>'
+            '<a href="/#prices">Сравнить варианты пошива</a></div></div></section>')
+        write(path, head + intro + tabs + block + advice + catalog[tail:])
+
+
+def article_links(entry, groups):
+    slug = entry["path"].split("/")[2]
+    choices = [(g, "Смотреть " + g["name"].lower()) for g in groups if slug in g["articles"]]
+    if slug == "mokasiny-i-lofery":
+        choices = [(g, "Смотреть лоферы" if g["slug"] == "loafers" else "Мягкая обувь")
+                   for g in groups if g["slug"] in ("loafers", "soft")]
+    links = [(category_path(g), "Классические туфли" if g["slug"] == "classic" else label)
+             for g, label in choices] or [("/catalog/", "Выбрать модель")]
+    if groups and (entry["topic"] == "Посадка" or slug in ("pervaya-vstrecha", "primerochnaya-para", "premium-poshiv-obuvi")):
+        links.append((VISIT, "Выезд мастера"))
+    links.append(("/#prices", "Стоимость пошива"))
+    return ''.join(f'<a class="pill" href="{url}">{escape(text)}</a>' for url, text in links)
+
+
+def render_collection(source, write, revision, catalog, header, footer, articles, groups):
     """Render search-ready HTML. The journal and links work even without JavaScript."""
     template = Template((source / 'content/collection.html').read_text(encoding="utf-8"))
     org = {"@type": "Organization", "@id": ORIGIN + "/#breter", "name": "Бретёр", "url": ORIGIN + "/"}
@@ -31,7 +127,7 @@ def render_collection(source, write, revision, catalog, header, footer, articles
         schema.update(name=title, description=description, url=url, image=ORIGIN + cover)
         graph = json.dumps({"@context": "https://schema.org", "@graph": [schema, trail]},
                            ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-        script = {"gift": "meeting", "journal": "journal"}.get(kind)
+        script = {"gift": "meeting", "visit": "meeting", "journal": "journal"}.get(kind)
         tag = f'<script type="module" src="/assets/{script}.mjs?v={revision[:12]}"></script>' if script else ""
         write(path, template.substitute(
             kind=kind, path=path, title=escape(title), description=escape(description), canonical=url,
@@ -41,6 +137,16 @@ def render_collection(source, write, revision, catalog, header, footer, articles
     # Use the same booking fields, privacy links and validation as the catalogue.
     start = catalog.index('<dialog class="catalog-modal request-modal" id="model-request"')
     modal = catalog[start:catalog.index('</dialog>', start)+9]
+    if groups:
+        visit_form = (modal.replace('Обсудить с мастером</h2>', 'Пригласить мастера</h2>')
+                      .replace('name="format" value="later"', 'name="format" value="home"')
+                      .replace('Ваш вопрос <small>', 'Город или район <small>')
+                      .replace('обсудит эту пару.', 'согласует место и время встречи.'))
+        page("visit", VISIT, "Пошив мужской обуви с выездом мастера по Москве и Московской области",
+             "Мастер бесплатно приедет домой или в офис в Москве и Подмосковье. Привезёт образцы кожи, снимет мерки и согласует примерки. Встреча занимает 30–40 минут.",
+             (source / "content/visit.html").read_text(encoding="utf-8"), "/img/step1.webp",
+             {"@type": "Service", "provider": org, "areaServed": REGIONS,
+              "serviceType": "Выезд мастера для замера и примерки мужской обуви"}, visit_form)
     modal = modal.replace('Обсудить с мастером</h2>', 'Заявка на сертификат</h2>')
     modal = modal.replace('обсудит эту пару.', 'обсудит оформление сертификата.')
     page("gift", "/gift/", "Подарочный сертификат на пошив мужской обуви в Москве",
@@ -49,6 +155,29 @@ def render_collection(source, write, revision, catalog, header, footer, articles
          {"@type": "Service", "provider": org, "areaServed": "Москва", "offers": {
              "@type": "Offer", "url": ORIGIN + "/gift/", "priceSpecification": {
                  "@type": "PriceSpecification", "priceCurrency": "RUB", "minPrice": 30000, "maxPrice": 500000}}}, modal)
+
+    # Resolve captions and destinations against the same catalogue as the category pages.
+    examples_path = source / "content/model-examples.json"
+    examples = json.loads(examples_path.read_text(encoding="utf-8")) if examples_path.is_file() else {}
+    names = dict(re.findall(r'<article class="mc" id="([a-z]+-\d+)">.*?<h3>([^<]+)</h3>', catalog, re.S))
+    destinations = {g["key"]: category_path(g) for g in groups}
+    if set(examples) - {entry["path"].split("/")[2] for entry in articles}:
+        raise ValueError("Unknown journal article in model examples")
+
+    def article_examples(slug):
+        if slug not in examples:
+            return ""
+        cards = []
+        for model in examples[slug]:
+            dest = destinations[model.split("-")[0]]
+            label = names[model]
+            if not (source / "img/models/thumb" / (model + ".webp")).is_file():
+                raise ValueError("Missing model thumbnail: " + model)
+            cards.append(f'<a href="{dest}#{model}"><img src="/img/models/thumb/{model}.webp" '
+                         f'width="720" height="540" alt="" loading="lazy"><span>{label}</span></a>')
+        heading = "Сравните гладкую и зернистую кожу" if slug == "gladkaya-kozha" else "Из нашего каталога"
+        return (f'<section class="pair-examples"><h2>{heading}</h2>'
+                f'<div>{"".join(cards)}</div></section>')
 
     def cover_for(p):
         key = p.get("cover", p["path"].split("/")[2])
@@ -92,9 +221,8 @@ def render_collection(source, write, revision, catalog, header, footer, articles
             f'<article><div class="article-top"><div><nav aria-label="Раздел журнала">{meta}</nav>{opening}</div>'
             f'<img src="{cover}" alt="{alt}" width="1536" height="1024" fetchpriority="high"></div>'
             f'<div class="article-grid"><nav aria-label="В статье">{toc}</nav>'
-            f'<div class="article-copy"><section>{rest}</div></div></article>'
-            '<div class="editorial-next"><a class="pill" href="/catalog/">Выбрать модель</a>'
-            '<a class="pill" href="/#prices">Стоимость пошива</a></div>'
+            f'<div class="article-copy"><section>{rest}{article_examples(path.split("/")[2])}</div></div></article>'
+            f'<div class="editorial-next">{article_links(p, groups)}</div>'
             f'<div class="further"><h2>Читайте также</h2><div class="story-grid">{related}</div></div>')
         page('article', path, title, p["description"], article, cover, {
             "@type": "Article", "mainEntityOfPage": ORIGIN+path, "headline":title, "inLanguage":"ru",
@@ -149,7 +277,7 @@ def build(source, legacy, target, commit):
         landing_styles[link] = f"<style>\n{css}\n</style>"
 
     def write_page(path, html):
-        if path in ("/", "/catalog/"):
+        if path == "/" or path.startswith("/catalog/"):
             for link, inline_style in landing_styles.items():
                 html = html.replace(link, inline_style)
         if path == "/":
@@ -182,7 +310,9 @@ def build(source, legacy, target, commit):
             title=escape(title), description=escape(description or title, quote=True),
             metadata=('<link rel="canonical" href="' + canonical + '"><meta property="og:url" content="' + canonical + '">'
                       if indexed else '<meta name="robots" content="noindex,follow">'),
-            kind=kind, path=path, parent=parent, body=content, header=header, footer=footer))
+            kind=kind, path=path, layout="reading", body=content, header=header, footer=footer,
+            parent=(f'<nav aria-label="Навигация по сайту">{parent}</nav>'
+                    if "$layout" in template.template else parent)))
 
     all_articles = sorted((item for item in pages if item.get("listed")), key=lambda item: item["order"])
     modern = (source / "content/collection.html").is_file()
@@ -203,7 +333,15 @@ def build(source, legacy, target, commit):
         editorial(path, item["title"], item["description"], item["kind"],
                   file.read_text(encoding="utf-8"), parent, item.get("listed", True))
     if modern:
-        render_collection(source, write_page, commit, catalog, header, footer, all_articles)
+        config = source / "content/categories.json"
+        groups = json.loads(config.read_text(encoding="utf-8")) if config.is_file() else []
+        if groups:
+            if sorted(g["slug"] for g in groups) != ["boots", "classic", "loafers", "sneakers", "soft"]:
+                raise ValueError("Unexpected category paths")
+            category_pages(catalog, groups, all_articles, write_page)
+            published.extend(category_path(g) for g in groups)
+            published.append(VISIT)
+        render_collection(source, write_page, commit, catalog, header, footer, all_articles, groups)
         published.append("/gift/")
     else:
         links = "\n".join('<li><a href="' + escape(item["path"]) + '">' + escape(item["title"]) + "</a></li>"
@@ -211,9 +349,16 @@ def build(source, legacy, target, commit):
         editorial("/journal/", "Журнал сервиса", "Статьи Бретёр о посадке обуви, моделях и работе мастерской.",
                   "journal", '<h1>Журнал сервиса «Бретёр»</h1><ul class="journal-index">' + links + "</ul>",
                   '<a href="/">Главная</a>')
-    editorial("/404.html", "Страница не найдена", "", "other",
-              '<h1>Страница не найдена</h1><p><a href="/catalog/">Открыть каталог обуви</a></p>',
-              '<a href="/">Главная</a>', False)
+    missing = source / "content/not-found.html"
+    if missing.is_file():
+        write_page("/404.html", template.substitute(
+            title="404 — Страница не найдена", description="Перейдите на главную страницу или в каталог обуви Бретёр.",
+            metadata='<meta name="robots" content="noindex,follow">', kind="not-found", path="/404.html",
+            layout="missing", parent="", body=missing.read_text(encoding="utf-8"), header=header, footer=footer))
+    else:
+        editorial("/404.html", "Страница не найдена", "", "other",
+                  '<h1>Страница не найдена</h1><p><a href="/catalog/">Открыть каталог обуви</a></p>',
+                  '<a href="/">Главная</a>', False)
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
     urls = ET.Element("{" + ns + "}urlset")

@@ -162,3 +162,44 @@
   .story-link .story-label{margin-top:12px}
   .editorial-next{margin:44px 0;display:grid;grid-template-columns:minmax(0,1fr)}
 }
+
+/* Выезд мастера */
+.visit-intro,.visit-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(36px,6vw,115px)}
+.visit-intro h1{font-size:clamp(42px,4.55vw,78px);line-height:1.04}
+.visit-intro p,.visit-info p,.visit-plan p{max-width:52ch;margin-top:22px;color:#4a4745;font-size:15px;line-height:1.6}
+.visit-intro .visit-cost{color:var(--ink);margin:14px 0 26px;font-weight:500}
+.visit-intro img{aspect-ratio:1/1;object-fit:cover;object-position:55% center;border-radius:var(--button-radius)}
+.visit-plan,.visit-info{margin-top:clamp(78px,9vw,148px)}
+.visit-plan ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,4.2vw,72px);margin:clamp(32px,4.4vw,70px) 0 0;padding:0;counter-reset:visits}
+.visit-plan li{counter-increment:visits}
+.visit-plan li::before{content:counter(visits,decimal-leading-zero);font:300 2.45rem/1 var(--sans);color:#aaa5a1;letter-spacing:-.04em}
+.visit-plan h3{margin-top:20px;font:400 clamp(23px,2.3vw,34px)/1.12 var(--serif);letter-spacing:-.035em}
+.visit-plan p{margin-top:14px}
+.visit-info{align-items:start}
+.visit-info a,.visit-actions a{font-size:15px}
+.visit-guide{display:inline-block;margin-top:16px}
+.visit-actions{display:flex;gap:18px 26px;flex-wrap:wrap;align-items:center;margin-top:clamp(30px,5vw,72px)}
+.visit-actions a{text-decoration:none;font-weight:500}
+@media(max-width:980px){
+  .visit-intro{grid-template-columns:1.06fr 1fr;gap:28px}
+  .visit-intro img{aspect-ratio:4/5}
+}
+@media(max-width:760px){
+  .visit-intro,.visit-info,.visit-plan ol{grid-template-columns:1fr}
+  .visit-intro h1{font-size:clamp(34px,9.9vw,52px)}
+  .visit-intro img{aspect-ratio:3/2}
+  .visit-intro p,.visit-plan p,.visit-info p{font-size:14px;margin-top:16px}
+  .visit-intro .visit-cost{margin:12px 0 22px}
+  .visit-plan li{display:grid;grid-template-columns:40px 1fr;column-gap:12px}
+  .visit-plan li::before{font-size:28px;grid-row:span 2}
+  .visit-plan h3{margin-top:0}
+  .visit-plan p{margin-top:10px;grid-column:2}
+  .visit-actions{flex-direction:column;align-items:flex-start}
+}
+
+/* Примеры из каталога в статьях */
+.pair-examples>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,36px)}
+.pair-examples>div>a{display:block;margin:0;font-size:clamp(13px,1vw,16px);line-height:1.45;text-decoration:none}
+.pair-examples a span{display:inline-block;margin-top:8px;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--line)}
+.pair-examples a:is(:hover,:focus-visible) span{text-decoration-color:currentColor}
+.pair-examples img{aspect-ratio:4/3;object-fit:contain}

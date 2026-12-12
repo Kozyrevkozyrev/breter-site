@@ -129,10 +129,16 @@ for (const a of document.querySelectorAll('a[href]')) {
   if (url.origin !== location.origin) continue;
   const id = url.hash.slice(1);
   const place = a.closest('.stage') ? 'hero' : a.closest('footer') ? 'footer'
-    : a.closest('.menu') ? 'menu' : a.closest('header') ? 'header' : 'catalog';
-  if (url.pathname === '/catalog/' && ['classic', 'boots', 'slipon', 'sneakers', 'soft'].includes(id)) {
-    Object.assign(a.dataset, {analytics:'category', analyticsCategory:category(id),
-      analyticsCatalog:category(id), analyticsPlacement:place, analyticsButton:place + '_' + category(id)});
+    : a.closest('.menu') ? 'menu' : a.closest('header') ? 'header' : a.closest('#prices') ? 'prices'
+    : a.closest('[data-page-type="article"]') ? 'article' : a.closest('.cx') ? 'catalog' : 'page';
+  const section = url.pathname.match(/^\/catalog\/(classic|boots|loafers|sneakers|soft)\/$/)?.[1];
+  if (section || (url.pathname === '/catalog/' && ['classic', 'boots', 'slipon', 'sneakers', 'soft'].includes(id))) {
+    Object.assign(a.dataset, {analytics:'category', analyticsCategory:category(section || id),
+      analyticsCatalog:category(section || id), analyticsPlacement:place, analyticsButton:place + '_' + category(section || id)});
+  } else if (url.pathname === '/vyezd-mastera/' || (url.pathname === '/' && id === 'prices')) {
+    const control = id || 'master_visit';
+    Object.assign(a.dataset, {analytics:'ui', analyticsControl:control, analyticsAction:'navigate',
+      analyticsPlacement:place, analyticsButton:place+'_'+control});
   } else if (url.pathname === '/catalog/' && !id || ['meet','zayavka'].includes(id)) {
     Object.assign(a.dataset,{analytics:'ui', analyticsControl:id || 'catalog', analyticsAction:'navigate',
       analyticsPlacement:place, analyticsButton:place+'_'+(id || 'catalog')});

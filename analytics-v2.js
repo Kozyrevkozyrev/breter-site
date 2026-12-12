@@ -225,8 +225,8 @@
       if(pageType==='home' && p.catalog_id==='all' && d.analyticsControl==='catalog' && el.pathname==='/catalog/' && !el.hash)
         send('b2_catalog_all_click',{placement:p.placement,button_id:p.button_id,catalog_id:'all',page_path:pagePath});
       const source=modal===pdfDialog?.id && pdfOrigin ? pdfOrigin : modal==='contact-choice' && contactContext ? contactContext : p;
-      trackLink(event,el,'b2_ui_click',{placement:p.placement,control_id:token(d.analyticsControl)||'control',action,
-        ...(p.catalog_id?{catalog_id:p.catalog_id,button_id:p.button_id,page_path:pagePath}:{}),
+      trackLink(event,el,'b2_ui_click',{placement:p.placement,page_path:pagePath,control_id:token(d.analyticsControl)||'control',action,
+        ...(p.catalog_id?{catalog_id:p.catalog_id,button_id:p.button_id}:{}),
         ...details(source,action,'navigation','internal',p,modal),...trace});
     }
   },true);

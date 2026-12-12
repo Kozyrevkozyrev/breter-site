@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/analytics-v2.css">
 <script type="module" src="/assets/site.mjs"></script>
 <script type="module" src="/assets/meeting.mjs"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Каталог мужской обуви","itemListElement":[{"@type":"ListItem","position":1,"name":"Классика","url":"https://bretershop.ru/catalog/#classic"},{"@type":"ListItem","position":2,"name":"Ботинки","url":"https://bretershop.ru/catalog/#boots"},{"@type":"ListItem","position":3,"name":"Лоферы","url":"https://bretershop.ru/catalog/#slipon"},{"@type":"ListItem","position":4,"name":"Кроссовки","url":"https://bretershop.ru/catalog/#sneakers"},{"@type":"ListItem","position":5,"name":"Мягкая обувь","url":"https://bretershop.ru/catalog/#soft"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Каталог мужской обуви","itemListElement":[{"@type":"ListItem","position":1,"name":"Классика","url":"https://bretershop.ru/catalog/classic/"},{"@type":"ListItem","position":2,"name":"Ботинки","url":"https://bretershop.ru/catalog/boots/"},{"@type":"ListItem","position":3,"name":"Лоферы","url":"https://bretershop.ru/catalog/loafers/"},{"@type":"ListItem","position":4,"name":"Кроссовки","url":"https://bretershop.ru/catalog/sneakers/"},{"@type":"ListItem","position":5,"name":"Мягкая обувь","url":"https://bretershop.ru/catalog/soft/"}]}</script>
 </head>
 <body id="top" data-page-type="catalog" data-page-path="/catalog/" data-metrica="113166068">
 <a class="skip" href="#main">К содержанию</a>
@@ -40,6 +40,7 @@
   <nav aria-label="Меню сайта"><ul>
     <li><a href="/">Главная</a></li>
     <li><a href="/catalog/">Каталог</a></li>
+    <li><a href="/vyezd-mastera/">Выезд мастера</a></li>
     <li><a href="/gift/">Подарочный сертификат</a></li>
     <li><a href="/journal/">Журнал</a></li>
     <li><a href="/#prices">Стоимость пошива</a></li>
@@ -65,7 +66,7 @@
     </div>
     <p class="cx-sub">Любую модель сошьём по меркам ваших стоп. <span class="mouse-tip">Нажмите на фото, чтобы рассмотреть пару крупнее.</span><span class="touch-tip">Удерживайте плюс и ведите пальцем по фото, чтобы рассмотреть детали.</span></p>
   </div>
-  <nav class="catbar" aria-label="Категории"><div class="page"><a href="#classic">Классика <span>10</span></a><a href="#boots">Ботинки <span>10</span></a><a href="#slipon">Лоферы <span>9</span></a><a href="#sneakers">Кроссовки <span>10</span></a><a href="#soft">Мягкая обувь <span>2</span></a></div></nav>
+  <nav class="catbar" aria-label="Категории"><div class="page"><a data-group="classic" href="/catalog/classic/">Классика <span>10</span></a><a data-group="boots" href="/catalog/boots/">Ботинки <span>10</span></a><a data-group="slipon" href="/catalog/loafers/">Лоферы <span>9</span></a><a data-group="sneakers" href="/catalog/sneakers/">Кроссовки <span>10</span></a><a data-group="soft" href="/catalog/soft/">Мягкая обувь <span>2</span></a></div></nav>
   <section class="cgroup page" id="classic" data-analytics-section="classic" aria-labelledby="h-classic">
     <div class="gh"><h2 id="h-classic">Классика</h2><p>Оксфорды, дерби, броги · 10</p><a class="catalog-channel" href="https://t.me/+DP8rJ5GLBr44MzIy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-placement="catalog" data-analytics-messenger="telegram" data-analytics-category="classic" data-analytics-purpose="catalog" data-analytics-button="classic_full_catalog">Посмотреть полный каталог</a></div>
     <div class="mc-grid">
@@ -289,6 +290,7 @@
     <nav class="cols" aria-label="Разделы">
       <div><p>Сервис мужской обуви</p><ul>
         <li><a href="/catalog/">Каталог</a></li>
+        <li><a href="/vyezd-mastera/">Выезд мастера</a></li>
         <li><a href="/gift/">Подарочный сертификат</a></li>
         <li><a href="/journal/">Журнал</a></li>
         <li><a href="/#prices">Стоимость пошива</a></li>
@@ -309,7 +311,8 @@
 (() => {
   const bar = document.querySelector('.catbar .page');
   const tabs = [...bar.querySelectorAll('a')];
-  const groups = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
+  const groups = tabs.map(tab => document.getElementById(tab.dataset.group));
+  const single = document.body.dataset.pageType === 'category';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let active, pending;
 
@@ -333,12 +336,16 @@
   }
 
   function trackSection() {
+    if (single) {
+      select(tabs.find(tab => tab.pathname === location.pathname) || tabs.find(tab => tab.getAttribute('aria-current') === 'true'));
+      return;
+    }
     const edge = innerHeight * .42;
     const next = groups.findIndex(group => group.getBoundingClientRect().bottom > edge);
     select(next < 0 ? tabs[tabs.length - 1] : tabs[next]);
   }
 
-  // Keep the requested tab selected while native anchor scrolling crosses other groups.
+  // Keep the marker on the destination until navigation completes.
   function waitForScroll() {
     clearTimeout(pending);
     pending = setTimeout(() => { pending = null; trackSection(); }, 180);
@@ -347,11 +354,12 @@
     tab.addEventListener('click', event => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       select(tab);
-      waitForScroll();
+      if (!single) waitForScroll();
     });
   }
   addEventListener('scroll', () => pending ? waitForScroll() : trackSection(), {passive:true});
-  const initial = tabs.find(tab => tab.hash === location.hash);
+  addEventListener('pageshow', trackSection);
+  const initial = !single && tabs.find(tab => '#' + tab.dataset.group === location.hash);
   if (initial) select(initial);
   else trackSection();
   const resize = new ResizeObserver(() => align());

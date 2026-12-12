@@ -12,6 +12,7 @@ const serverError = document.getElementById('rq-server-err');
 const modelLabel = document.getElementById('rq-model');
 const discussion = document.getElementById('model-request');
 const gift = document.getElementById('gift-amount');
+const visit = document.body.dataset.pageType === 'visit';
 const rubles = new Intl.NumberFormat('ru-RU');
 const amountText = amount => rubles.format(amount) + ' ₽';
 const attempts = new Map();
@@ -60,6 +61,10 @@ function openDiscussion(key, trigger, placement) {
   if (attempt.accepted) done.focus({preventScroll:true});
   if (gift) {
     goal('b2_ui_click', {...modelContext(null, 'page'), control_id:'gift_request', action:'open'});
+    return;
+  }
+  if (visit) {
+    goal('b2_ui_click', {...modelContext(null, 'booking'), control_id:'master_visit_request', action:'open'});
     return;
   }
   const context = {...modelContext(key, placement),purpose:key ? 'model' : 'tailoring',action:'open'};
@@ -234,7 +239,7 @@ if (discussion) {
     document.querySelector('.amount-select').hidden = false;
     document.querySelector('.gift-call').hidden = true;
   }
-  const inspect = gift ? null : setupInspection();
+  const inspect = gift || visit ? null : setupInspection();
   document.addEventListener('click', event => {
     const trigger = event.target.closest('a[data-photo],button[data-pair],button[data-discuss-general]');
     if (!trigger) return;
@@ -303,7 +308,7 @@ form.addEventListener('submit', async event => {
   const contact = fields.namedItem('contact').value;
   const format = fields.namedItem('format').value;
   const data = {requestId:record.id, name, phone, contact, format, note:fields.namedItem('note').value.trim(),
-    pair:selected, consent:true, campaign:campaign(), ...(gift ? {giftAmount:gift.valueAsNumber} : {})};
+    pair:selected, consent:true, campaign:campaign(), ...(visit ? {visit:true} : {}), ...(gift ? {giftAmount:gift.valueAsNumber} : {})};
   try {
     const response = await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
@@ -321,6 +326,6 @@ form.addEventListener('submit', async event => {
   if (record.accepted) {
     const contactCode = {'Звонок':'phone','WhatsApp':'whatsapp','Telegram':'telegram','MAX':'max'}[contact];
     if (gift) return goal('b2_gift_request_success', {...modelContext(null, 'page'), contact:contactCode});
-    goal('b2_meeting_request_success', {...modelContext(selected, discussion ? 'model_card' : 'booking'), contact:contactCode,format});
+    goal('b2_meeting_request_success', {...modelContext(selected, discussion && !visit ? 'model_card' : 'booking'), contact:contactCode,format});
   }
 });

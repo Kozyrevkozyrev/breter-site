@@ -26,14 +26,20 @@ export function leadFields(data) {
   const pair = data.pair;
   if (pair != null && (typeof pair !== 'string' || !Object.hasOwn(pairs,pair))) return null;
   const gift = data.giftAmount;
+  if (data.visit !== undefined && (data.visit !== true || pair != null || gift !== undefined || data.format !== 'home')) return null;
   if (gift !== undefined && (!Number.isInteger(gift) || gift < 30000 || gift > 500000 ||
       gift % 1000 !== 0 || pair != null || data.format !== 'later')) return null;
   const amount = gift && new Intl.NumberFormat('ru-RU').format(gift) + ' ₽';
-  const title = gift ? 'Подарочный сертификат — ' + amount : pair ? categories[pair.split('-')[0]] + ' — ' + pairs[pair] + ' (' + pair + ')' : 'Встреча с мастером';
+  const title = data.visit ? 'Выезд мастера' : gift ? 'Подарочный сертификат — ' + amount : pair ? categories[pair.split('-')[0]] + ' — ' + pairs[pair] + ' (' + pair + ')' : 'Встреча с мастером';
   const details = ['Сайт: bretershop.ru',gift ? 'Номинал сертификата: '+amount : 'Формат встречи: '+formats.get(data.format), 'Способ связи: '+data.contact,
     'Не звонить: '+(data.contact === 'Звонок' ? 'нет' : 'да')];
   if (gift) details.push('Страница: https://bretershop.ru/gift/');
-  if (pair) details.push('Модель: '+pairs[pair], 'Код модели: '+pair, 'Страница модели: https://bretershop.ru/catalog/#'+pair);
+  if (data.visit) details.push('Страница: https://bretershop.ru/vyezd-mastera/');
+  if (pair) {
+    const prefix = pair.split('-')[0];
+    const section = prefix === 'slipon' ? 'loafers' : prefix;
+    details.push('Модель: '+pairs[pair], 'Код модели: '+pair, 'Страница модели: https://bretershop.ru/catalog/'+section+'/#'+pair);
+  }
   if (note) details.push('Комментарий: '+htmlText(note));
   details.push('Получено согласие на обработку персональных данных: https://bretershop.ru/legal/consent-booking.html');
   const fields = {TITLE:'Бретёр — '+title, NAME:name, PHONE:[{VALUE:phone,VALUE_TYPE:'MOBILE'}],

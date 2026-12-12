@@ -51,6 +51,8 @@ test('every card sends its own model, category and contact choice',async()=>{
   for(const key of keys) {
     const fields=leadFields(sample({pair:key,campaign:{utm_campaign:'test'}}));
     assert.ok(fields.TITLE.includes(pairs[key]));
+    const section = key.split('-')[0].replace('slipon','loafers');
+    assert.ok(fields.COMMENTS.includes('https://bretershop.ru/catalog/'+section+'/#'+key));
     assert.ok(fields.COMMENTS.includes('Код модели: '+key));
     assert.ok(fields.COMMENTS.includes('Формат встречи: В сервисе'));
     assert.ok(fields.COMMENTS.includes('Не звонить: да'));
@@ -106,4 +108,15 @@ test('gift requests carry the selected amount without mixing a catalog model or 
   assert.equal(leadFields(sample({giftAmount:80000})),null);
   assert.equal(leadFields({...gift(80000),pair:'boots-01'}),null);
   assert.equal(leadFields({...gift(80000),consent:false}),null);
+});
+
+test('visiting a customer is distinct from a standard booking, model or certificate',()=>{
+  const visit=sample({pair:null,format:'home',visit:true});
+  const fields=leadFields(visit);
+  assert.match(fields.TITLE,/Выезд мастера/);
+  assert.ok(fields.COMMENTS.includes('https://bretershop.ru/vyezd-mastera/'));
+  assert.ok(fields.COMMENTS.includes('Формат встречи: У заказчика'));
+  for(const invalid of [{pair:'slipon-03'},{giftAmount:90000},{format:'later'},{visit:'yes'}]){
+    assert.equal(leadFields({...visit,...invalid}),null);
+  }
 });
