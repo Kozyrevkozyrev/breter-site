@@ -37,7 +37,7 @@
     "listed": true,
     "order": 5,
     "topic": "Пошив",
-    "cover": "bespoke-mto-mtm-sun"
+    "cover": "bespoke-mto-mtm-archive"
   },
   {
     "path": "/journal/bolshoy-razmer-muzhskoy-obuvi/",
@@ -67,7 +67,7 @@
     "listed": true,
     "order": 29,
     "topic": "Модели",
-    "cover": "brogi-sun"
+    "cover": "brogi-archive"
   },
   {
     "path": "/journal/chakka-i-dezerty/",
@@ -97,7 +97,7 @@
     "listed": true,
     "order": 37,
     "topic": "Стиль",
-    "cover": "chernaya-korichnevaya-sinyaya-sun"
+    "cover": "chernaya-korichnevaya-sinyaya-archive"
   },
   {
     "path": "/journal/davlenie-na-sustav-bolshogo-paltsa-kak-otsenit-posadku/",
@@ -117,7 +117,7 @@
     "listed": true,
     "order": 26,
     "topic": "Модели",
-    "cover": "derbi-sun"
+    "cover": "derbi-archive"
   },
   {
     "path": "/journal/derbi-davyat-po-linii-soyuzki-kakie-parametry-proverit/",
@@ -177,7 +177,7 @@
     "listed": true,
     "order": 30,
     "topic": "Модели",
-    "cover": "gorodskie-botinki-sun"
+    "cover": "gorodskie-botinki-archive"
   },
   {
     "path": "/journal/hranenie-mezhdu-sezonami/",
@@ -227,7 +227,7 @@
     "listed": true,
     "order": 7,
     "topic": "Пошив",
-    "cover": "konstruktsiya-obuvi-sun"
+    "cover": "konstruktsiya-obuvi-archive"
   },
   {
     "path": "/journal/kostochka-na-pyatke-i-zhestkiy-zadnik-chto-proverit-do-pokupki/",
@@ -257,7 +257,7 @@
     "listed": true,
     "order": 27,
     "topic": "Модели",
-    "cover": "lofery-sun"
+    "cover": "lofery-archive"
   },
   {
     "path": "/journal/mizinets-upiraetsya-v-obuv-pri-hodbe-problema-razmera-ili-formy/",
@@ -287,7 +287,7 @@
     "listed": true,
     "order": 28,
     "topic": "Модели",
-    "cover": "monki-sun"
+    "cover": "monki-archive"
   },
   {
     "path": "/journal/novaya-para/",
@@ -327,7 +327,7 @@
     "listed": true,
     "order": 33,
     "topic": "Стиль",
-    "cover": "obuv-k-kostyumu-sun"
+    "cover": "obuv-k-kostyumu-archive"
   },
   {
     "path": "/journal/obuv-k-lnu/",
@@ -377,7 +377,7 @@
     "listed": true,
     "order": 25,
     "topic": "Модели",
-    "cover": "oksfordy-sun"
+    "cover": "oksfordy-archive"
   },
   {
     "path": "/journal/olenya-kozha-dlya-obuvi/",
@@ -397,7 +397,7 @@
     "listed": true,
     "order": 3,
     "topic": "Пошив",
-    "cover": "pervaya-vstrecha-sun"
+    "cover": "pervaya-vstrecha-archive"
   },
   {
     "path": "/journal/pochemu-k-vecheru-tufli-stanovyatsya-tesnymi/",
@@ -477,7 +477,7 @@
     "listed": true,
     "order": 8,
     "topic": "Пошив",
-    "cover": "rant-i-remont-sun"
+    "cover": "rant-i-remont-archive"
   },
   {
     "path": "/journal/razmer-i-polnota/",
@@ -487,7 +487,7 @@
     "listed": true,
     "order": 1,
     "topic": "Посадка",
-    "cover": "razmer-i-polnota-sun"
+    "cover": "razmer-i-polnota-archive"
   },
   {
     "path": "/journal/shchetki-i-polirovka/",
@@ -497,7 +497,7 @@
     "listed": true,
     "order": 22,
     "topic": "Уход",
-    "cover": "shchetki-i-polirovka-sun"
+    "cover": "shchetki-i-polirovka-archive"
   },
   {
     "path": "/journal/skladki-i-zalomy/",
@@ -577,7 +577,7 @@
     "listed": true,
     "order": 15,
     "topic": "Уход",
-    "cover": "uhod-gladkaya-kozha-sun"
+    "cover": "uhod-gladkaya-kozha-archive"
   },
   {
     "path": "/journal/uhod-zamsha/",
@@ -617,6 +617,6 @@
     "listed": true,
     "order": 58,
     "topic": "Пошив",
-    "cover": "premium-poshiv-obuvi-sun"
+    "cover": "premium-poshiv-obuvi-archive"
   }
 ]
