@@ -36,7 +36,8 @@
     "kind": "article",
     "listed": true,
     "order": 5,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "bespoke-mto-mtm-sun"
   },
   {
     "path": "/journal/bolshoy-razmer-muzhskoy-obuvi/",
@@ -45,7 +46,7 @@
     "kind": "article",
     "listed": true,
     "order": 41,
-    "cover": "razmer-i-polnota",
+    "cover": "bolshoy-razmer-muzhskoy-obuvi-sun",
     "topic": "Посадка"
   },
   {
@@ -55,7 +56,7 @@
     "kind": "article",
     "listed": true,
     "order": 45,
-    "cover": "gorodskie-botinki",
+    "cover": "botinok-davit-pod-lodyzhkoy-kak-iskat-prichinu-sun",
     "topic": "Посадка"
   },
   {
@@ -65,7 +66,8 @@
     "kind": "article",
     "listed": true,
     "order": 29,
-    "topic": "Модели"
+    "topic": "Модели",
+    "cover": "brogi-sun"
   },
   {
     "path": "/journal/chakka-i-dezerty/",
@@ -74,7 +76,8 @@
     "kind": "article",
     "listed": true,
     "order": 31,
-    "topic": "Модели"
+    "topic": "Модели",
+    "cover": "chakka-i-dezerty-sun"
   },
   {
     "path": "/journal/chelsi-kak-proverit-posadku/",
@@ -83,7 +86,7 @@
     "kind": "article",
     "listed": true,
     "order": 40,
-    "cover": "gorodskie-botinki",
+    "cover": "chelsi-kak-proverit-posadku-sun",
     "topic": "Модели"
   },
   {
@@ -93,7 +96,8 @@
     "kind": "article",
     "listed": true,
     "order": 37,
-    "topic": "Стиль"
+    "topic": "Стиль",
+    "cover": "chernaya-korichnevaya-sinyaya-sun"
   },
   {
     "path": "/journal/davlenie-na-sustav-bolshogo-paltsa-kak-otsenit-posadku/",
@@ -102,7 +106,7 @@
     "kind": "article",
     "listed": true,
     "order": 46,
-    "cover": "razmer-i-polnota",
+    "cover": "davlenie-na-sustav-bolshogo-paltsa-kak-otsenit-posadku-sun",
     "topic": "Посадка"
   },
   {
@@ -112,7 +116,8 @@
     "kind": "article",
     "listed": true,
     "order": 26,
-    "topic": "Модели"
+    "topic": "Модели",
+    "cover": "derbi-sun"
   },
   {
     "path": "/journal/derbi-davyat-po-linii-soyuzki-kakie-parametry-proverit/",
@@ -121,7 +126,7 @@
     "kind": "article",
     "listed": true,
     "order": 47,
-    "cover": "derbi",
+    "cover": "derbi-davyat-po-linii-soyuzki-kakie-parametry-proverit-sun",
     "topic": "Посадка"
   },
   {
@@ -131,7 +136,8 @@
     "kind": "article",
     "listed": true,
     "order": 12,
-    "topic": "Материалы"
+    "topic": "Материалы",
+    "cover": "dublenie-sun"
   },
   {
     "path": "/journal/forma-myska/",
@@ -140,7 +146,8 @@
     "kind": "article",
     "listed": true,
     "order": 4,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "forma-myska-sun"
   },
   {
     "path": "/journal/formoderzhateli/",
@@ -149,7 +156,8 @@
     "kind": "article",
     "listed": true,
     "order": 18,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "formoderzhateli-sun"
   },
   {
     "path": "/journal/gladkaya-kozha/",
@@ -158,7 +166,8 @@
     "kind": "article",
     "listed": true,
     "order": 10,
-    "topic": "Материалы"
+    "topic": "Материалы",
+    "cover": "gladkaya-kozha-sun"
   },
   {
     "path": "/journal/gorodskie-botinki/",
@@ -167,7 +176,8 @@
     "kind": "article",
     "listed": true,
     "order": 30,
-    "topic": "Модели"
+    "topic": "Модели",
+    "cover": "gorodskie-botinki-sun"
   },
   {
     "path": "/journal/hranenie-mezhdu-sezonami/",
@@ -176,7 +186,8 @@
     "kind": "article",
     "listed": true,
     "order": 20,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "hranenie-mezhdu-sezonami-sun"
   },
   {
     "path": "/journal/kabluk/",
@@ -185,7 +196,8 @@
     "kind": "article",
     "listed": true,
     "order": 38,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "kabluk-sun"
   },
   {
     "path": "/journal/kak-proverit-posadku/",
@@ -194,7 +206,8 @@
     "kind": "article",
     "listed": true,
     "order": 0,
-    "topic": "Посадка"
+    "topic": "Посадка",
+    "cover": "kak-proverit-posadku-sun"
   },
   {
     "path": "/journal/kogda-bolshoy-palets-kasaetsya-verha-obuvi/",
@@ -203,7 +216,7 @@
     "kind": "article",
     "listed": true,
     "order": 48,
-    "cover": "forma-myska",
+    "cover": "kogda-bolshoy-palets-kasaetsya-verha-obuvi-sun",
     "topic": "Посадка"
   },
   {
@@ -213,7 +226,8 @@
     "kind": "article",
     "listed": true,
     "order": 7,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "konstruktsiya-obuvi-sun"
   },
   {
     "path": "/journal/kostochka-na-pyatke-i-zhestkiy-zadnik-chto-proverit-do-pokupki/",
@@ -222,7 +236,7 @@
     "kind": "article",
     "listed": true,
     "order": 49,
-    "cover": "kak-proverit-posadku",
+    "cover": "kostochka-na-pyatke-i-zhestkiy-zadnik-chto-proverit-do-pokupki-sun",
     "topic": "Посадка"
   },
   {
@@ -232,7 +246,8 @@
     "kind": "article",
     "listed": true,
     "order": 13,
-    "topic": "Материалы"
+    "topic": "Материалы",
+    "cover": "kozha-i-patina-sun"
   },
   {
     "path": "/journal/lofery/",
@@ -241,7 +256,8 @@
     "kind": "article",
     "listed": true,
     "order": 27,
-    "topic": "Модели"
+    "topic": "Модели",
+    "cover": "lofery-sun"
   },
   {
     "path": "/journal/mizinets-upiraetsya-v-obuv-pri-hodbe-problema-razmera-ili-formy/",
@@ -250,7 +266,7 @@
     "kind": "article",
     "listed": true,
     "order": 50,
-    "cover": "oksfordy",
+    "cover": "mizinets-upiraetsya-v-obuv-pri-hodbe-problema-razmera-ili-formy-sun",
     "topic": "Посадка"
   },
   {
@@ -260,7 +276,8 @@
     "kind": "article",
     "listed": true,
     "order": 32,
-    "topic": "Модели"
+    "topic": "Модели",
+    "cover": "mokasiny-i-lofery-sun"
   },
   {
     "path": "/journal/monki/",
@@ -269,7 +286,8 @@
     "kind": "article",
     "listed": true,
     "order": 28,
-    "topic": "Модели"
+    "topic": "Модели",
+    "cover": "monki-sun"
   },
   {
     "path": "/journal/novaya-para/",
@@ -278,7 +296,8 @@
     "kind": "article",
     "listed": true,
     "order": 24,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "novaya-para-sun"
   },
   {
     "path": "/journal/obuv-k-chinosam/",
@@ -287,7 +306,8 @@
     "kind": "article",
     "listed": true,
     "order": 35,
-    "topic": "Стиль"
+    "topic": "Стиль",
+    "cover": "obuv-k-chinosam-sun"
   },
   {
     "path": "/journal/obuv-k-dzhinsam/",
@@ -296,7 +316,8 @@
     "kind": "article",
     "listed": true,
     "order": 34,
-    "topic": "Стиль"
+    "topic": "Стиль",
+    "cover": "obuv-k-dzhinsam-sun"
   },
   {
     "path": "/journal/obuv-k-kostyumu/",
@@ -305,7 +326,8 @@
     "kind": "article",
     "listed": true,
     "order": 33,
-    "topic": "Стиль"
+    "topic": "Стиль",
+    "cover": "obuv-k-kostyumu-sun"
   },
   {
     "path": "/journal/obuv-k-lnu/",
@@ -314,7 +336,8 @@
     "kind": "article",
     "listed": true,
     "order": 36,
-    "topic": "Стиль"
+    "topic": "Стиль",
+    "cover": "obuv-k-lnu-sun"
   },
   {
     "path": "/journal/obuv-kazhetsya-svobodnoy-v-pyatke-i-tesnoy-v-noske-chto-eto-znachit/",
@@ -323,7 +346,7 @@
     "kind": "article",
     "listed": true,
     "order": 51,
-    "cover": "primerochnaya-para",
+    "cover": "obuv-kazhetsya-svobodnoy-v-pyatke-i-tesnoy-v-noske-chto-eto-znachit-sun",
     "topic": "Посадка"
   },
   {
@@ -333,7 +356,8 @@
     "kind": "article",
     "listed": true,
     "order": 23,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "obuv-v-chemodane-sun"
   },
   {
     "path": "/journal/odna-stopa-dlinnee-drugoy-kak-primeryat-gotovuyu-obuv/",
@@ -342,7 +366,7 @@
     "kind": "article",
     "listed": true,
     "order": 52,
-    "cover": "konstruktsiya-obuvi",
+    "cover": "odna-stopa-dlinnee-drugoy-kak-primeryat-gotovuyu-obuv-sun",
     "topic": "Посадка"
   },
   {
@@ -352,7 +376,8 @@
     "kind": "article",
     "listed": true,
     "order": 25,
-    "topic": "Модели"
+    "topic": "Модели",
+    "cover": "oksfordy-sun"
   },
   {
     "path": "/journal/olenya-kozha-dlya-obuvi/",
@@ -361,7 +386,7 @@
     "kind": "article",
     "listed": true,
     "order": 43,
-    "cover": "gladkaya-kozha",
+    "cover": "olenya-kozha-dlya-obuvi-sun",
     "topic": "Материалы"
   },
   {
@@ -371,7 +396,8 @@
     "kind": "article",
     "listed": true,
     "order": 3,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "pervaya-vstrecha-sun"
   },
   {
     "path": "/journal/pochemu-k-vecheru-tufli-stanovyatsya-tesnymi/",
@@ -380,7 +406,7 @@
     "kind": "article",
     "listed": true,
     "order": 53,
-    "cover": "novaya-para",
+    "cover": "pochemu-k-vecheru-tufli-stanovyatsya-tesnymi-sun",
     "topic": "Посадка"
   },
   {
@@ -390,7 +416,7 @@
     "kind": "article",
     "listed": true,
     "order": 54,
-    "cover": "pervaya-vstrecha",
+    "cover": "pochemu-novaya-obuv-davit-sboku-tolko-na-odnoy-noge-sun",
     "topic": "Посадка"
   },
   {
@@ -400,7 +426,7 @@
     "kind": "article",
     "listed": true,
     "order": 55,
-    "cover": "chakka-i-dezerty",
+    "cover": "pochemu-vysokiy-zadnik-natiraet-ahill-sun",
     "topic": "Посадка"
   },
   {
@@ -410,7 +436,8 @@
     "kind": "article",
     "listed": true,
     "order": 9,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "podoshva-dlya-goroda-sun"
   },
   {
     "path": "/journal/primerochnaya-para/",
@@ -419,7 +446,8 @@
     "kind": "article",
     "listed": true,
     "order": 6,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "primerochnaya-para-sun"
   },
   {
     "path": "/journal/profilaktika-podoshvy/",
@@ -428,7 +456,8 @@
     "kind": "article",
     "listed": true,
     "order": 21,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "profilaktika-podoshvy-sun"
   },
   {
     "path": "/journal/pyatka-podnimaetsya-v-botinke-gde-iskat-prichinu/",
@@ -437,7 +466,7 @@
     "kind": "article",
     "listed": true,
     "order": 56,
-    "cover": "lofery",
+    "cover": "pyatka-podnimaetsya-v-botinke-gde-iskat-prichinu-sun",
     "topic": "Посадка"
   },
   {
@@ -447,7 +476,8 @@
     "kind": "article",
     "listed": true,
     "order": 8,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "rant-i-remont-sun"
   },
   {
     "path": "/journal/razmer-i-polnota/",
@@ -456,7 +486,8 @@
     "kind": "article",
     "listed": true,
     "order": 1,
-    "topic": "Посадка"
+    "topic": "Посадка",
+    "cover": "razmer-i-polnota-sun"
   },
   {
     "path": "/journal/shchetki-i-polirovka/",
@@ -465,7 +496,8 @@
     "kind": "article",
     "listed": true,
     "order": 22,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "shchetki-i-polirovka-sun"
   },
   {
     "path": "/journal/skladki-i-zalomy/",
@@ -474,7 +506,8 @@
     "kind": "article",
     "listed": true,
     "order": 19,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "skladki-i-zalomy-sun"
   },
   {
     "path": "/journal/slovar-pervogo-zakaza/",
@@ -483,7 +516,8 @@
     "kind": "article",
     "listed": true,
     "order": 39,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "slovar-pervogo-zakaza-sun"
   },
   {
     "path": "/journal/stelka-i-podkladka/",
@@ -492,7 +526,8 @@
     "kind": "article",
     "listed": true,
     "order": 14,
-    "topic": "Пошив"
+    "topic": "Пошив",
+    "cover": "stelka-i-podkladka-sun"
   },
   {
     "path": "/journal/supinator-i-stelka-raznitsa/",
@@ -501,7 +536,7 @@
     "kind": "article",
     "listed": true,
     "order": 42,
-    "cover": "stelka-i-podkladka",
+    "cover": "supinator-i-stelka-raznitsa-sun",
     "topic": "Посадка"
   },
   {
@@ -511,7 +546,8 @@
     "kind": "article",
     "listed": true,
     "order": 17,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "sushka-posle-dozhdya-sun"
   },
   {
     "path": "/journal/trekkingovye-botinki-dlya-goroda/",
@@ -520,7 +556,7 @@
     "kind": "article",
     "listed": true,
     "order": 44,
-    "cover": "chakka-i-dezerty",
+    "cover": "trekkingovye-botinki-dlya-goroda-sun",
     "topic": "Модели"
   },
   {
@@ -530,7 +566,7 @@
     "kind": "article",
     "listed": true,
     "order": 57,
-    "cover": "podoshva-dlya-goroda",
+    "cover": "tufli-natirayut-pyatku-posle-chasa-hodby-chto-proverit-sun",
     "topic": "Посадка"
   },
   {
@@ -540,7 +576,8 @@
     "kind": "article",
     "listed": true,
     "order": 15,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "uhod-gladkaya-kozha-sun"
   },
   {
     "path": "/journal/uhod-zamsha/",
@@ -549,7 +586,8 @@
     "kind": "article",
     "listed": true,
     "order": 16,
-    "topic": "Уход"
+    "topic": "Уход",
+    "cover": "uhod-zamsha-sun"
   },
   {
     "path": "/journal/vysokiy-podem/",
@@ -558,7 +596,8 @@
     "kind": "article",
     "listed": true,
     "order": 2,
-    "topic": "Посадка"
+    "topic": "Посадка",
+    "cover": "vysokiy-podem-sun"
   },
   {
     "path": "/journal/zamsha-i-nubuk/",
@@ -567,7 +606,8 @@
     "kind": "article",
     "listed": true,
     "order": 11,
-    "topic": "Материалы"
+    "topic": "Материалы",
+    "cover": "zamsha-i-nubuk-sun"
   },
   {
     "path": "/journal/premium-poshiv-obuvi/",
@@ -577,6 +617,6 @@
     "listed": true,
     "order": 58,
     "topic": "Пошив",
-    "cover": "bespoke-mto-mtm"
+    "cover": "premium-poshiv-obuvi-sun"
   }
 ]
