@@ -8,6 +8,7 @@ const nameField = fields.namedItem('name');
 const phoneField = fields.namedItem('phone');
 const consentField = fields.namedItem('agree');
 const button = form.querySelector('button[type="submit"]');
+const submitLabel = button.textContent.trim();
 const serverError = document.getElementById('rq-server-err');
 const modelLabel = document.getElementById('rq-model');
 const discussion = document.getElementById('model-request');
@@ -29,13 +30,13 @@ function showState() {
   form.hidden = Boolean(attempt.accepted);
   done.hidden = !attempt.accepted;
   button.disabled = Boolean(attempt.pending);
-  button.textContent = attempt.pending ? 'Отправляем…' : 'Отправить заявку';
+  button.textContent = attempt.pending ? 'Отправляем…' : submitLabel;
   form.setAttribute('aria-busy',String(Boolean(attempt.pending)));
   serverError.hidden = !attempt.failed;
   if (attempt.failed) serverError.textContent = 'Отправку пока не удалось подтвердить. Повторите попытку или позвоните в сервис.';
 }
 function selectPair(key) {
-  const id = gift ? gift.value : key;
+  const id = gift ? (gift.dataset.mode || gift.value) : key;
   if (pair !== key || !attempt || (gift && !attempts.has(id))) {
     form.reset();
     form.querySelectorAll('.err').forEach(el => { el.hidden = true; });
@@ -53,7 +54,8 @@ function openDiscussion(key, trigger, placement) {
     const amount = gift.valueAsNumber;
     selectPair(null);
     modelLabel.hidden = false;
-    modelLabel.textContent = 'Номинал сертификата · ' + amountText(amount);
+    modelLabel.textContent = gift.dataset.mode === 'full' ? 'Обсудить полную оплату пошива' :
+      gift.dataset.mode === 'help' ? 'Помогите подобрать номинал' : 'Номинал сертификата · ' + amountText(amount);
   } else selectPair(key);
   returnTo = trigger;
   discussion.showModal();
@@ -225,6 +227,7 @@ function setupInspection() {
 if (discussion) {
   if (gift) {
     const order = document.querySelector('.amount-select button');
+    gift.dataset.discussionModes = '1';
     order.textContent = 'Заказать сертификат';
     order.disabled = false;
     order.hidden = false;
@@ -308,6 +311,33 @@ form.addEventListener('submit', async event => {
   if (!validation(phoneField, 'rq-phone-err', /^[+\d ()-]+$/.test(phone) && /^\d{10,11}$/.test(phone.replace(/\D/g,'')))) invalid.push(phoneField);
   if (!validation(consentField, 'rq-agree-err', consentField.checked)) invalid.push(consentField);
   if (invalid.length) { invalid[0].focus(); return; }
+  let note = fields.namedItem('note').value.trim();
+  if (gift) {
+    // The existing API allows either a valid giftAmount or an ordinary enquiry.
+    // Never use an inactive slider value to label a discussion with the master.
+    const mode = gift.dataset.mode;
+    const date = fields.namedItem('giftDate')?.value;
+    const lines = [];
+    if (mode) {
+      lines.push(mode === 'full'
+        ? 'Подарочный сертификат — обсудить полную оплату пошива.'
+        : 'Подарочный сертификат — помочь подобрать номинал.');
+      lines.push('https://bretershop.ru/gift/');
+    }
+    if (date) lines.push('Желаемая дата подарка — ' + date);
+    if (note) lines.push(note);
+    note = lines.join('\n');
+    // Match the server's UTF-16 limit without losing any of the donor's text.
+    if (note.length > 1000) {
+      const input = fields.namedItem('note');
+      const optional = input.closest('details');
+      if (optional) optional.open = true;
+      serverError.textContent = 'Сократите пожелания на ' + (note.length - 1000) + ' симв.';
+      serverError.hidden = false;
+      input.focus();
+      return;
+    }
+  }
   const record = attempt;
   const selected = pair;
   record.id ||= crypto.randomUUID();
@@ -316,8 +346,8 @@ form.addEventListener('submit', async event => {
   showState();
   const contact = fields.namedItem('contact').value;
   const format = fields.namedItem('format').value;
-  const data = {requestId:record.id, name, phone, contact, format, note:fields.namedItem('note').value.trim(),
-    pair:selected, consent:true, campaign:campaign(), ...(visit ? {visit:true} : {}), ...(gift ? {giftAmount:gift.valueAsNumber} : {})};
+  const data = {requestId:record.id, name, phone, contact, format, note,
+    pair:selected, consent:true, campaign:campaign(), ...(visit ? {visit:true} : {}), ...(gift && !gift.dataset.mode ? {giftAmount:gift.valueAsNumber} : {})};
   try {
     const response = await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
