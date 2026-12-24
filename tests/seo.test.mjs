@@ -45,7 +45,7 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
   for (const slug of ['classic','boots','loafers','sneakers','soft']) {
     const path = '/catalog/'+slug+'/';
     const html = pages.get(path);
-    assert.ok(hub.includes('href="'+path+'"') && pages.get('/').includes('href="'+path+'"'));
+    assert.ok(hub.includes('href="'+path+'"') && pages.get('/').includes('href="#model-'+slug+'"'));
     const cards = models(html);
     assert.ok(cards.length && html.includes('id="model-request"'));
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])['@graph'];

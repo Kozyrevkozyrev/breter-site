@@ -1,343 +1,129 @@
-<link rel="modulepreload" href="/assets/pairs.mjs">
-<div id="gift-01">
-<div class="gift-intro" id="nominal">
-  <h1>Подарочный сертификат</h1>
-  <div class="gift-preview" aria-hidden="true">
-    <img class="gift-leather" src="/img/gift/envelope-1536.webp" width="1536" height="1536" alt="" fetchpriority="high">
-      <div class="gift-paper">
-        <img src="/img/breter-hero-logo.svg" alt="" width="62" height="70">
-        <span>Подарочный сертификат</span>
-        <span class="paper-value">80 000 ₽</span>
-      </div>
+<link rel="stylesheet" href="/assets/breter/style.css?v=a09d4b68d1">
+<link rel="stylesheet" href="/assets/breter/gift.css?v=b967954421">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://bretershop.ru/gift/#faq","mainEntity":[{"@type":"Question","name":"Сколько действует сертификат?","acceptedAnswer":{"@type":"Answer","text":"Срок действия сертификата — шесть месяцев."}},{"@type":"Question","name":"Что внутри конверта?","acceptedAnswer":{"@type":"Answer","text":"Бумажный сертификат с фамилией получателя и номиналом."}},{"@type":"Question","name":"Как получить сертификат?","acceptedAnswer":{"@type":"Answer","text":"Сертификат можно получить в день обращения. Выберите сумму от 10 000 до 500 000 ₽ и оставьте заявку. Мастер свяжется с вами, уточнит фамилию получателя и согласует оплату и передачу подарка."}},{"@type":"Question","name":"Как выбрать номинал?","acceptedAnswer":{"@type":"Answer","text":"Пошив по размеру и полноте стоит от 80 000 ₽, по индивидуальным колодкам — от 160 000 ₽. В обоих случаях материал верха оплачивается отдельно. Если сумма отличается от стоимости пары, обсудите условия с мастером до покупки."}},{"@type":"Question","name":"Нужно ли заранее знать размер?","acceptedAnswer":{"@type":"Answer","text":"При оформлении достаточно выбрать номинал и назвать фамилию. Для пошива мастер снимет мерки с обеих стоп получателя."}},{"@type":"Question","name":"Что делать, если получатель живёт в другом городе?","acceptedAnswer":{"@type":"Answer","text":"Выезд в другие регионы России и за рубеж согласуем отдельно."}}]}</script>
+<section class="sec gift gp-top" id="gift-01" style="--h:820" data-theme="light">
+  <figure class="a bl pic gift__v" style="--x:0;--y:0;--w:576;--ht:820" data-img="left"><div class="par" data-par="4" style="--p:4"><video data-loop muted loop playsinline preload="metadata" poster="/media/home/gift-poster.webp" aria-label="Именной сертификат в кожаном конверте"><source src="/media/home/gift.mp4" type="video/mp4"></video></div></figure>
+  <h1 class="a eb br" style="--x:724;--y:62" data-r>Подарочный сертификат</h1>
+  <p class="a h" style="--x:720;--y:110;--w:700" data-r>Обувь по его вкусу. <br><span class="br">И по его меркам.</span></p>
+  <p class="a t18" style="--x:724;--y:288;--w:560" data-r>Сумму выбираете вы. Модель, кожу и детали он выберет вместе с мастером. Размер знать не нужно.</p>
+  <div class="a gift__s" style="--x:724;--y:396;--w:576" data-r>
+    <p class="gift__sum" aria-hidden="true"><span id="gift-sum">160 000</span> ₽</p>
+    <div class="rng" id="gift-rng"><input type="range" min="10000" max="500000" step="5000" value="160000" autocomplete="off" aria-label="Номинал сертификата, рублей"><i class="rng__l"></i><i class="rng__f"></i><i class="rng__k"></i></div>
+    <p class="rng__e t16" aria-hidden="true"><span>10 000 ₽</span><span>500 000 ₽</span></p>
   </div>
-  <div class="gift-settings">
-    <p class="gift-lead">Вместе с мастером он создаст пару, которую всегда хотел носить.<br>Продуманную до мельчайших деталей.</p>
-    <div class="amount-select">
-      <div class="amount-heading">
-        <label for="gift-amount">Выберите сумму</label>
-        <output for="gift-amount" id="gift-total">80 000 ₽</output>
-      </div>
-      <input type="range" id="gift-amount" min="30000" max="500000" step="1000" value="80000" aria-label="Номинал сертификата, рублей" aria-valuetext="80 000 рублей">
-      <div class="gift-limits" aria-hidden="true"><span>30 000 ₽</span><span>500 000 ₽</span></div>
-      <button class="pill pill--fill" type="button" data-discuss-general aria-haspopup="dialog" aria-controls="model-request" disabled>Загружаем форму…</button>
+  <div class="a btns gp-go" style="--x:724;--y:636" data-r><a class="btn btn--dark" href="#gift-05" id="gift-go"><span class="btn__fill"></span>Оформить сертификат</a><p class="t16">В кожаном конверте <br class="d">Действует 6 месяцев</p></div>
+</section>
+
+<section class="gp gp-two" id="gift-02" data-theme="light">
+  <h2 class="h gp-h" data-r>Когда хочется подарить что-то <span class="br">по-настоящему личное</span></h2>
+  <div class="acc" data-acc data-r>
+    <div class="acc__item is-open">
+      <h3><button class="acc__head" aria-expanded="true" aria-controls="gw-1"><span class="acc__n">01</span> <span class="acc__t">Вы дарите. Он выбирает.</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gw-1"><div><p>Мастер поможет подобрать модель к его гардеробу, предложит образцы кожи и варианты отделки — от классической полировки до авторской патины.</p></div></div>
     </div>
-    <noscript><style>.collection .amount-select,.collection [data-discuss-general],.collection .gift-pairs figcaption { display:none }</style></noscript>
-    <a class="gift-call" href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="page">Обсудить покупку по телефону +7 (499) 113-47-47</a>
-    <script>
-      // Let the buyer choose a value while the booking modules are still in flight.
-      (() => {
-        const slider = document.getElementById('gift-amount');
-        const total = document.getElementById('gift-total');
-        const paper = document.querySelector('.paper-value');
-        const rubles = new Intl.NumberFormat('ru-RU');
-        const min = Number(slider.min);
-        const max = Number(slider.max);
-
-        function displayAmount() {
-          const value = slider.valueAsNumber;
-          const amount = rubles.format(value);
-          slider.style.setProperty('--progress', (value - min) / (max - min) * 100 + '%');
-          slider.setAttribute('aria-valuetext', amount + ' рублей');
-          total.value = amount + ' ₽';
-          paper.textContent = total.value;
-        }
-
-        slider.addEventListener('input', displayAmount);
-        slider.addEventListener('change', displayAmount);
-        window.addEventListener('pageshow', displayAmount);
-        displayAmount();
-
-        const order = document.querySelector('.amount-select button');
-        const phone = document.querySelector('.gift-call');
-        phone.hidden = true;
-        window.setTimeout(() => {
-          if (order.disabled) {
-            order.hidden = true;
-            phone.hidden = false;
-          }
-        }, 5000);
-      })();
-    </script>
-    <p class="gift-note">В кожаном конверте · Действует 6 месяцев</p>
-  </div>
-</div>
-<div class="gift-more">
-  <div class="gift-faq">
-    <p>Подарочный сертификат на индивидуальный пошив мужской обуви</p>
-    <h2>Когда хочется подарить что-то по-настоящему личное.</h2>
-    <div class="gift-links"><a class="pill pill--fill" href="#gift-05">Оформить сертификат</a><a href="#gift-04">Как это работает</a></div>
-  </div>
-</div>
-</div>
-
-<section class="gift-more" id="gift-02">
-  <div class="gift-faq">
-    <p>Что подарить мужчине, у которого всё есть?</p>
-    <h2>Обувь по его вкусу. И по его меркам.</h2>
-    <details open><summary>Вы дарите. Он выбирает.</summary><p>Мастер поможет подобрать модель к его гардеробу, предложит образцы кожи и варианты отделки — от классической полировки до авторской патины.</p></details>
-    <details><summary>Вам не нужно знать его размер. Мы учтём особенности каждой стопы.</summary><p>Большой размер, нестандартная полнота или высокий подъём больше не будут определять, какую обувь ему носить.</p></details>
-    <details><summary>Подарок, который бережёт его время.</summary><p>В Москве и области можно пригласить мастера домой или в офис.</p><a href="/vyezd-mastera/">Условия выезда мастера</a></details>
-    <div class="gift-links">
-      <a href="https://yandex.ru/maps/org/bretyor/160133078554/reviews/" target="_blank" rel="noopener">Яндекс Карты</a>
+    <div class="acc__item">
+      <h3><button class="acc__head" aria-expanded="false" aria-controls="gw-2"><span class="acc__n">02</span> <span class="acc__t">Вам не нужно знать его размер. Мы учтём особенности каждой стопы.</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gw-2"><div><p>Большой размер, нестандартная полнота или высокий подъём больше не будут определять, какую обувь ему носить.</p></div></div>
     </div>
-    <figure class="gift-pairs">
-      <img loading="lazy" src="/img/models/classic-04.webp" alt="">
-      <figcaption>
-        <button type="button" class="pill" aria-label="Предыдущая модель" data-step="-1">←</button>
-        <span aria-live="polite">Оксфорды · 01 / 05</span>
-        <button type="button" class="pill" aria-label="Следующая модель" data-step="1">→</button>
-      </figcaption>
-    </figure>
-    <a href="/catalog/">Посмотреть все модели</a>
-    <figure class="gift-still">
-      <img loading="lazy" src="/img/journal/novaya-para-sun-1536.webp" alt="">
-      <figcaption class="invite">Есть подарки, о которых помнят годами. А есть те, что с каждым шагом напоминают о вас.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="gift-more" id="gift-03">
-  <div class="gift-faq">
-    <h2>Даже момент вручения продуман до мелочей.</h2>
-    <p>В кожаном конверте — именной сертификат, оформленный специально для него. Его можно получить в день обращения.</p>
-    <figure class="gift-still">
-      <img loading="lazy" src="/img/gift/oxfords-1536.webp" width="1536" height="1024" alt="">
-      <figcaption class="gift-note">Именной сертификат в кожаном конверте</figcaption>
-    </figure>
-    <div class="gift-links"><a class="pill pill--fill" href="#gift-05">Оформить сертификат</a><a id="gift-from-3" href="#gift-q3">Как получить сертификат?</a></div>
-  </div>
-</section>
-
-<section class="gift-more" id="gift-04">
-  <div class="gift-faq">
-    <h2>Как это работает?</h2>
-    <p>От оформления сертификата до готовой пары.</p>
-    <div class="gift-steps">
-      <div>
-        <h3 class="invite">До вручения</h3>
-        <details><summary>Выберите сумму подарка</summary><p>При необходимости мастер поможет рассчитать стоимость подарка с учётом модели и материалов.</p></details>
-        <details><summary>Придайте подарку особый смысл</summary><p>На бумажном сертификате укажем фамилию получателя и номинал.</p></details>
-        <details><summary>Остальное доверьте нам</summary><p>Мастер свяжется с вами, уточнит фамилию получателя и согласует оплату и передачу подарка.</p></details>
-      </div>
-      <div>
-        <h3 class="invite">После вручения</h3>
-        <details><summary>Встреча на его условиях</summary><p>На встрече мастер снимет мерки обеих стоп. В Москве и области можно пригласить мастера домой или в офис.</p></details>
-        <details><summary>К пошиву приступим, когда он одобрит посадку пробной пары.</summary><p>Он сможет носить пробную пару в привычном ритме жизни, а мастер при необходимости скорректирует посадку.</p></details>
-        <details><summary>Ваш подарок становится частью его жизни</summary><p>Он получит готовую пару из выбранных материалов с посадкой, которую проверил лично.</p></details>
-      </div>
+    <div class="acc__item">
+      <h3><button class="acc__head" aria-expanded="false" aria-controls="gw-3"><span class="acc__n">03</span> <span class="acc__t">Подарок, который бережёт его время</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gw-3"><div><p>В Москве и области можно пригласить мастера домой или в офис.</p><p><a class="ul" href="/vyezd-mastera/">Условия выезда мастера</a></p></div></div>
     </div>
-    <a id="gift-from-6" href="#gift-q6">Получатель живёт в другом городе?</a><br>
-    <a href="/#method">Подробнее об индивидуальном пошиве</a>
   </div>
 </section>
 
-<section class="gift-more" id="gift-05">
-  <div class="gift-faq">
-    <h2>Как вы хотите оформить подарок?</h2>
-    <p>Вам не нужно угадывать размер или выбирать модель. Обо всём позаботимся мы.</p>
-    <figure>
-      <div class="gift-preview gift-repeat" aria-hidden="true">
-        <img class="gift-leather" loading="lazy" src="/img/gift/envelope-1536.webp" width="1536" height="1536" alt="">
-        <div class="gift-paper">
-          <img src="/img/breter-hero-logo.svg" alt="" width="62" height="70">
-          <span>Подарочный сертификат</span><span class="paper-value">80 000 ₽</span>
-        </div>
-      </div>
-      <figcaption class="gift-note">Именной сертификат в кожаном конверте.</figcaption>
-    </figure>
-    <p>Вариант 01</p>
-    <h3 class="invite">Подарить определённую сумму</h3>
-    <p>Самостоятельно определите номинал сертификата или воспользуйтесь рекомендацией мастера.</p>
-    <div class="amount-select">
-      <div class="amount-heading">
-        <label for="gift-choice">Выберите сумму</label>
-        <output for="gift-choice" id="gift-choice-total">80 000 ₽</output>
-      </div>
-      <input id="gift-choice" type="range" min="30000" max="500000" step="1000" value="80000" aria-label="Номинал сертификата, рублей">
-      <div class="gift-limits" aria-hidden="true"><span>30 000 ₽</span><span>500 000 ₽</span></div>
+<section class="gp gp-moment" id="gift-03" data-theme="light">
+  <div class="gp-moment__t">
+    <h2 class="h gp-h" data-r>Даже момент вручения <span class="br">продуман до мелочей</span></h2>
+    <p class="t19" data-r>В кожаном конверте — именной сертификат, оформленный специально для него. Его можно получить в день обращения.</p>
+  </div>
+  <figure class="pic gp-moment__p" data-img="right"><div class="par" data-par="6" style="--p:6"><img src="/img/gift/oxfords-1536.webp" width="1536" height="1024" alt="Именной сертификат в кожаном конверте и чёрные оксфорды" loading="lazy"></div></figure>
+</section>
+
+<section class="gp gp-how" id="gift-04" data-theme="light">
+  <p class="eb br" data-r>От оформления сертификата до готовой пары</p>
+  <h2 class="h" data-r>Как это работает?</h2>
+  <div class="gp-how__c">
+    <div><h3 class="tt" data-r>До вручения</h3>
+      <ol class="rows">
+        <li data-r><h4 class="ti">Выберите сумму подарка</h4><p class="t17">При необходимости мастер поможет рассчитать стоимость подарка с учётом модели и материалов.</p></li>
+        <li data-r><h4 class="ti">Придайте подарку особый смысл</h4><p class="t17">На бумажном сертификате укажем фамилию получателя и номинал.</p></li>
+        <li data-r><h4 class="ti">Остальное доверьте нам</h4><p class="t17">Мастер свяжется с вами, уточнит фамилию получателя и согласует оплату и передачу подарка.</p></li>
+      </ol></div>
+    <div><h3 class="tt" data-r>После вручения</h3>
+      <ol class="rows">
+        <li data-r><h4 class="ti">Встреча на его условиях</h4><p class="t17">На встрече мастер снимет мерки обеих стоп. В Москве и области можно пригласить мастера домой или в офис.</p></li>
+        <li data-r><h4 class="ti">К пошиву приступим, когда он одобрит посадку пробной пары</h4><p class="t17">Он сможет носить пробную пару в привычном ритме жизни, а мастер при необходимости скорректирует посадку.</p></li>
+        <li data-r><h4 class="ti">Ваш подарок становится частью его жизни</h4><p class="t17">Он получит готовую пару из выбранных материалов с посадкой, которую проверил лично.</p></li>
+      </ol></div>
+  </div>
+</section>
+
+<section class="gp gp-say" data-theme="light">
+  <figure class="pic gp-say__p" data-img><div class="par" data-par="6" style="--p:6"><img src="/img/journal/novaya-para-sun-1536.webp" width="1536" height="1024" alt="Мужчина в новых туфлях делает шаг по светлому полу" loading="lazy"></div></figure>
+  <p class="h" data-r>Есть подарки, о которых помнят годами. <span class="br">А есть те, что с каждым шагом напоминают о вас.</span></p>
+</section>
+
+<section class="gp gp-two" id="gift-06" data-theme="light">
+  <h2 class="h gp-h" data-r>Ещё несколько деталей <span class="br">о вашем подарке</span></h2>
+  <div class="acc" data-acc data-r>
+    <div class="acc__item is-open">
+      <h3><button class="acc__head" aria-expanded="true" aria-controls="gq-1"><span class="acc__n">01</span> <span class="acc__t">Сколько действует сертификат?</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gq-1"><div><p>Срок действия сертификата — шесть месяцев.</p></div></div>
     </div>
-    <p>Если сумма отличается от стоимости пары, обсудите условия с мастером до покупки.</p>
-    <a id="gift-from-4" href="#gift-q4">Как выбрать номинал?</a>
-    <div class="gift-links"><button type="button" class="pill pill--fill" data-discuss-general data-mode="" aria-haspopup="dialog" aria-controls="model-request" disabled>Выбрать сумму</button></div>
-    <p>Вариант 02</p>
-    <h3 class="invite">Обсудить полную оплату пошива</h3>
-    <p>При необходимости мастер поможет рассчитать стоимость подарка с учётом модели и материалов.</p>
-    <button class="pill pill--fill" type="button" data-mode="full" data-discuss-general aria-haspopup="dialog" aria-controls="model-request" disabled>Обсудить с мастером</button>
-    <h3 class="invite">Не знаете, какую сумму выбрать?</h3>
-    <p>Поможем подобрать номинал с учётом ваших пожеланий.</p>
-    <button class="pill" type="button" data-mode="help" data-discuss-general aria-haspopup="dialog" aria-controls="model-request" disabled>Обсудить с мастером</button>
-    <p>Ему — удовольствие выбирать. Вам — возможность позаботиться обо всём остальном.</p>
+    <div class="acc__item">
+      <h3><button class="acc__head" aria-expanded="false" aria-controls="gq-2"><span class="acc__n">02</span> <span class="acc__t">Что внутри конверта?</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gq-2"><div><p>Бумажный сертификат с фамилией получателя и номиналом.</p></div></div>
+    </div>
+    <div class="acc__item" id="gift-q3">
+      <h3><button class="acc__head" aria-expanded="false" aria-controls="gq-3"><span class="acc__n">03</span> <span class="acc__t">Как получить сертификат?</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gq-3"><div><p>Сертификат можно получить в день обращения. Выберите сумму от 10 000 до 500 000 ₽ и оставьте заявку. Мастер свяжется с вами, уточнит фамилию получателя и согласует оплату и передачу подарка.</p></div></div>
+    </div>
+    <div class="acc__item" id="gift-q4">
+      <h3><button class="acc__head" aria-expanded="false" aria-controls="gq-4"><span class="acc__n">04</span> <span class="acc__t">Как выбрать номинал?</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gq-4"><div><p>Пошив по размеру и полноте стоит от 80 000 ₽, по индивидуальным колодкам — от 160 000 ₽. В обоих случаях материал верха оплачивается отдельно. Если сумма отличается от стоимости пары, обсудите условия с мастером до покупки.</p><p><a class="ul" href="/#price">Стоимость и сроки пошива</a></p></div></div>
+    </div>
+    <div class="acc__item">
+      <h3><button class="acc__head" aria-expanded="false" aria-controls="gq-5"><span class="acc__n">05</span> <span class="acc__t">Нужно ли заранее знать размер?</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gq-5"><div><p>При оформлении достаточно выбрать номинал и назвать фамилию. Для пошива мастер снимет мерки с обеих стоп получателя.</p></div></div>
+    </div>
+    <div class="acc__item" id="gift-q6">
+      <h3><button class="acc__head" aria-expanded="false" aria-controls="gq-6"><span class="acc__n">06</span> <span class="acc__t">Что делать, если получатель живёт в другом городе?</span><i class="acc__s"></i></button></h3>
+      <div class="acc__body" id="gq-6"><div><p>Выезд в другие регионы России и за рубеж согласуем отдельно.</p><p><a class="ul" href="/vyezd-mastera/">Условия выезда мастера</a></p></div></div>
+    </div>
   </div>
 </section>
 
-<section class="gift-more" id="gift-06">
-  <div class="gift-faq">
-    <h2>Ещё несколько деталей о вашем подарке</h2>
-    <details open><summary>Сколько действует сертификат?</summary><p>Срок действия сертификата — шесть месяцев.</p></details>
-    <details><summary>Что внутри конверта?</summary><p>Бумажный сертификат с фамилией получателя и номиналом.</p></details>
-    <details id="gift-q3"><summary>Как получить сертификат?</summary><p>Сертификат можно получить в день обращения. Выберите сумму от 30 000 до 500 000 ₽ и оставьте заявку. Мастер свяжется с вами, уточнит фамилию получателя и согласует оплату и передачу подарка.</p></details>
-    <details id="gift-q4"><summary>Как выбрать номинал?</summary><p>Пошив по размеру и полноте стоит от 80 000 ₽, по индивидуальным колодкам — от 160 000 ₽. В обоих случаях материал верха оплачивается отдельно. Если сумма отличается от стоимости пары, обсудите условия с мастером до покупки.</p><a href="/#prices">Стоимость и сроки пошива</a></details>
-    <details><summary>Нужно ли заранее знать размер?</summary><p>При оформлении достаточно выбрать номинал и назвать фамилию. Для пошива мастер снимет мерки с обеих стоп получателя.</p></details>
-    <details id="gift-q6"><summary>Что делать, если получатель живёт в другом городе?</summary><p>Выезд в другие регионы России и за рубеж согласуем отдельно.</p><a href="/vyezd-mastera/">Условия выезда мастера</a></details>
-    <a href="#gift-07">Остались вопросы?</a>
+<section class="sec meet gp-meet" id="gift-05" data-theme="dark" style="--h:1330">
+  <div class="meet__bg dark" id="meet-bg"></div>
+  <div class="meet__head">
+    <p class="a eb cu" style="--x:152;--y:150" data-r>Подарочный сертификат</p>
+    <h2 class="a h" style="--x:152;--y:222;--w:1160" data-r>Сделайте подарок <br class="d"><span class="cu">по-настоящему личным</span></h2>
+  </div>
+  <div class="meet__info">
+    <div class="a" style="--x:149;--y:449;--w:492" data-r><h3 class="tt tt--43 cu">Подарить определённую сумму</h3><p class="t19">Самостоятельно определите номинал сертификата или воспользуйтесь рекомендацией мастера.</p></div>
+    <i class="a hr" style="--x:152;--y:716;--w:471"></i>
+    <div class="a" style="--x:149;--y:770;--w:492" data-r><h3 class="tt tt--43 cu">Обсудить полную оплату пошива</h3><p class="t19">При необходимости мастер поможет рассчитать стоимость подарка с учётом модели и материалов.</p></div>
+    <p class="a t20 cu" style="--x:154;--y:1050;--w:463" data-r>Вам не нужно угадывать размер или выбирать модель. Обо всём позаботимся мы.</p>
+  </div>
+  <form class="a form mf-excluded ym-hide-content ym-disable-submit" method="post" action="/api/meeting-request" id="form" data-kind="gift" style="--x:741;--y:449;--w:566" novalidate>
+    <h3 class="tt" data-r>Заявка на сертификат</h3>
+    <p class="t18 form__sub" data-r>Оставьте заявку, и мы обсудим с вами всё — от выбора номинала до момента вручения.</p>
+    <p class="form__sum" data-r><span id="form-sum">Сертификат на 160 000 ₽</span><a class="ul" href="#gift-01">Изменить</a></p>
+    <div class="form__f" data-r>
+      <label class="fld" id="f-name"><input class="ym-disable-keys mf-excluded" type="text" name="name" maxlength="100" required placeholder=" " autocomplete="name"><span>Как к вам обращаться</span></label>
+      <label class="fld" id="f-phone"><input class="ym-disable-keys mf-excluded" type="tel" name="phone" placeholder=" " autocomplete="tel" inputmode="tel" required><span>Телефон</span></label>
+      <label class="fld"><input class="ym-disable-keys mf-excluded" type="text" name="comment" maxlength="900" placeholder=" "><span>Дата и пожелания — необязательно</span></label>
+    </div>
+    <fieldset class="opts" data-r><legend>Как удобнее связаться</legend>
+      <div class="chips chips--4"><label class="chip"><input class="ym-disable-keys mf-excluded" type="radio" name="channel" value="call" checked><span>Звонок</span></label><label class="chip"><input class="ym-disable-keys mf-excluded" type="radio" name="channel" value="whatsapp"><span>WhatsApp</span></label><label class="chip"><input class="ym-disable-keys mf-excluded" type="radio" name="channel" value="telegram"><span>Telegram</span></label><label class="chip"><input class="ym-disable-keys mf-excluded" type="radio" name="channel" value="max"><span>MAX</span></label></div>
+    </fieldset>
+    <label class="consent" id="consent" data-r><input class="ym-disable-keys mf-excluded" type="checkbox" name="consent"><i class="consent__box"><svg viewBox="0 0 12 10"><path d="M1 5l3.500 3.500L11 1" fill="none" stroke="currentColor"/></svg></i><span>Даю <a class="ul" href="/legal/consent-booking.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю <a class="ul" href="/legal/privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a></span></label>
+    <p class="form__err t16" id="form-err" role="alert" hidden></p>
+    <div class="form__go" data-r><button class="btn btn--light" type="submit"><span class="btn__fill"></span>Отправить заявку</button></div>
+  </form>
+  <div class="a form form__ok" id="form-ok" style="--x:741;--y:449;--w:566" role="status" tabindex="-1" hidden>
+    <h3 class="tt">Спасибо! Ваша заявка принята.</h3>
+    <p class="t18 form__sub">Мастер свяжется с вами выбранным способом и обсудит оформление сертификата.</p>
   </div>
 </section>
-
-<section class="gift-more" id="gift-07">
-  <div class="gift-faq">
-    <h2>Сделайте подарок по-настоящему личным.</h2>
-    <p>Оставьте заявку, и мы обсудим с вами всё — от выбора номинала до момента вручения.</p>
-    <button class="pill pill--fill" type="button" data-mode="selected" data-discuss-general aria-haspopup="dialog" aria-controls="model-request" disabled>Оформить сертификат</button>
-  </div>
-</section>
-
-<style>
-  :root{--canvas:#fff;--field:#fff;--ink:#000}
-  .collection .gift-preview{background-color:#fff}
-  .collection :is(#nominal,[id^="gift-"]){scroll-margin-top:calc(var(--nav-height) + 24px)}
-  .gift-links,.gift-pairs figcaption{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-top:24px}
-  .gift-links .pill{display:inline-flex}
-  .gift-links a,.gift-links .gift-note{margin-top:0}
-  .gift-pairs,.gift-still,.gift-faq h2+details,.gift-faq button+h3{margin:32px 0 0}
-  .gift-pairs img{aspect-ratio:1.8;object-fit:contain;mix-blend-mode:multiply}
-  .gift-pairs figcaption{justify-content:space-between}
-  .gift-pairs button.pill{min-width:44px;height:44px;padding:0 12px}
-  .gift-pairs figcaption{gap:8px;font-size:14px}
-  .gift-still img{border-radius:var(--button-radius)}
-  .gift-still .invite{margin-top:24px}
-  .gift-steps{display:grid;grid-template-columns:1fr 1fr;gap:36px}
-  .gift-steps .invite{margin-bottom:18px}
-  .gift-repeat{max-width:420px;margin:auto}
-  #gift-06 details:not(:target) .gift-back{display:none}
-  #gift-06 details:target .gift-back{display:block}
-  #gift-choice{--rail:linear-gradient(to right,#181818 var(--progress),#d2d1cd var(--progress));display:block;margin:4px 0 0;width:100%;height:44px;background:transparent;appearance:none;cursor:pointer;touch-action:pan-y}
-  #gift-choice::-webkit-slider-runnable-track{height:2px;background:var(--rail)}
-  #gift-choice::-moz-range-track{height:2px;background:var(--rail)}
-  #gift-choice::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border:2px solid #fff;background:#121212;border-radius:50%;margin-top:-11px}
-  #gift-choice::-moz-range-thumb{width:20px;height:20px;border:2px solid #fff;background:#121212;border-radius:50%}
-  [data-page-type="gift"] #rq-model a{float:right;font:400 14px/1.6 var(--sans)}
-  .gift-wishes summary{cursor:pointer}
-  .gift-wishes .fld{margin-top:16px}
-  .gift-wishes input{width:100%;min-height:44px;border:none;border-bottom:1px solid var(--ink);background:none;color:inherit;font:inherit}
-  [data-page-type="gift"] .rq-done p{margin:12px 0}
-  @media(max-width:700px){.gift-steps{grid-template-columns:1fr}}
-</style>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const slider = document.getElementById('gift-amount');
-  const choice = document.getElementById('gift-choice');
-  const total = document.getElementById('gift-total');
-  const sync = () => {
-    choice.value = slider.value;
-    choice.style.setProperty('--progress', slider.style.getPropertyValue('--progress'));
-    choice.setAttribute('aria-valuetext', slider.getAttribute('aria-valuetext'));
-    document.getElementById('gift-choice-total').value = total.value;
-    document.querySelector('.gift-repeat .paper-value').textContent = total.value;
-  };
-  for (const event of ['input','change']) {
-    choice.addEventListener(event, () => {
-      slider.value = choice.value;
-      slider.dispatchEvent(new Event(event));
-    });
-    slider.addEventListener(event, () => { delete slider.dataset.mode; sync(); });
-  }
-  sync();
-  window.addEventListener('pageshow', sync);
-
-  const gallery = document.querySelector('.gift-pairs');
-  const models = [['Оксфорды','classic-04'],['Челси','boots-01'],['Лоферы','slipon-01'],['Кроссовки','sneakers-05'],['Мягкая обувь','soft-01']];
-  let position = 0;
-  function showPair() {
-    const [name,photo] = models[position];
-    gallery.querySelector('img').src = '/img/models/' + photo + '.webp';
-    gallery.querySelector('span').textContent = name + ' · 0' + (position+1) + ' / 05';
-  }
-  try {
-    const saved = JSON.parse(sessionStorage.getItem('breter-gift-selection'));
-    if (saved) {
-      if (Number.isInteger(saved.position) && models[saved.position]) position = saved.position;
-      if (Number.isFinite(saved.amount)) {
-        slider.value = saved.amount;
-        slider.dispatchEvent(new Event('input'));
-      }
-      if (['help','full'].includes(saved.mode)) slider.dataset.mode = saved.mode;
-    }
-  } catch {}
-  showPair();
-  window.addEventListener('pagehide', () => {
-    try {
-      sessionStorage.setItem('breter-gift-selection', JSON.stringify({position,amount:slider.valueAsNumber,mode:slider.dataset.mode}));
-    } catch {}
-  });
-  gallery.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
-    position = (position + Number(button.dataset.step) + models.length) % models.length;
-    showPair();
-  }));
-  const back = document.createElement('a');
-  back.className = 'gift-back';
-  back.textContent = 'Вернуться к предыдущему разделу';
-  document.querySelectorAll('[id^="gift-from-"]').forEach(link => link.addEventListener('click', () => {
-    back.href = '#' + link.id;
-    const answer = document.querySelector(link.hash);
-    answer.open = true;
-    answer.append(back);
-  }));
-
-  // The catalogue's existing booking module owns validation, submission and success.
-  const order = document.querySelector('.amount-select button');
-  const dialog = document.getElementById('model-request');
-  if (!dialog || order.disabled || slider.dataset.discussionModes !== '1') return;
-  order.textContent = 'Оформить сертификат';
-  const form = dialog.querySelector('form.rq');
-  const done = dialog.querySelector('.rq-done');
-  const title = dialog.querySelector('h2');
-  const submit = form.querySelector('[type="submit"]');
-  const name = form.elements.namedItem('name');
-  const question = form.querySelector('#rq-note').closest('.fld');
-  const confirmation = new Map();
-  const key = () => slider.dataset.mode || slider.value;
-  const summary = () => ({
-    full:'Обсудить полную оплату пошива',
-    help:'Помогите подобрать номинал'
-  })[slider.dataset.mode] || 'Сертификат на ' + total.value;
-  const edit = document.createElement('a');
-  edit.textContent = 'Изменить';
-  edit.href = '#gift-05';
-  edit.addEventListener('click', () => dialog.close());
-  form.querySelector('label[for="rq-name"]').textContent = 'Ваше имя';
-  name.placeholder = 'Имя';
-  form.querySelector('#rq-name-err').textContent = 'Введите имя';
-  form.querySelector('label[for="rq-phone"]').textContent = 'Ваш телефон';
-  form.querySelector('legend').textContent = 'Как с вами связаться?';
-  const contacts = form.querySelector('.choice');
-  contacts.children[1].before(contacts.children[2]);
-  const extras = document.createElement('details');
-  extras.className = 'gift-wishes';
-  extras.innerHTML = '<summary>Дата и пожелания · необязательно</summary><div class="fld"><label for="gift-date">К какой дате нужен подарок?</label><input id="gift-date" class="ym-disable-keys mf-excluded" type="date" name="giftDate"></div>';
-  question.before(extras);
-  extras.append(question);
-  question.querySelector('label').textContent = 'Ваши пожелания';
-  question.querySelector('textarea').placeholder = 'Что нам важно учесть?';
-  form.addEventListener('reset', event => { if (done.hidden) event.preventDefault(); });
-  form.addEventListener('submit', () => { if (!submit.disabled) confirmation.set(key(),name.value.trim()); },true);
-  const update = () => {
-    if (!submit.disabled) submit.textContent = 'Оформить сертификат';
-    if (done.hidden) {
-      form.querySelector('#rq-model').replaceChildren(summary(),edit);
-      title.textContent = 'Заявка на сертификат';
-      return;
-    }
-    title.textContent = 'Заявка принята';
-    const donor = confirmation.get(key());
-    done.innerHTML = '<h3 class="invite"></h3><p>Мастер свяжется с вами выбранным способом и обсудит оформление сертификата.</p><p>А пока загляните в нашу мастерскую. Узнайте, как создаётся обувь, которую вы собираетесь подарить.</p><a href="https://t.me/+AIAXmkg5m88wNmEy" target="_blank" rel="noopener">Смотреть Бретёр LIVE в Telegram</a>';
-    done.querySelector('h3').textContent = donor ? donor + ', благодарим вас за доверие!' : 'Благодарим вас за доверие!';
-  };
-  new MutationObserver(update).observe(form,{attributes:true,attributeFilter:['aria-busy','hidden']});
-  document.querySelectorAll('.collection [data-discuss-general]').forEach(trigger => {
-    trigger.disabled = false;
-    trigger.addEventListener('click', () => {
-      if (trigger.dataset.mode !== 'selected') slider.dataset.mode = trigger.dataset.mode || '';
-    });
-  });
-});
-</script>

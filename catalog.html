@@ -13,52 +13,112 @@
 <meta property="og:description" content="41 модель мужской обуви для пошива по меркам в Москве. Классические туфли, лоферы, ботинки, кроссовки и мягкая обувь. Выберите пару и обсудите её с мастером.">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:image" content="https://bretershop.ru/img/hero.jpg">
+<style>html{overflow-y:scroll}</style>
+<script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add('js');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]static/.test(location.search)) d.classList.add('rm');
+  // режим проверки ?static: все фото грузятся сразу, чтобы снимок страницы был полным
+  if (/[?&]static/.test(location.search)) document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
+  });
+  // Компьютер: --u — один пиксель макета 1440. На 1440 всё 1:1, меньше — пропорционально,
+  // больше — растёт на треть скорости экрана, остаток уходит в поля (--gu).
+  // Шапка, меню и подвал — в rem (s). Телефон и вертикальный планшет — своя вёрстка в CSS.
+  var mq = window.matchMedia('(max-width: 900px)');
+  function fit() {
+    var w = d.clientWidth, st = d.style;
+    d.classList.toggle('m', mq.matches);
+    if (mq.matches) { ['font-size', '--g', '--u0', '--gu', '--vw'].forEach(function (p) { st.removeProperty(p); }); return; }
+    var s = w < 1180 ? w / 1440 : Math.min(w / 1440, Math.max(w / 1800, .82));
+    var u = w <= 1440 ? w / 1440 : 1 + (w / 1440 - 1) * .3;
+    st.fontSize = (10 * s) + 'px';
+    st.setProperty('--g', ((w - 1440 * s) / 2) + 'px');
+    st.setProperty('--u0', u + 'px');
+    st.setProperty('--gu', ((w - 1440 * u) / 2) + 'px');
+    st.setProperty('--vw', w + 'px');
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(d);
+  setTimeout(function () { if (!window.gsap) d.classList.remove('js'); }, 4000);
+})();
+</script>
+<link rel="preload" as="font" type="font/woff2" href="/assets/breter/fonts/onest-cyrillic-100-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/breter/fonts/montserrat-cyrillic-300-normal.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/breter/fonts.css?v=25aa9c5749">
 <link rel="stylesheet" href="/assets/editorial-v4.css">
+<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://bretershop.ru/catalog/">
 <meta property="og:url" content="https://bretershop.ru/catalog/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/analytics-v2.css">
+<link rel="stylesheet" href="/assets/breter/chrome.css?v=bcc60c81de">
 <script type="module" src="/assets/site.mjs"></script>
 <script type="module" src="/assets/meeting.mjs"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Каталог мужской обуви","itemListElement":[{"@type":"ListItem","position":1,"name":"Классика","url":"https://bretershop.ru/catalog/classic/"},{"@type":"ListItem","position":2,"name":"Ботинки","url":"https://bretershop.ru/catalog/boots/"},{"@type":"ListItem","position":3,"name":"Лоферы","url":"https://bretershop.ru/catalog/loafers/"},{"@type":"ListItem","position":4,"name":"Кроссовки","url":"https://bretershop.ru/catalog/sneakers/"},{"@type":"ListItem","position":5,"name":"Мягкая обувь","url":"https://bretershop.ru/catalog/soft/"}]}</script>
 </head>
 <body id="top" data-page-type="catalog" data-page-path="/catalog/" data-metrica="113166068">
 <a class="skip" href="#main">К содержанию</a>
-<header class="nav" id="nav">
-  <div class="l">
-    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" id="menu-open" commandfor="menu" command="show-modal"><i aria-hidden="true"></i>Меню</button>
-    <a class="t" href="/catalog/">Каталог</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 29 44"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M0 1.12564H19.377C21.5211 1.12564 23.1559 0.750424 24.2816 0V5.70858C23.2096 3.67172 20.6903 2.57288 16.7237 2.41208H8.84429V11.4976C11.4172 10.7739 14.0705 10.5327 16.8845 10.5327C24.2816 10.5327 28.9449 15.1961 28.9449 20.6635C28.9449 27.3369 23.0755 32.8847 14.3921 31.357V37.6284C14.3921 40.6837 15.6517 42.5598 18.171 43.2566H7.71865C9.75552 42.5062 10.7739 40.8177 10.7739 38.1912V28.7841H0C2.78729 28.2481 4.18093 26.3989 4.18093 23.2364V6.51261C4.18093 3.45731 2.78729 1.66165 0 1.12564ZM8.84429 12.0604V18.2514C11.2564 17.6618 13.4808 16.6969 15.5177 15.3569C14.7673 16.8577 14.3921 19.0018 14.3921 21.7891V30.0706C19.2162 31.4374 23.1559 26.8545 23.1559 21.3871C23.1559 14.8745 18.3318 10.1307 8.84429 12.0604ZM8.84429 18.8142V23.3972C8.84429 25.9164 9.48751 27.5513 10.7739 28.3017V21.8695C10.7739 19.779 10.1307 18.7606 8.84429 18.8142Z"/></symbol>
+  <symbol id="arr" viewBox="0 0 16 10"><path d="M0 5h15M11 1l4 4-4 4" fill="none" stroke="currentColor"/></symbol>
+  <symbol id="chev" viewBox="0 0 23 12"><path d="M1 1l10.5 10L22 1" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+  <symbol id="chev-s" viewBox="0 0 18 8"><path d="M1 1l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+</svg>
+<header class="hdr is-solid t-light" id="hdr">
+  <a class="hdr__brand" href="/" aria-label="Бретёр — главная"><svg><use href="#logo"/></svg><span>БРЕТЕР</span></a>
+  <div class="hdr__dd" id="dd">
+    <button class="hdr__contact" aria-expanded="false" aria-controls="dd-panel">Связаться <svg viewBox="0 0 18 8"><use href="#chev-s"/></svg></button>
+    <div class="dd" id="dd-panel">
+      <div class="dd__grp" style="--i:0"><p class="dd__lbl">Связаться с нами</p><a class="dd__phone" href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="header">+7 (499) 113-47-47</a></div>
+      <div class="dd__grp" style="--i:1"><p class="dd__lbl">Написать основателю</p><div class="dd__list"><a href="https://t.me/breterbespoke" target="_blank" rel="noopener" data-analytics="contact-telegram" data-analytics-placement="header">Telegram</a><a href="/#meet-whatsapp">WhatsApp</a><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" target="_blank" rel="noopener" data-analytics="contact-max" data-analytics-placement="header">MAX</a></div></div>
+      <div class="dd__grp" style="--i:2"><p class="dd__lbl">Ателье в Москве</p><p class="dd__addr">Пушкарёв пер., 20/17</p></div>
+      <a class="dd__cta ul" href="/#meet" style="--i:3">Встретиться с мастером</a>
+    </div>
   </div>
-  <a class="mark" href="/" aria-label="Бретёр — главная"><img src="/img/breter-monogram.svg" width="22" height="33" alt=""></a>
-  <div class="r">
-    <a class="nav-phone" href="#contact-info" data-dial="+74991134747" aria-label="Позвонить +7 (499) 113-47-47" data-analytics="contact-phone" data-analytics-placement="header" data-analytics-button="header_phone">+7 (499) 113-47-47</a>
-    <a class="nav-book pill-s" href="/#zayavka">Встретиться</a>
-  </div>
+  <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
 </header>
-<dialog class="menu" id="menu" autofocus aria-label="Разделы сайта">
-  <div class="head"><span class="menu-mark">Бретёр</span><button class="menu-close" type="button" id="menu-close" commandfor="menu" command="close" aria-label="Закрыть меню"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l18 18M22 4 4 22"/></svg></button></div>
-  <nav aria-label="Меню сайта"><ul>
-    <li><a href="/">Главная</a></li>
-    <li><a href="/catalog/">Каталог</a></li>
-    <li><a href="/vyezd-mastera/">Выезд мастера</a></li>
-    <li><a href="/gift/">Подарочный сертификат</a></li>
-    <li><a href="/journal/">Журнал</a></li>
-    <li><a href="/#prices">Стоимость пошива</a></li>
-    <li><a href="/#zayavka">Запись на встречу</a></li>
-    <li><a href="#contact-info">Контакты</a></li>
-  </ul></nav>
-  <div class="menu-contacts">
-    <a href="#contact-info" data-dial="+74991134747" aria-label="Позвонить +7 (499) 113-47-47" data-analytics="contact-phone" data-analytics-placement="menu" data-analytics-button="menu_phone">+7 (499) 113-47-47</a>
-    <a href="https://t.me/+AIAXmkg5m88wNmEy" aria-label="Бретёр Live в Telegram" title="Telegram" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="menu">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.4 11.1c5.9-2.6 12.1-5.2 17.6-7.3 1.5-.6 2.2.1 2 1.7-.5 3.8-1.6 10-2.4 14-.3 1.4-1.2 1.7-2.4 1l-6.1-4.1c-1.2-.8-1.2-1.3-.3-2.2l6.3-6c.4-.4.1-.7-.4-.4l-8.8 5.8c-.6.4-1.3.5-2.1.2l-3.4-1.1c-1.2-.4-1.2-1.1 0-1.6Z"/></svg>
-    </a>
-    <a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" aria-label="Бретёр Live в MAX" title="MAX" data-analytics="catalog-channel" data-analytics-messenger="max" data-analytics-placement="menu">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1-4.8 18.8c-1.3 1-3.3 1.3-4.2.2C1.8 19.4 2 14.4 2 12A10 10 0 0 1 12 2Zm.1 4.9A5.2 5.2 0 0 0 7 11.8c-.1 1.6.1 4 .8 5.1.2.3.5.4.8.2l1.2-.6a5.1 5.1 0 1 0 2.3-9.6Z"/></svg>
-    </a>
+<nav class="menu" id="menu" aria-label="Меню">
+  <div class="menu__in">
+    <div class="menu__main">
+      <div class="menu__fig" aria-hidden="true">
+        <img class="is-on" data-src="/img/home/menu/hero.webp" alt="" style="z-index:1">
+        <img data-src="/img/home/menu/cat-classic.webp" alt="">
+        <img data-src="/img/home/menu/gift-poster.webp" alt="">
+        <img data-src="/img/home/menu/pose-2.webp" alt="">
+        <img data-src="/img/home/menu/master-oxford.webp" alt="" style="object-position:51% 50%">
+        <img data-src="/img/home/menu/step-4.webp" alt="">
+        <img data-src="/img/home/menu/founder2.webp" alt="">
+        <img data-src="/img/home/menu/ilu-1.webp" alt="">
+        <img data-src="/img/home/menu/ramm-loop-poster.webp" alt="">
+        <img data-src="/img/home/menu/polish-poster.webp" alt="">
+      </div>
+      <ul class="menu__list">
+        <li class="menu__item" data-img="0"><a href="/"><span>Главная</span></a></li>
+        <li class="menu__item" data-img="1"><a href="/#catalog"><span>Каталог обуви</span></a></li>
+        <li class="menu__item" data-img="2"><a href="/gift/"><span>Подарочный сертификат</span></a></li>
+        <li class="menu__item" data-img="3"><a href="/#fitting"><span>Индивидуальный пошив</span></a>
+          <div class="menu__sub" data-mf><a href="/#fitting">Этапы создания обуви</a><a href="/#stops">Анатомия комфорта</a><a href="/#wardrobe">Индивидуальные колодки</a></div></li>
+        <li class="menu__item" data-img="4"><a href="/#master"><span>Персональный сервис</span></a></li>
+        <li class="menu__item" data-img="5"><a href="/#after"><span>Гарантии</span></a></li>
+        <li class="menu__item" data-img="6"><a href="/#visit"><span>О Бретёр</span></a>
+          <div class="menu__sub" data-mf><a href="/#founder">Основатель</a><a href="/#story">История клиента</a></div></li>
+        <li class="menu__item" data-img="7"><a href="/journal/"><span>Журнал</span></a></li>
+        <li class="menu__item" data-img="8"><a href="https://t.me/+AIAXmkg5m88wNmEy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="menu"><span>Бретёр LIVE</span></a></li>
+        <li class="menu__item" data-img="9"><a href="#contact-info"><span>Контакты</span></a></li>
+      </ul>
+    </div>
+    <div class="menu__foot">
+      <div class="menu__l"><a data-mf href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="menu">+7 (499) 113-47-47</a><span class="menu__addr" data-mf>Пушкарёв пер., 20/17</span></div>
+      <div class="menu__msg" data-mf><a class="ul" href="https://t.me/breterbespoke" target="_blank" rel="noopener" data-analytics="contact-telegram" data-analytics-placement="menu">Telegram</a><a class="ul" href="/#meet-whatsapp">WhatsApp</a><a class="ul" href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" target="_blank" rel="noopener" data-analytics="contact-max" data-analytics-placement="menu">MAX</a></div>
+      <a class="ul menu__meet" data-mf href="/#meet">Встретиться с мастером</a>
+    </div>
   </div>
-</dialog>
+</nav>
 
-<main id="main" class="cx">
+<main id="main" class="cx" data-theme="light">
   <div class="cx-top page">
     <div>
       <span class="cx-label"><b>Каталог</b> · 41 модель</span>
@@ -284,28 +344,33 @@
   </form>
   <div class="rq-done" hidden tabindex="-1" role="status"><h3 class="invite">Заявка отправлена</h3><p>Мастер свяжется с вами выбранным способом и обсудит эту пару.</p></div>
 </dialog>
-<footer id="contact-info" class="inv closing" aria-label="Подвал">
-  <div class="up"><div class="idm" aria-hidden="true">Бретёр</div></div>
-  <div class="down">
-    <nav class="cols" aria-label="Разделы">
-      <div><p>Сервис мужской обуви</p><ul>
-        <li><a href="/catalog/">Каталог</a></li>
-        <li><a href="/vyezd-mastera/">Выезд мастера</a></li>
-        <li><a href="/gift/">Подарочный сертификат</a></li>
-        <li><a href="/journal/">Журнал</a></li>
-        <li><a href="/#prices">Стоимость пошива</a></li>
-        <li><a href="/#zayavka">Запись на встречу</a></li>
-      </ul></div>
-      <div><p>Контакты</p><ul class="contact-links"><li><a href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="footer">+7 (499) 113-47-47</a></li><li><a href="https://yandex.ru/maps/org/bretyor/160133078554/" data-analytics="route" data-analytics-placement="footer">Москва, Пушкарёв переулок, 20/17</a></li><li><a href="https://t.me/breterbespoke" data-analytics="contact-telegram" data-analytics-placement="footer">Написать Алексею в Telegram</a></li><li><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" data-analytics="contact-max" data-analytics-placement="footer">Написать Алексею в MAX</a></li><li>Бретёр Live · <a href="https://t.me/+AIAXmkg5m88wNmEy" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="footer">Telegram</a> · <a href="https://max.ru/join/JY_g5DBS3xILVDzjgX8Em5RYDtjlAVAg_VwXmQIht4c" data-analytics="catalog-channel" data-analytics-messenger="max" data-analytics-placement="footer">MAX</a></li></ul></div>
-      <div><p>Документы</p><ul>
-        <li><a href="/legal/privacy.html">Политика конфиденциальности</a></li>
-        <li><a href="/legal/company.html">Реквизиты</a></li>
-      </ul></div>
+<footer id="contact-info" class="foot dark" data-theme="dark">
+  <div class="foot__bg" aria-hidden="true"><video muted loop playsinline preload="none" tabindex="-1"></video></div>
+  <div class="foot__in" id="foot-in">
+    <a class="foot__up foot__sm" href="#top">Наверх <svg viewBox="0 0 9 12"><path d="M4.5 12V1M1 4.5l3.5-3.5L8 4.5" fill="none" stroke="currentColor"/></svg></a>
+    <div class="foot__brand">
+      <p class="foot__big"><span>Бретёр</span><a href="tel:+74991134747" data-analytics="contact-phone" data-analytics-placement="footer">+7 (499) 113-47-47</a></p>
+      <div class="foot__social"><p class="foot__h">Написать основателю Алексею Гришину</p><div class="foot__soc"><a href="https://t.me/breterbespoke" target="_blank" rel="noopener" data-analytics="contact-telegram" data-analytics-placement="footer">Telegram</a><a href="/#meet-whatsapp">WhatsApp</a><a href="https://max.ru/u/f9LHodD0cOJbXgteshw434gvr2W2woOTa3HnyYlZMlAyRp88mzJlQObtI2I" target="_blank" rel="noopener" data-analytics="contact-max" data-analytics-placement="footer">MAX</a></div></div>
+    </div>
+    <nav class="foot__nav" aria-label="Разделы">
+      <div class="foot__col foot__col--lg"><p class="foot__h">Каталог</p><ul><li><a href="/#model-classic">Классика</a></li><li><a href="/#model-boots">Ботинки</a></li><li><a href="/#model-loafers">Лоферы</a></li><li><a href="/#model-sneakers">Кроссовки</a></li><li><a href="/#model-soft">Мягкая обувь</a></li></ul></div>
+      <div class="foot__col"><p class="foot__h">Индивидуальный пошив</p><ul><li><a href="/#stops">Больше, чем размер</a></li><li><a href="/#fitting">Этапы пошива</a></li><li><a href="/#stops">Анатомия комфорта</a></li><li><a href="/#wardrobe">Персональный стандарт</a></li></ul></div>
+      <div class="foot__col"><p class="foot__h">О Бретёр</p><ul><li><a href="/#founder">Основатель</a></li><li><a href="/#story">История клиента</a></li><li><a href="/journal/">Журнал</a></li><li><a href="https://t.me/+AIAXmkg5m88wNmEy" target="_blank" rel="noopener" data-analytics="catalog-channel" data-analytics-messenger="telegram" data-analytics-placement="footer">Бретёр LIVE</a></li></ul></div>
+      <div class="foot__col"><p class="foot__h">Дополнительно</p><ul><li><a href="/gift/">Подарочный сертификат</a></li><li><a href="/#after">Гарантии</a></li><li><a href="/#master">Персональный сервис</a></li></ul></div>
+      <div class="foot__col"><p class="foot__h">Ателье в Москве</p><ul><li><p>Пушкарёв пер., 20/17</p></li><li><a href="https://yandex.ru/maps/org/bretyor/160133078554/" data-analytics="route" data-analytics-placement="footer" target="_blank" rel="noopener">Построить маршрут</a></li><li><a href="/#meet">Встретиться с мастером</a></li></ul></div>
     </nav>
+    <div class="foot__bottom foot__sm">
+      <a class="foot__logo" href="/" aria-label="Бретёр — главная"><svg viewBox="0 0 29 44"><use href="#logo"/></svg><span>БРЕТЕР</span></a>
+      <p class="copy">© Бретёр, 2026</p>
+      <div class="foot__docs"><a href="/legal/privacy.html">Политика конфиденциальности</a><a href="/legal/consent-booking.html">Согласие на обработку персональных данных</a><a href="/legal/company.html">Реквизиты</a></div>
+    </div>
   </div>
-  <div class="fine"><span>© Бретёр · Сервис мужской обуви · Москва</span><span>Основатель — Алексей Гришин</span></div>
 </footer>
 <aside class="cookie-notice" aria-label="Файлы cookie" hidden><span>Мы используем <a href="/legal/cookies.html">файлы cookie</a>.</span><button type="button" data-cookie-ok>ОК</button></aside>
+<script src="/assets/breter/vendor/gsap.min.js" defer></script>
+<script src="/assets/breter/vendor/ScrollTrigger.min.js" defer></script>
+<script src="/assets/breter/vendor/lenis.min.js" defer></script>
+<script src="/assets/breter/main.js?v=f48059c27c" defer></script>
 <script>
 
 (() => {

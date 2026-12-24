@@ -1,0 +1,962 @@
+/* Бретёр — взаимодействие и движение. Один файл для главной и внутренних страниц.
+   Фокусные моменты: две перебивки, где фото с полного экрана «собирается» в кадр макета.
+   Остальное: фото выезжают из маски, текст появляется по шагам, обратная связь на кнопках. */
+(() => {
+  const d = document.documentElement;
+  const RM = d.classList.contains('rm');
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const rem = () => parseFloat(getComputedStyle(d).fontSize) || 10;
+  const mobile = window.matchMedia('(max-width: 900px)');
+  const hasGsap = !!(window.gsap && window.ScrollTrigger);
+  let lenis = null;
+  const HOME = !!$('section#top');
+  const PAGE = document.body.dataset.pageType || '';
+  let openTile = () => {};
+
+  /* Прежние адреса разделов: закладки и ссылки из статей ведут в новые блоки */
+  const ALIAS = {
+    prices: 'price', bespoke: 'price', zayavka: 'meet', booking: 'meet', alteration: 'meet', faq: 'meet', 'meet-whatsapp': 'meet',
+    models: 'catalog', method: 'fitting', process: 'fitting', production: 'fitting', workshop: 'visit', motion: 'stops', tasks: 'stops',
+    materials: 'taste', service: 'master', repeat: 'wardrobe', guarantees: 'after', reviews: 'story', home: 'top', 'contact-info': 'contacts',
+  };
+  const spot = (href) => {
+    const id = decodeURIComponent(href.slice(1));
+    if (!id) return null;
+    const tile = /^model-/.test(id) && $$('.cat__i')[['classic', 'boots', 'loafers', 'sneakers', 'soft'].indexOf(id.slice(6))];
+    if (tile) { setTimeout(() => openTile(tile), RM ? 0 : 1100); return tile; }
+    if (id === 'meet-whatsapp') {
+      const r = $('#form input[value="whatsapp"]');
+      if (r) r.checked = true;
+    }
+    return document.getElementById(id) || document.getElementById(ALIAS[id] || '');
+  };
+  // отступ сверху: карточка модели встаёт по центру, на внутренних страницах остаётся место под шапкой
+  const under = (el) => {
+    if (el.matches('.cat__i')) return (window.innerHeight - el.offsetHeight) / 2;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const bar = $('#hdr').offsetHeight;
+    if (PAGE === 'gift') return el.matches('section') ? (top < bar * 2 ? top : 0) : bar + 26;
+    return HOME ? 0 : Math.min(top, bar + 26);
+  };
+
+  let refreshTimer;
+  const refreshSoon = () => {
+    if (!hasGsap) return;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 750);
+  };
+
+  /* Кнопки: заливка целиком на CSS (поднимается снизу, уходит вверх), без вспышки при нажатии */
+
+  /* ---------- Раскрытия: в группе открыт один пункт ---------- */
+  function initAccordions() {
+    $$('[data-acc]').forEach((g) => {
+      const items = $$('.acc__item', g);
+      items.forEach((it) => {
+        $('.acc__head', it).addEventListener('click', () => {
+          const willOpen = !it.classList.contains('is-open');
+          items.forEach((x) => {
+            const on = x === it && willOpen;
+            x.classList.toggle('is-open', on);
+            $('.acc__head', x).setAttribute('aria-expanded', on);
+          });
+          refreshSoon();
+        });
+      });
+    });
+  }
+
+  /* Смена снимков в одном кадре: новый выезжает снизу поверх прежнего (меню) */
+  function swapper(fig) {
+    const imgs = $$('img', fig);
+    let cur = 0;
+    let z = 1;
+    let tidy;
+    return (k) => {
+      const im = imgs[k];
+      if (!im || k === cur) return;
+      im.style.transition = 'none';
+      im.classList.remove('is-on');
+      void im.offsetWidth;
+      im.style.transition = '';
+      im.style.zIndex = ++z;
+      im.classList.add('is-on');
+      cur = k;
+      clearTimeout(tidy);
+      tidy = setTimeout(() => imgs.forEach((x, i) => { if (i !== cur) x.classList.remove('is-on'); }), 950);
+    };
+  }
+
+  /* ---------- Шапка и «Связаться» ---------- */
+  function initHeader() {
+    const hdr = $('#hdr');
+    const dd = $('#dd');
+    const ddBtn = $('.hdr__contact', dd);
+    const hero = $('section#top');
+    const themed = $$('[data-theme]').filter((el) => !$('[data-theme]', el));
+
+    // карточка «Связаться» начинается с размера самой кнопки и вырастает вниз
+    const sizeDd = () => {
+      dd.style.setProperty('--bw', `${ddBtn.offsetWidth}px`);
+      dd.style.setProperty('--bh', `${ddBtn.offsetHeight}px`);
+    };
+    sizeDd();
+    window.addEventListener('resize', sizeDd);
+    if (document.fonts) document.fonts.ready.then(sizeDd);
+
+    const closeDd = () => { dd.classList.remove('is-open'); ddBtn.setAttribute('aria-expanded', 'false'); };
+    ddBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = dd.classList.toggle('is-open');
+      ddBtn.setAttribute('aria-expanded', open);
+    });
+    document.addEventListener('click', (e) => { if (!dd.contains(e.target)) closeDd(); });
+    $$('#dd-panel a').forEach((a) => a.addEventListener('click', closeDd));
+
+    const menu = initMenu(closeDd);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { menu.close(); closeDd(); }
+    });
+
+    // цвет полос браузера: первый снимок, подвал, тёмные и светлые блоки
+    const meta = $('meta[name="theme-color"]');
+    let edge = '';
+    const setEdge = (s) => {
+      const c = s === hero ? '#14212c' : s.classList.contains('foot') ? '#0b0a0a' : s.dataset.theme === 'dark' ? '#171616' : '#ffffff';
+      if (c === edge) return;
+      edge = c;
+      d.style.setProperty('--edge', c);
+      if (meta) meta.content = c;
+    };
+
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const heroH = hero ? hero.offsetHeight : 140;
+      hdr.classList.toggle('is-solid', !hero || y > heroH * 0.72);
+      const goingDown = y > lastY + 2;
+      const goingUp = y < lastY - 2;
+      const busy = d.classList.contains('menu-anim') || d.classList.contains('menu-open');
+      if (busy) hdr.classList.remove('is-hidden');
+      else if (goingDown && y > heroH && !dd.classList.contains('is-open')) hdr.classList.add('is-hidden');
+      else if (goingUp || y <= heroH) hdr.classList.remove('is-hidden');
+      lastY = y;
+      if (!hero) d.classList.toggle('nav-hidden', hdr.classList.contains('is-hidden'));
+      const probe = 40;
+      const mid = window.innerHeight / 2;
+      let seen = false;
+      for (const s of themed) {
+        const r = s.getBoundingClientRect();
+        if (!seen && r.top <= probe && r.bottom > probe) {
+          seen = true;
+          const dark = s.dataset.theme === 'dark';
+          hdr.classList.toggle('t-dark', dark);
+          hdr.classList.toggle('t-light', !dark);
+        }
+        if (r.top <= mid && r.bottom > mid) { setEdge(s); break; }
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    hdr.addEventListener('focusin', () => { hdr.classList.remove('is-hidden'); d.classList.remove('nav-hidden'); });
+    onScroll();
+  }
+
+  /* ---------- Меню ----------
+     Открытие: видимая часть страницы уезжает вниз с наклоном и открывает меню под собой,
+     фото опускается на место, пункты выходят из-под маски по очереди.
+     Закрытие: страница возвращается снизу; по пункту меню — уже с нужным разделом. */
+  function initMenu(closeDd) {
+    const menu = $('#menu');
+    const burger = $('#burger');
+    const inner = $('.menu__in', menu);
+    const fig = $('.menu__fig', menu);
+    const words = $$('.menu__item > a > span', menu);
+    const fades = $$('[data-mf]', menu);
+    const anim = hasGsap && !RM;
+    const DEG = 4;
+    let open = false;
+    let busy = false;
+
+    // фото слева меняется по пункту под курсором: новое выезжает снизу поверх прежнего
+    const show = swapper(fig);
+    // снимки меню грузятся, когда к нему потянулись, или в спокойную минуту после загрузки страницы
+    const wake = () => $$('img[data-src]', fig).forEach((im) => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+    ['pointerenter', 'pointerdown', 'focus'].forEach((n) => burger.addEventListener(n, wake, { once: true }));
+    window.addEventListener('load', () => setTimeout(() => { if (!mobile.matches) wake(); }, 4000));
+    $$('.menu__item', menu).forEach((it) => {
+      const k = +it.dataset.img;
+      it.addEventListener('pointerenter', () => show(k));
+      $('a', it).addEventListener('focus', () => show(k));
+    });
+
+    // видимые на экране блоки страницы двигаются вместе, как один лист
+    let band = [];
+    const collect = () => {
+      const H = window.innerHeight;
+      const pinned = hasGsap && ScrollTrigger.getAll().some((t) => t.pin && t.isActive);
+      band = pinned ? [] : $$(HOME ? 'main > *' : 'main').concat($$('.foot')).filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > 0 && r.top < H;
+      });
+      const cx = window.innerWidth / 2;
+      band.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        el.style.transformOrigin = `${cx - r.left}px ${-r.top}px`;
+        el.style.willChange = 'transform';
+        // светлые блоки берут белый фон у страницы — на время движения даём его им самим
+        const bg = getComputedStyle(el).backgroundColor;
+        if (bg === 'transparent' || /rgba\(0, 0, 0, 0\)/.test(bg)) { el.style.backgroundColor = '#fff'; el.dataset.bgTmp = '1'; }
+      });
+    };
+    const clearBand = () => {
+      band.forEach((el) => {
+        el.style.transform = ''; el.style.transformOrigin = ''; el.style.willChange = '';
+        if (el.dataset.bgTmp) { el.style.backgroundColor = ''; delete el.dataset.bgTmp; }
+      });
+      band = [];
+    };
+    const geo = { p: 0 };
+    const render = () => {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const p = geo.p;
+      const tan = Math.tan((DEG * p * Math.PI) / 180);
+      const T = p * (H + (W / 2) * Math.tan((DEG * Math.PI) / 180) + 40);
+      menu.style.clipPath = `polygon(0px 0px, ${W}px 0px, ${W}px ${T + (W / 2) * tan}px, 0px ${T - (W / 2) * tan}px)`;
+      const tf = `translate3d(0, ${T}px, 0) rotate(${DEG * p}deg)`;
+      band.forEach((el) => { el.style.transform = tf; });
+      inner.style.transform = `translate3d(0, ${(p - 1) * H * 0.14}px, 0)`;
+    };
+    const lock = (v) => {
+      if (lenis) v ? lenis.stop() : lenis.start();
+      else document.body.style.overflow = v ? 'hidden' : '';
+    };
+    const label = (v) => {
+      burger.setAttribute('aria-expanded', v);
+      burger.setAttribute('aria-label', v ? 'Закрыть меню' : 'Меню');
+    };
+    const jump = (t) => {
+      const y = t.getBoundingClientRect().top + window.scrollY;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo(0, y);
+      if (hasGsap) ScrollTrigger.update();
+    };
+
+    let opening = null;
+    let queued = null;
+    const openMenu = () => {
+      if (open || busy) return;
+      open = true;
+      closeDd();
+      $('#hdr').classList.remove('is-hidden');
+      lock(true);
+      label(true);
+      menu.classList.add('is-vis');
+      d.classList.add('menu-open');
+      if (!anim) return;
+      busy = true;
+      collect();
+      d.classList.add('menu-anim');
+      geo.p = 0;
+      render();
+      gsap.set(words, { yPercent: 115 });
+      gsap.set(fades, { opacity: 0, y: 14 });
+      opening = gsap.timeline({
+        onComplete: () => {
+          opening = null;
+          clearBand();
+          menu.style.clipPath = 'none';
+          d.classList.remove('menu-anim');
+          busy = false;
+          if (queued) { const [to] = queued; queued = null; closeMenu(to); }
+        },
+      })
+        .to(geo, { p: 1, duration: 1.15, ease: 'power3.inOut', onUpdate: render }, 0)
+        .fromTo(fig, { rotate: -6, yPercent: -16, scale: 1.06 }, { rotate: 0, yPercent: 0, scale: 1, duration: 1.5, ease: 'expo.out' }, 0.3)
+        .to(words, { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.045 }, 0.55)
+        .to(fades, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.04 }, 0.85);
+    };
+
+    const closeMenu = (target) => {
+      if (open && busy && opening) { queued = [target]; opening.timeScale(5); return; }
+      if (!open || busy) return;
+      open = false;
+      label(false);
+      const done = () => {
+        menu.classList.remove('is-vis');
+        menu.style.clipPath = '';
+        inner.style.transform = '';
+        d.classList.remove('menu-open', 'menu-anim');
+        lock(false);
+      };
+      if (!anim) { done(); if (target) jump(target); return; }
+      busy = true;
+      if (target) jump(target);
+      collect();
+      d.classList.add('menu-anim');
+      geo.p = 1;
+      render();
+      gsap.timeline({ onComplete: () => { clearBand(); done(); busy = false; } })
+        .to(geo, { p: 0, duration: 1.05, ease: 'power3.inOut', onUpdate: render }, 0)
+        .call(() => d.classList.remove('menu-open'), null, 0.6);
+    };
+
+    burger.addEventListener('click', () => (open ? closeMenu() : openMenu()));
+    $$('a', menu).forEach((a) => a.addEventListener('click', (e) => {
+      const href = a.getAttribute('href') || '';
+      if (!href.startsWith('#')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeMenu(href.length > 1 ? spot(href) : null);
+    }));
+    // возврат кнопкой «Назад»: страница восстанавливается с закрытым меню
+    window.addEventListener('pageshow', (e) => { if (e.persisted) closeMenu(); });
+    return { open: openMenu, close: () => closeMenu() };
+  }
+
+  /* ---------- Каталог: на телефоне первое нажатие показывает кнопку, второе ведёт в канал ---------- */
+  function initCatalog() {
+    if (!$('#cats')) return;
+    const tiles = $$('.cat__i');
+    openTile = (el) => open(el);
+    const open = (el) => {
+      tiles.forEach((x) => x.classList.toggle('is-open', x === el));
+      $('#cats').classList.toggle('has-open', !!el);
+    };
+    let touch = false;
+    tiles.forEach((el) => {
+      el.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+      // курсор сдвинулся на другую карточку: кнопка переходит к ней
+      el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !el.classList.contains('is-open')) open(null); });
+      el.addEventListener('click', (e) => {
+        if (touch && !el.classList.contains('is-open')) { e.preventDefault(); open(el); }
+        touch = false;
+      });
+    });
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.cat__i')) open(null); });
+  }
+
+  /* ---------- Якоря: плавный переход ---------- */
+  function initAnchors() {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute('href');
+      if (id === '#') { e.preventDefault(); return; }
+      const target = spot(id);
+      if (!target) return;
+      e.preventDefault();
+      if (!HOME) history.replaceState(history.state, '', id === '#top' ? location.pathname + location.search : id);
+      if (lenis) lenis.scrollTo(target, { offset: -under(target), duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
+      else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - under(target), behavior: RM ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* ---------- Видео: без звука, по кругу, только когда видны ---------- */
+  function initVideos() {
+    const vids = $$('video[data-loop]');
+    vids.forEach((v) => { v.muted = true; v.playsInline = true; });
+    if (!('IntersectionObserver' in window)) { vids.forEach((v) => v.play().catch(() => {})); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const v = en.target;
+        if (en.isIntersecting && !document.hidden) v.play().catch(() => {});
+        else v.pause();
+      });
+    }, { rootMargin: '25% 0px' });
+    vids.forEach((v) => io.observe(v));
+  }
+
+  /* ---------- Видео в подвале: своё для широкого и для высокого экрана, грузится только на подходе ---------- */
+  function initFootVideo() {
+    const foot = $('.foot');
+    const v = $('.foot__bg video');
+    if (!v) return;
+    const tall = window.matchMedia('(max-aspect-ratio: 1/1)');
+    let near = false;
+    let seen = false;
+    v.muted = true;
+    const play = () => { if (seen && !RM && !document.hidden) v.play().catch(() => {}); };
+    const set = () => {
+      const name = tall.matches ? '/media/home/foot-m' : '/media/home/foot';
+      v.poster = name + '.webp';
+      if (RM) return;
+      v.src = name + '.mp4';
+      play();
+    };
+    tall.addEventListener('change', () => { if (near) set(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else play(); });
+    if (!('IntersectionObserver' in window)) { near = seen = true; set(); return; }
+    const load = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      near = true;
+      load.disconnect();
+      set();
+    }, { rootMargin: '150% 0px' });
+    const show = new IntersectionObserver((es) => {
+      seen = es[es.length - 1].isIntersecting;
+      if (seen) play(); else v.pause();
+    }, { rootMargin: '5% 0px' });
+    load.observe(foot);
+    show.observe(foot);
+  }
+
+  /* ---------- Просмотр видео: «Смотреть походку», «Смотреть примерку», «Видеоотзыв» ---------- */
+  function initVideoBox() {
+    const box = $('#vid');
+    if (!box) return;
+    const v = $('video', box);
+    const bar = $('.vid__bar i', box);
+    const close = $('.vid__x', box);
+    let from = null;
+    const hide = () => {
+      if (!box.classList.contains('is-open')) return;
+      box.classList.remove('is-open');
+      box.inert = true;
+      v.pause();
+      if (lenis) lenis.start(); else document.body.style.overflow = '';
+      if (from) from.focus({ preventScroll: true });
+    };
+    $$('[data-video]').forEach((b) => b.addEventListener('click', () => {
+      from = b;
+      const at = parseFloat(b.dataset.at) || 0;
+      if (v.getAttribute('src') !== b.dataset.video) v.src = b.dataset.video;
+      if (b.dataset.poster) v.poster = b.dataset.poster; else v.removeAttribute('poster');
+      const seek = () => { v.currentTime = at; };
+      if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
+      box.inert = false;
+      box.classList.add('is-open');
+      box.classList.remove('is-paused');
+      if (lenis) lenis.stop(); else document.body.style.overflow = 'hidden';
+      v.play().catch(() => box.classList.add('is-paused'));
+      close.focus({ preventScroll: true });
+    }));
+    v.addEventListener('timeupdate', () => { bar.style.transform = `scaleX(${v.duration ? v.currentTime / v.duration : 0})`; });
+    v.addEventListener('ended', hide);
+    $('.vid__box', box).addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (v.paused) { v.play().catch(() => {}); box.classList.remove('is-paused'); } else { v.pause(); box.classList.add('is-paused'); }
+    });
+    close.addEventListener('click', hide);
+    box.addEventListener('click', hide);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  }
+
+  /* ---------- «Отправить руководителю», «Переслать помощнику» ---------- */
+  function initShare() {
+    $$('[data-share]').forEach((b) => b.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if (navigator.share) {
+        try { await navigator.share(data); } catch (_) { /* отменено */ }
+      } else {
+        location.href = `mailto:?subject=${encodeURIComponent(document.title)}&body=${encodeURIComponent(location.href)}`;
+      }
+    }));
+  }
+
+  /* ---------- Подарочный сертификат: сумма на ползунке ---------- */
+  function initGift() {
+    const rng = $('#gift-rng');
+    if (!rng) return null;
+    const inp = $('input', rng);
+    const knob = $('.rng__k', rng);
+    const sum = $('#gift-sum');
+    const own = $('#form-sum');
+    const comment = $('#form').elements.comment;
+    const [min, max, step] = [+inp.min, +inp.max, +inp.step];
+    const share = (v) => (v - min) / (max - min);
+    const snap = (p) => min + Math.round((Math.min(1, Math.max(0, p)) * (max - min)) / step) * step;
+    const fmt = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+    const pos = { p: share(+inp.value) };
+    const draw = () => rng.style.setProperty('--p', pos.p.toFixed(4));
+    const phrase = () => `Сертификат на ${fmt(+inp.value)}\u00a0₽`;
+    let note = '';
+
+    // выбранная сумма уходит в заявку, свой текст гостя не трогаем
+    const toForm = (force) => {
+      if (own) { own.textContent = phrase(); return; }
+      if (!(force ? !comment.value || comment.value === note : note && comment.value === note)) return;
+      note = phrase();
+      comment.value = note;
+    };
+    const show = (now) => {
+      sum.textContent = fmt(+inp.value);
+      inp.setAttribute('aria-valuetext', `${fmt(+inp.value)} рублей`);
+      const p = share(+inp.value);
+      if (hasGsap && !RM && !now) gsap.to(pos, { p, duration: 0.45, ease: 'power3.out', overwrite: true, onUpdate: draw });
+      else { pos.p = p; draw(); }
+      toForm(false);
+    };
+
+    // мышь и палец: на телефоне вертикальное движение остаётся прокруткой страницы
+    let drag = null;
+    const move = (e) => {
+      const r = rng.getBoundingClientRect();
+      const k = knob.offsetWidth;
+      const v = snap((e.clientX - r.left - k / 2) / (r.width - k));
+      if (v !== +inp.value) { inp.value = v; show(); }
+    };
+    const grab = (e) => {
+      gsapStop();
+      drag.on = true;
+      rng.classList.add('is-drag');
+      rng.setPointerCapture(e.pointerId);
+      move(e);
+    };
+    const gsapStop = () => { if (intro) { intro.kill(); intro = null; show(); } };
+    const drop = () => { drag = null; rng.classList.remove('is-drag'); };
+    rng.addEventListener('pointerdown', (e) => {
+      if (e.button || drag) return;
+      rng.classList.add('by-ptr'); // обводка фокуса нужна только при работе с клавиатуры
+      drag = { id: e.pointerId, x: e.clientX, on: false };
+      if (e.pointerType === 'mouse') { e.preventDefault(); grab(e); inp.focus({ preventScroll: true }); }
+    });
+    rng.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.on) move(e);
+      else if (Math.abs(e.clientX - drag.x) > 5) grab(e);
+    });
+    rng.addEventListener('pointerup', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.on) { gsapStop(); move(e); }
+      drop();
+    });
+    rng.addEventListener('pointercancel', drop);
+    // клавиатура и программы чтения с экрана
+    inp.addEventListener('keydown', () => rng.classList.remove('by-ptr'));
+    inp.addEventListener('input', () => { gsapStop(); show(); });
+    $('#gift-go').addEventListener('click', () => toForm(true));
+
+    // при первом появлении ручка сама проходит от начала до суммы: видно, что её можно двигать
+    let intro = null;
+    const play = () => {
+      const target = share(+inp.value);
+      gsap.killTweensOf(pos);
+      pos.p = 0;
+      const step1 = () => { draw(); sum.textContent = fmt(snap(pos.p)); };
+      step1();
+      intro = gsap.to(pos, { p: target, duration: 1.9, ease: 'power2.inOut', paused: true, onUpdate: step1, onComplete: () => { intro = null; show(); } });
+      ScrollTrigger.create({ trigger: rng, start: 'top 88%', once: true, onEnter: () => { if (intro) intro.delay(0.35).play(); } });
+    };
+    show(true);
+    return play;
+  }
+
+  /* ---------- Форма ---------- */
+  function initForm() {
+    const form = $('#form');
+    if (!form) return;
+    const el = form.elements;
+    const tel = el.phone;
+    const fName = $('#f-name');
+    const fPhone = $('#f-phone');
+    const consent = $('#consent');
+    const err = $('#form-err');
+    const ok = $('#form-ok');
+    const btn = $('button[type="submit"]', form);
+    const label = btn.lastChild;
+    const text = label.textContent;
+    const CONTACT = { call: 'Звонок', whatsapp: 'WhatsApp', telegram: 'Telegram', max: 'MAX' };
+    const CODE = { call: 'phone', whatsapp: 'whatsapp', telegram: 'telegram', max: 'max' };
+    const gift = form.dataset.kind === 'gift' ? $('#gift-rng input') : null;
+    let id = '';
+    let busy = false;
+
+    const say = (msg) => { err.textContent = msg; err.hidden = !msg; refreshSoon(); };
+    tel.addEventListener('input', () => {
+      let v = tel.value.replace(/\D/g, '');
+      if (!v) { tel.value = ''; return; }
+      if (v[0] === '8') v = `7${v.slice(1)}`;
+      if (v[0] !== '7') v = `7${v}`;
+      v = v.slice(0, 11);
+      let out = '+7';
+      if (v.length > 1) out += ` ${v.slice(1, 4)}`;
+      if (v.length > 4) out += ` ${v.slice(4, 7)}`;
+      if (v.length > 7) out += `-${v.slice(7, 9)}`;
+      if (v.length > 9) out += `-${v.slice(9, 11)}`;
+      tel.value = out;
+      fPhone.classList.remove('is-error');
+    });
+    el.name.addEventListener('input', () => fName.classList.remove('is-error'));
+    el.consent.addEventListener('change', () => consent.classList.remove('is-error'));
+
+    // заявка принята: цель в Метрике и в счётчике визитов, если посетитель не отключил статистику
+    const track = (channel, place) => {
+      const site = window.breter;
+      if (site && gift) site.goal('b2_gift_request_success', { page_path: '/gift/', placement: 'page', contact: CODE[channel] });
+      else if (site) site.goal('b2_meeting_request_success', { page_path: '/', placement: 'booking', contact: CODE[channel], format: place });
+      const send = () => {
+        if (d.dataset.analyticsState !== 'on' || navigator.globalPrivacyControl === true) return;
+        try {
+          if (localStorage.getItem('wv_optout') === '1' || localStorage.getItem('breter_analytics_preference') === 'off') return;
+          if (window.wv && window.wv.goal) window.wv.goal('lead');
+        } catch (_) { /* статистика не мешает заявке */ }
+      };
+      const ready = () => {
+        if (window.wv && window.wv.goal) send();
+        else { const s = $('script[data-breter-webvisor]'); if (s) s.addEventListener('load', send, { once: true }); }
+      };
+      if (d.dataset.analyticsState) ready();
+      else document.addEventListener('breter:analytics-state', ready, { once: true });
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const name = el.name.value.trim();
+      const okName = name.length > 0 && name.length <= 100;
+      const okPhone = tel.value.replace(/\D/g, '').length === 11;
+      const okConsent = el.consent.checked;
+      fName.classList.toggle('is-error', !okName);
+      fPhone.classList.toggle('is-error', !okPhone);
+      consent.classList.toggle('is-error', !okConsent);
+      el.name.setAttribute('aria-invalid', !okName);
+      tel.setAttribute('aria-invalid', !okPhone);
+      if (!okName || !okPhone || !okConsent) {
+        say(!okName ? 'Напишите, пожалуйста, имя' : !okPhone ? 'Проверьте номер телефона' : 'Подтвердите согласие, чтобы отправить заявку');
+        (!okName ? el.name : !okPhone ? tel : el.consent).focus();
+        return;
+      }
+      busy = true;
+      say('');
+      btn.disabled = true;
+      label.textContent = 'Отправляем…';
+      if (!id) id = crypto.randomUUID(); // повторная отправка той же заявки не создаёт вторую
+      const channel = el.channel.value;
+      const place = gift ? 'later' : el.place.value;
+      let note = el.comment.value.trim();
+      const sum = gift ? +gift.value : 0;
+      // номинал до 30 000 ₽ сервер отдельным полем не принимает: такая сумма уходит текстом заявки
+      if (gift && sum < 30000) note = `Подарочный сертификат на ${sum} ₽\nhttps://bretershop.ru/gift/${note ? `\n${note}` : ''}`;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requestId: id, name, phone: tel.value, contact: CONTACT[channel], format: place, note,
+            pair: null, consent: true, ...(sum >= 30000 ? { giftAmount: sum } : {}), campaign: window.breter ? window.breter.campaign() : {},
+          }),
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!res.ok || (await res.json()).ok !== true) throw new Error('request failed');
+        form.hidden = true;
+        ok.hidden = false;
+        ok.focus({ preventScroll: true });
+        refreshSoon();
+        track(channel, place);
+      } catch (_) {
+        say('Отправку пока не удалось подтвердить. Повторите попытку или позвоните в сервис.');
+      } finally {
+        busy = false;
+        btn.disabled = false;
+        label.textContent = text;
+      }
+    });
+  }
+
+  /* ---------- Внутренние страницы: оглавление статьи и спокойное появление ---------- */
+  function initInner() {
+    if (HOME || !('IntersectionObserver' in window)) return;
+
+    // в оглавлении отмечен раздел, который сейчас читают
+    const toc = $$('.article-grid > nav a');
+    if (toc.length) {
+      const box = toc[0].parentElement;
+      box.setAttribute('data-lenis-prevent', '');
+      const heads = toc.map((a) => document.getElementById(a.hash.slice(1)));
+      let cur = -1;
+      const mark = () => {
+        const line = window.innerHeight * 0.34;
+        let k = 0;
+        heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top < line) k = i; });
+        if (k === cur) return;
+        cur = k;
+        toc.forEach((a, i) => { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+        const a = toc[k];
+        if (box.scrollHeight > box.clientHeight) box.scrollTo({ top: a.offsetTop - box.clientHeight / 2, behavior: RM ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', mark, { passive: true });
+      mark();
+    }
+
+    if (RM || !hasGsap) return;
+    const items = $$('.story-link, .article-copy > *, .editorial-next, .further > h2');
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const im = $('.story-shot img', e.target);
+      const show = () => e.target.classList.add('is-in');
+      if (!im || im.complete) { show(); return; }
+      // снимок ещё грузится: ждём, но не дольше 1,2 секунды
+      Promise.race([im.decode().catch(() => {}), new Promise((r) => { setTimeout(r, 1200); })]).then(show);
+    }), { rootMargin: '0px 0px -7% 0px' });
+    items.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      // то, что уже на экране или выше него, не прячем
+      if (r.height && r.top < window.innerHeight * 0.93) return;
+      el.classList.add('rv');
+      io.observe(el);
+    });
+  }
+
+  initAccordions();
+  initHeader();
+  initAnchors();
+  initCatalog();
+  initVideos();
+  initFootVideo();
+  initVideoBox();
+  initShare();
+  initForm();
+  const giftIntro = initGift();
+  initInner();
+
+  /* Переход по ссылке с разделом: высота страницы окончательно известна только после расчёта закреплений */
+  let landed = null;
+  const land = () => {
+    if (!(HOME || PAGE === 'gift') || !location.hash) return;
+    if (location.hash === '#journal') { location.replace('/journal/'); return; }
+    const t = spot(location.hash);
+    if (!t || (landed !== null && Math.abs(window.scrollY - landed) > 4)) return;
+    const y = t.getBoundingClientRect().top + window.scrollY - under(t);
+    if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else window.scrollTo(0, y);
+    landed = Math.round(window.scrollY);
+  };
+  window.addEventListener('hashchange', () => { landed = null; land(); });
+
+  if (!hasGsap || RM) {
+    d.classList.remove('js');
+    land();
+    window.addEventListener('load', land);
+    return;
+  }
+
+  /* ================= Движение (GSAP) ================= */
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
+
+  if (window.Lenis && (HOME || ['gift', 'journal', 'article'].includes(PAGE))) {
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+  const fast = () => Math.abs((lenis && lenis.velocity) || 0) > 35;
+
+  const fontsReady = Promise.race([
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]);
+
+  fontsReady.then(() => {
+    heroIntro();
+    interludes();         // закрепления создаём раньше остальных триггеров ниже по странице
+    reveals();
+    imageReveals();
+    signature();
+    lasts();
+    parallax();
+    stepHover();
+    if (giftIntro) giftIntro();
+    panels();
+    ScrollTrigger.refresh();
+    land();
+    window.addEventListener('load', () => { ScrollTrigger.refresh(); land(); });
+  });
+
+  /* Первый экран: фото раскрывается по дуге макета, заголовок выходит построчно */
+  function heroIntro() {
+    if (!HOME) return;
+    const media = $('.s1__media');
+    const img = $('.s1__media img');
+    const lines = $$('#hero-title .ln > span');
+    const rest = $$('[data-intro]');
+    const cs = getComputedStyle(d);
+    const u = parseFloat(cs.getPropertyValue('--u0')) || 1;
+    const gu = parseFloat(cs.getPropertyValue('--gu')) || 0;
+    const [a, b] = mobile.matches
+      ? ['ellipse(203% 14% at 50% 0%)', 'ellipse(203% 100% at 50% 0%)']
+      : [`ellipse(${1436.5 * u}px ${110 * u}px at ${gu + 743.5 * u}px 0px)`,
+        `ellipse(${1436.5 * u}px ${601 * u}px at ${gu + 743.5 * u}px ${289 * u}px)`];
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.fromTo(media, { clipPath: a }, { clipPath: b, duration: 2.1,
+      // дальше форму держит CSS (и пересчитывает её при изменении окна)
+      onComplete: () => { d.classList.add('intro-done'); media.style.clipPath = ''; } }, 0)
+      .fromTo(img, { scale: 1.14 }, { scale: 1, duration: 2.6 }, 0)
+      .fromTo(lines, { y: 0, yPercent: 120 }, { y: 0, yPercent: 0, duration: 1.4, stagger: 0.09 }, 0.35)
+      .fromTo(rest, { opacity: 0, y: 2 * rem() }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.07, clearProps: 'transform' }, 0.75);
+
+    gsap.to('.s1__par', {
+      yPercent: mobile.matches ? 8 : 10, ease: 'none',
+      scrollTrigger: { trigger: '#top', start: 'top top', end: 'bottom top', scrub: true },
+    });
+  }
+
+  /* Перебивки: снимок с полного экрана собирается в кадр макета, затем строки выходят из маски */
+  function interludes() {
+    $$('[data-ilu]').forEach((sec) => {
+      const frame = $('.ilu__frame', sec);
+      const img = $('img', frame);
+      const lines = $$('.ln > span', sec);
+      // у второй перебивки строки для телефона и компьютера свои: такт считается отдельно
+      const sets = $('.m-only', sec)
+        ? [lines.filter((l) => !l.closest('.m-only')), lines.filter((l) => !l.closest('.d-only'))]
+        : [lines];
+      gsap.set(lines, { y: 0, yPercent: 160 });
+      const geo = () => {
+        const S = sec.getBoundingClientRect();
+        const F = frame.getBoundingClientRect();
+        return {
+          s: Math.max(S.width / F.width, S.height / F.height) * 1.02,
+          x: S.left + S.width / 2 - (F.left + F.width / 2),
+          y: S.top + S.height / 2 - (F.top + F.height / 2),
+        };
+      };
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sec, start: 'center center', end: () => (mobile.matches ? '+=70%' : '+=90%'),
+          pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true,
+        },
+      })
+        .fromTo(img, { x: () => geo().x, y: () => geo().y, scale: () => geo().s },
+          { x: 0, y: 0, scale: 1, ease: 'power2.inOut', duration: 1 }, 0);
+      sets.forEach((ls) => tl.to(ls, { yPercent: 0, ease: 'power3.out', duration: 0.5, stagger: 0.14 }, 0.72));
+    });
+  }
+
+  /* Колодка «ложится» на место, тень проявляется под ней */
+  function lasts() {
+    const im = $('.last__img');
+    const sh = $('.last__shadow');
+    if (!im) return;
+    const tl = gsap.timeline({ scrollTrigger: { trigger: im, start: 'top 88%', once: true } });
+    tl.fromTo(im, { opacity: 0, xPercent: 12 }, { opacity: 1, xPercent: 0, duration: 2, ease: 'expo.out' }, 0)
+      .fromTo(sh, { opacity: 0, scaleX: 0.6 }, { opacity: 1, scaleX: 1, duration: 2.2, ease: 'expo.out' }, 0.15);
+  }
+
+  /* Текст по шагам: надзаголовок → заголовок → абзац → кнопка */
+  function reveals() {
+    const items = $$('[data-r]');
+    items.forEach((el) => { if (el.getBoundingClientRect().bottom < 0) gsap.set(el, { opacity: 1 }); });
+    ScrollTrigger.batch(items, {
+      start: 'top 90%',
+      once: true,
+      interval: 0.1,
+      onEnter: (els) => {
+        const quick = fast();
+        gsap.fromTo(els, { opacity: 0, y: (quick ? 1.2 : 3) * rem() }, {
+          opacity: 1, y: 0,
+          duration: quick ? 0.5 : 1.1,
+          ease: 'expo.out',
+          stagger: quick ? 0.03 : Math.min(0.12, 0.6 / els.length),
+          overwrite: true,
+          clearProps: 'transform',
+        });
+      },
+    });
+  }
+
+  /* Фото выезжают из маски и «садятся» в кадр. Снимок заранее загружен и раскодирован, поэтому не дёргается */
+  function imageReveals() {
+    const ahead = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      ahead.unobserve(e.target);
+      $$('img', e.target).forEach((im) => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); });
+    }), { rootMargin: '150% 0px' });
+    const soft = mobile.matches;
+    $$('[data-img]').forEach((el) => {
+      const dir = el.dataset.img;
+      const from = dir === 'left' ? 'inset(0% 100% 0% 0%)'
+        : dir === 'right' ? 'inset(0% 0% 0% 100%)'
+          : 'inset(100% 0% 0% 0%)';
+      const media = $('img, video', el);
+      if (el.getBoundingClientRect().bottom < 0) {
+        gsap.set(el, { clipPath: 'inset(0% 0% 0% 0%)' });
+        return;
+      }
+      ahead.observe(el);
+      const tl = gsap.timeline({ paused: true });
+      // на телефоне маска открывается ровнее и дольше, без рывка в начале; правый снимок в паре чуть позже левого
+      const wait = soft && el.getBoundingClientRect().left > window.innerWidth * 0.3 ? 0.16 : 0;
+      tl.fromTo(el, { clipPath: from }, { clipPath: 'inset(0% 0% 0% 0%)', duration: soft ? 1.9 : 1.5, ease: soft ? 'power2.out' : 'expo.out' }, wait);
+      if (media) {
+        tl.fromTo(media, { scale: soft ? 1.26 : 1.22 }, { scale: 1, duration: soft ? 2.6 : 2.1, ease: soft ? 'power2.out' : 'expo.out', force3D: true, clearProps: 'transform' }, wait);
+      }
+      ScrollTrigger.create({
+        trigger: el, start: soft ? 'top 94%' : 'top 92%', once: true,
+        onEnter: () => {
+          const im = media && media.tagName === 'IMG' && !media.complete ? media : null;
+          if (!im) { tl.play(); return; }
+          // снимок ещё грузится: ждём, но не дольше 1,2 секунды
+          Promise.race([im.decode().catch(() => {}), new Promise((r) => { setTimeout(r, 1200); })]).then(() => tl.play());
+        },
+      });
+    });
+  }
+
+  /* Подпись основателя стоит на месте и спокойно проявляется вся сразу, чуть позже имени */
+  function signature() {
+    const el = $('[data-sign]');
+    if (!el) return;
+    const im = $('img', el);
+    ScrollTrigger.create({
+      trigger: el, start: 'top 86%', once: true,
+      onEnter: () => {
+        im.loading = 'eager';
+        const show = () => gsap.to(el, { opacity: 1, duration: 2, delay: 0.35, ease: 'sine.inOut' });
+        if (im.complete && im.naturalWidth) show(); else im.decode().catch(() => {}).then(show);
+      },
+    });
+  }
+
+  /* Снимки медленно съезжают внутри своих кадров, пока блок проходит по экрану */
+  function parallax() {
+    $$('.par').forEach((el) => {
+      const p = parseFloat(el.dataset.par) || 7;
+      const k = (p / (100 + 2 * p)) * 100; // сдвиг в процентах высоты самой обёртки
+      gsap.fromTo(el, { yPercent: -k }, {
+        yPercent: k, ease: 'none', force3D: true,
+        scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: mobile.matches ? 0.5 : true },
+      });
+    });
+  }
+
+  /* Шаги примерки: под курсором снимок медленно приближается и чуть следует за рукой */
+  function stepHover() {
+    $$('.step').forEach((el) => {
+      const z = $('.step__z', el);
+      const o = { duration: 1.4, ease: 'power3.out' };
+      const toX = gsap.quickTo(z, 'xPercent', o);
+      const toY = gsap.quickTo(z, 'yPercent', o);
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        gsap.to(z, { scale: 1.08, duration: 1.6, ease: 'expo.out', overwrite: 'auto' });
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = el.getBoundingClientRect();
+        toX((0.5 - (e.clientX - r.left) / r.width) * 3);
+        toY((0.5 - (e.clientY - r.top) / r.height) * 3);
+      });
+      el.addEventListener('pointerleave', () => {
+        gsap.to(z, { scale: 1, ...o, overwrite: 'auto' });
+        toX(0);
+        toY(0);
+      });
+    });
+  }
+
+  /* Переходы между белым и чёрным: тёмная плоскость заявки раздвигается до краёв, подвал выезжает из-под страницы */
+  function panels() {
+    if ($('#meet-bg')) gsap.fromTo('#meet-bg', { clipPath: 'inset(0% 5% 0% 5%)' }, {
+      clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+      scrollTrigger: { trigger: '#meet', start: 'top bottom', end: 'top 30%', scrub: true },
+    });
+    if (mobile.matches) return; // на телефоне подвал длинный: движение мешало бы читать
+    gsap.fromTo('#foot-in', { yPercent: -28 }, {
+      yPercent: 0, ease: 'none',
+      scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true },
+    });
+  }
+})();

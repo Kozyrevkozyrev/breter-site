@@ -26,7 +26,7 @@ function filter(expand = false) {
 }
 const bar = tools.querySelector('.journal-tabs');
 const results = document.getElementById('journal-items');
-const header = document.getElementById('nav');
+const header = document.getElementById('hdr');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 function markTab(animate = false) {
   const box = selected.getBoundingClientRect();
