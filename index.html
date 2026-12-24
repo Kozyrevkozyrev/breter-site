@@ -52,7 +52,8 @@
   fit();
   window.addEventListener('resize', fit);
   if (window.ResizeObserver) new ResizeObserver(fit).observe(d);
-  setTimeout(function () { if (!window.gsap) d.classList.remove('js'); }, 4000);
+  // главный скрипт не дошёл или сломался: показываем страницу без движения, а не тёмный экран
+  setTimeout(function () { if (!window.breterReady) d.classList.remove('js'); }, 4000);
 })();
 </script>
 <link rel="preload" as="font" type="font/woff2" href="/assets/breter/fonts/onest-cyrillic-100-normal.woff2" crossorigin>
@@ -425,7 +426,7 @@
 <script src="/assets/breter/vendor/gsap.min.js" defer></script>
 <script src="/assets/breter/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/breter/vendor/lenis.min.js" defer></script>
-<script src="/assets/breter/main.js?v=a8c54c44b9" defer></script>
+<script src="/assets/breter/main.js?v=75f0f8c446" defer></script>
 <script async src="/analytics-v2.js"></script>
 </body>
 </html>

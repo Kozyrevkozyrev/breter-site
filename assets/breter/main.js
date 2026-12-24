@@ -8,7 +8,8 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const rem = () => parseFloat(getComputedStyle(d).fontSize) || 10;
   const mobile = window.matchMedia('(max-width: 900px)');
-  const hasGsap = !!(window.gsap && window.ScrollTrigger);
+  // если страницу уже показали без движения (файл пришёл позже 4 секунд), ничего заново не прячем
+  const hasGsap = !!(window.gsap && window.ScrollTrigger) && d.classList.contains('js');
   let lenis = null;
   const HOME = !!$('section#top');
   const PAGE = document.body.dataset.pageType || '';
@@ -748,6 +749,7 @@
   }
   const fast = () => Math.abs((lenis && lenis.velocity) || 0) > 35;
 
+  window.breterReady = true;
   const fontsReady = Promise.race([
     document.fonts ? document.fonts.ready : Promise.resolve(),
     new Promise((r) => setTimeout(r, 1500)),
@@ -767,7 +769,7 @@
     ScrollTrigger.refresh();
     land();
     window.addEventListener('load', () => { ScrollTrigger.refresh(); land(); });
-  });
+  }).catch((e) => { d.classList.remove('js'); throw e; });
 
   /* Первый экран: фото раскрывается по дуге макета, заголовок выходит построчно */
   function heroIntro() {

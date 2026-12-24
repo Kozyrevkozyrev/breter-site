@@ -47,7 +47,8 @@
   fit();
   window.addEventListener('resize', fit);
   if (window.ResizeObserver) new ResizeObserver(fit).observe(d);
-  setTimeout(function () { if (!window.gsap) d.classList.remove('js'); }, 4000);
+  // главный скрипт не дошёл или сломался: показываем страницу без движения, а не тёмный экран
+  setTimeout(function () { if (!window.breterReady) d.classList.remove('js'); }, 4000);
 })();
 </script>
 <link rel="preload" as="font" type="font/woff2" href="/assets/breter/fonts/onest-cyrillic-100-normal.woff2" crossorigin>
