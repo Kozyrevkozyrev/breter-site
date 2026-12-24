@@ -106,6 +106,12 @@ test('gift requests carry the selected amount without mixing a catalog model or 
   assert.equal(leadFields(sample({giftAmount:80000})),null);
   assert.equal(leadFields({...gift(80000),pair:'boots-01'}),null);
   assert.equal(leadFields({...gift(80000),consent:false}),null);
+  // The page asks for no amount.
+  const plain=sample({pair:null,format:'later',gift:true});
+  assert.match(leadFields(plain).TITLE,/Подарочный сертификат$/);
+  assert.match(leadFields(plain).COMMENTS,/обсудить с заказчиком[\s\S]*bretershop\.ru\/gift\//);
+  assert.doesNotMatch(leadFields(plain).COMMENTS,/Формат встречи/);
+  for(const invalid of [{gift:false},{gift:'yes'},{pair:'boots-01'},{format:'atelier'},{format:'home',visit:true}]) assert.equal(leadFields({...plain,...invalid}),null);
 });
 
 test('visiting a customer is distinct from a standard booking, model or certificate',()=>{

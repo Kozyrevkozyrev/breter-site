@@ -30,7 +30,8 @@
       "oksfordy",
       "derbi",
       "brogi",
-      "obuv-k-kostyumu"
+      "obuv-k-kostyumu",
+      "vysokiy-podem"
     ],
     "cover": "classic-02"
   },
@@ -91,7 +92,8 @@
     "articles": [
       "lofery",
       "obuv-k-lnu",
-      "obuv-k-chinosam"
+      "obuv-k-chinosam",
+      "monki"
     ],
     "cover": "slipon-01"
   },
@@ -139,9 +141,7 @@
       "uhod-zamsha",
       "hranenie-mezhdu-sezonami"
     ],
-    "articles": [
-      "obuv-v-chemodane"
-    ],
+    "articles": [],
     "cover": "soft-02"
   }
 ]

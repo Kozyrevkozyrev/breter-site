@@ -32,13 +32,13 @@
   {
     "path": "/journal/bespoke-mto-mtm/",
     "title": "Bespoke, MTO и MTM: что именно вы заказываете",
-    "description": "За похожими словами могут стоять разные возможности. Главный вопрос — как создают и меняют колодку.",
+    "description": "Чем отличаются три формата пошива обуви и как они соотносятся с двумя вариантами заказа в «Бретёре»: по размеру и полноте или по индивидуальным колодкам.",
     "kind": "article",
     "listed": true,
     "order": 5,
     "topic": "Пошив",
     "cover": "bespoke-mto-mtm-archive",
-    "updated": "2026-12-12"
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/bolshoy-razmer-muzhskoy-obuvi/",
@@ -60,7 +60,8 @@
     "order": 45,
     "cover": "botinok-davit-pod-lodyzhkoy-kak-iskat-prichinu-sun",
     "topic": "Посадка",
-    "updated": "2026-12-12"
+    "published": "2026-11-12",
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/brogi/",
@@ -93,7 +94,7 @@
     "order": 40,
     "cover": "chelsi-kak-proverit-posadku-sun",
     "topic": "Модели",
-    "updated": "2026-12-12"
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/chernaya-korichnevaya-sinyaya/",
@@ -115,18 +116,19 @@
     "order": 46,
     "cover": "davlenie-na-sustav-bolshogo-paltsa-kak-otsenit-posadku-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
     "path": "/journal/derbi/",
     "title": "Дерби: сколько свободы даёт открытая шнуровка",
-    "description": "Модель удобно обсуждать как основу повседневной классики, но её посадка всё равно зависит от колодки.",
+    "description": "Как устроена шнуровка дерби, чем она отличается от оксфордов и что проверить на примерке, если обувь давит в подъёме.",
     "kind": "article",
     "listed": true,
     "order": 26,
     "topic": "Модели",
     "cover": "derbi-archive",
-    "updated": "2026-12-12"
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/derbi-davyat-po-linii-soyuzki-kakie-parametry-proverit/",
@@ -137,6 +139,7 @@
     "order": 47,
     "cover": "derbi-davyat-po-linii-soyuzki-kakie-parametry-proverit-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
@@ -230,13 +233,14 @@
   {
     "path": "/journal/kogda-bolshoy-palets-kasaetsya-verha-obuvi/",
     "title": "Обувь давит на пальцы сверху: что проверить",
-    "description": "Большой палец или несколько пальцев упираются в верх. Как проверить высоту носочной части, вкладки и контакт при шаге.",
+    "description": "Палец упирается спереди или верх давит сверху? Как различить эти случаи, проверить высоту мыска, стельку и контакт при шаге.",
     "kind": "article",
     "listed": true,
     "order": 48,
     "cover": "kogda-bolshoy-palets-kasaetsya-verha-obuvi-sun",
     "topic": "Посадка",
-    "updated": "2026-12-12"
+    "published": "2026-11-12",
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/konstruktsiya-obuvi/",
@@ -258,6 +262,7 @@
     "order": 49,
     "cover": "kostochka-na-pyatke-i-zhestkiy-zadnik-chto-proverit-do-pokupki-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
@@ -291,6 +296,7 @@
     "order": 50,
     "cover": "mizinets-upiraetsya-v-obuv-pri-hodbe-problema-razmera-ili-formy-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
@@ -379,6 +385,7 @@
     "order": 51,
     "cover": "obuv-kazhetsya-svobodnoy-v-pyatke-i-tesnoy-v-noske-chto-eto-znachit-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
@@ -401,6 +408,7 @@
     "order": 52,
     "cover": "odna-stopa-dlinnee-drugoy-kak-primeryat-gotovuyu-obuv-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
@@ -445,6 +453,7 @@
     "order": 53,
     "cover": "pochemu-k-vecheru-tufli-stanovyatsya-tesnymi-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
@@ -456,7 +465,8 @@
     "order": 54,
     "cover": "pochemu-novaya-obuv-davit-sboku-tolko-na-odnoy-noge-sun",
     "topic": "Посадка",
-    "updated": "2026-12-12"
+    "published": "2026-11-12",
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/pochemu-vysokiy-zadnik-natiraet-ahill/",
@@ -467,6 +477,7 @@
     "order": 55,
     "cover": "pochemu-vysokiy-zadnik-natiraet-ahill-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
@@ -511,7 +522,8 @@
     "order": 56,
     "cover": "pyatka-podnimaetsya-v-botinke-gde-iskat-prichinu-sun",
     "topic": "Посадка",
-    "updated": "2026-12-12"
+    "published": "2026-11-12",
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/rant-i-remont/",
@@ -571,13 +583,13 @@
   {
     "path": "/journal/stelka-i-podkladka/",
     "title": "Стелька и подкладка: детали, которые чувствуются",
-    "description": "Внутри обуви есть несколько разных элементов. Разбираем, почему их нельзя свести к одному обещанию мягкости.",
+    "description": "Чем стелька отличается от подкладки, почему новый вкладыш делает обувь теснее и что проверить на примерке.",
     "kind": "article",
     "listed": true,
     "order": 14,
     "topic": "Пошив",
     "cover": "stelka-i-podkladka-sun",
-    "updated": "2026-12-12"
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/supinator-i-stelka-raznitsa/",
@@ -621,6 +633,7 @@
     "order": 57,
     "cover": "tufli-natirayut-pyatku-posle-chasa-hodby-chto-proverit-sun",
     "topic": "Посадка",
+    "published": "2026-11-12",
     "updated": "2026-12-12"
   },
   {
@@ -647,14 +660,14 @@
   },
   {
     "path": "/journal/vysokiy-podem/",
-    "title": "Высокий подъём: почему шнуровка не решает всё",
-    "description": "Если обувь давит сверху, стоит проверить её объём и конструкцию, прежде чем затягивать или отпускать шнурки.",
+    "title": "Обувь для высокого подъёма: как сравнить дерби и оксфорды",
+    "description": "Обувь давит сверху? Как понять, что мешает подъём, чем в посадке отличаются дерби и оксфорды и как сравнить две пары на примерке.",
     "kind": "article",
     "listed": true,
     "order": 2,
     "topic": "Посадка",
     "cover": "vysokiy-podem-sun",
-    "updated": "2026-12-12"
+    "updated": "2026-12-25"
   },
   {
     "path": "/journal/zamsha-i-nubuk/",
@@ -676,6 +689,6 @@
     "order": 58,
     "topic": "Пошив",
     "cover": "premium-poshiv-obuvi-archive",
-    "updated": "2026-12-12"
+    "updated": "2026-12-25"
   }
 ]

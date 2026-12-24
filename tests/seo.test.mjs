@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -56,10 +57,37 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.ok(read('sitemap.xml').includes('<loc>'+origin+path+'</loc><lastmod>'+node.dateModified+'</lastmod>'),path);
     assert.ok(guide.includes('('+origin+path+')'),path);
   }
-  // The certificate snippet repeats the limits of the slider on the page.
-  const gift = pages.get('/gift/');
-  const [,low,high] = gift.match(/<input type="range" min="(\d+)" max="(\d+)"/);
-  assert.ok(gift.includes('"minPrice":'+low+',"maxPrice":'+high));
+  // Every article leads on to at least two others by meaning, and none is left without a link to it.
+  const linked = new Set();
+  for (const [path,html] of articles) {
+    const text = html.match(/<div class="article-copy">([\s\S]+?)<div class="editorial-next">/)[1];
+    const targets = new Set([...text.matchAll(/href="(\/journal\/[^"]*)"/g)].map(m=>m[1]));
+    assert.ok(targets.size>=2,path+' links to '+targets.size);
+    assert.ok(!targets.has(path),path+' links to itself');
+    for (const target of targets) { assert.ok(pages.has(target),path+' -> '+target); linked.add(target); }
+    const parts = [...html.matchAll(/<h2 id="part-(\d+)">/g)].map(m=>+m[1]);
+    assert.deepEqual(parts,parts.map((_,i)=>i+1),path);
+  }
+  assert.deepEqual(articles.map(([path])=>path).filter(path=>!linked.has(path)),[]);
+  // Articles show no pair photographs. The one button to the models opens the same Telegram channel as the home page.
+  for (const [path,html] of articles) assert.ok(!html.includes('/img/models/'),path);
+  for (const [path,html] of articles) assert.match(html,/class="editorial-next"><a class="pill" href="\/#(model-|catalog)/,path);
+  const channel = read('assets/breter/main.js').match(/go\.href = '(https:\/\/t\.me\/[^']+)'/)[1];
+  assert.ok(pages.get('/').includes('class="cat__i" href="'+channel+'"'));
+  // Analytics finds the journal search and its results by these hooks.
+  const journal = pages.get('/journal/'), analytics = read('analytics-v2.js');
+  assert.match(journal,/<div class="journal-tools"[^>]*>[\s\S]+?<input type="search"/);
+  assert.match(journal,/<div id="journal-items"><a [^>]*data-topic=/);
+  assert.ok(analytics.includes("'.journal-tools input'") && analytics.includes('#journal-items [data-topic]'));
+  // The certificate is a plain request. The installed builder still needs the limits, so they stay in a comment.
+  for (const path of ['/','/gift/']) assert.doesNotMatch(pages.get(path).replace(/<!--[\s\S]*?-->/g,''),/type="range"|gift-sum/,path);
+  assert.match(pages.get('/'),/href="\/gift\/#gift-05"/);
+  assert.match(pages.get('/gift/'),/<section [^>]*id="gift-05"[\s\S]+?<form [^>]*data-kind="gift"/);
+  // Without a viewBox the logo is 150 pixels tall and covers the links below the header.
+  for (const [path,html] of pages) assert.match(html,/class="hdr__brand"[^>]*><svg viewBox=/,path);
+  // Browsers keep the page script for a week under its stamp: a changed script needs a new one.
+  const stamp = createHash('sha256').update(readFileSync(join(root,'assets/breter/main.js'),'utf8').replaceAll('\r\n','\n')).digest('hex').slice(0,10);
+  for (const [path,html] of pages) assert.ok(html.includes('/assets/breter/main.js?v='+stamp+'"'),path);
   const visit = pages.get('/vyezd-mastera/');
   assert.match(visit,/name="format" value="home"/);
   assert.match(visit,/"areaServed":\["Москва","Московская область"\]/);
