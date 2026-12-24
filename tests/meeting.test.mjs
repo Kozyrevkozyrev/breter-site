@@ -38,16 +38,14 @@ test('the service starts through the active release directory symlink',async t=>
   }
   assert.fail('Timed out waiting for the service');
 });
-test('every card sends its own model, category and contact choice',async()=>{
+test('the request service knows every model and the retired models page shows no cards',async()=>{
   const html=await readFile(new URL('../catalog.html',import.meta.url),'utf8');
-  const keys=Array.from(html.matchAll(/<button[^>]+data-pair="([a-z]+-\d+)"[^>]*>/g),m=>m[1]);
+  // The page only lists the names the builder needs and opens the models block on the home page.
+  const keys=Array.from(html.matchAll(/<i data-pair="([a-z]+-\d+)">/g),m=>m[1]);
   assert.deepEqual(keys.sort(),Object.keys(pairs).sort());
-  const photos=Array.from(html.matchAll(/href="\/img\/models\/([a-z]+-\d+)\.webp(?:\?[^"]*)?" data-photo="\1"/g),m=>m[1]);
-  assert.deepEqual(photos.sort(),keys);
-  const thumbnails=Array.from(html.matchAll(/src="\/img\/models\/thumb\/([a-z]+-\d+)\.webp"/g),m=>m[1]);
-  assert.deepEqual(thumbnails.sort(),keys);
+  assert.doesNotMatch(html,/<button[^>]+data-pair=|src="\/img\/models\//);
+  assert.match(html,/location\.replace\('\/' \+ location\.search/);
   assert.match(html,/id="model-request"[\s\S]+?action="\/api\/meeting-request"/);
-  assert.equal((html.match(/class="catalog-channel" href="https:\/\/t\.me\/\+DP8rJ5GLBr44MzIy"/g)||[]).length,5);
   for(const key of keys) {
     const fields=leadFields(sample({pair:key,campaign:{utm_campaign:'test'}}));
     assert.ok(fields.TITLE.includes(pairs[key]));

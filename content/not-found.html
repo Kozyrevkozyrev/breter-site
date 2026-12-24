@@ -1,8 +1,18 @@
+<script>
+// Адреса прежних версий сайта, по которым ещё приходят из поиска: вместо ошибки открываем нужный раздел.
+(function () {
+  var path = location.pathname.toLowerCase(), to = '', block = '';
+  if (/^\/(podarochn|gift|sertifikat)/.test(path)) to = '/gift/';
+  else if (/^\/(sneakers|krossovki)/.test(path)) to = '/', block = '#model-sneakers';
+  else if (/^\/(single-post|post|blog)(\/|-|_|\.|\?|\b)/.test(path)) to = '/journal/';
+  if (to) location.replace(to + location.search + block);
+})();
+</script>
 <div class="missing-message">
   <h1><span>404</span>Страница не найдена</h1>
   <div class="missing-links">
     <a class="pill pill--fill" href="/">На главную</a>
-    <a class="pill" href="/catalog/">В каталог</a>
+    <a class="pill" href="/#catalog">В каталог</a>
   </div>
 </div>
 <img src="/img/winged-foot.jpg" width="1066" height="1600" fetchpriority="high" alt="Мраморная скульптура с крылом на щиколотке">

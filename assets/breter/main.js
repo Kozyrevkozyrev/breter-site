@@ -348,7 +348,7 @@
       if (!target) return;
       e.preventDefault();
       if (!HOME) history.replaceState(history.state, '', id === '#top' ? location.pathname + location.search : id);
-      if (lenis) lenis.scrollTo(target, { offset: -under(target), duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
+      if (lenis) lenis.scrollTo(target.getBoundingClientRect().top + window.scrollY - under(target), { duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
       else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - under(target), behavior: RM ? 'auto' : 'smooth' });
     });
   }
@@ -657,6 +657,10 @@
 
   /* ---------- Внутренние страницы: оглавление статьи и спокойное появление ---------- */
   function initInner() {
+    $$('a[href^="/catalog/"]').forEach((a) => {
+      const m = a.getAttribute('href').match(/(classic|boots|loafers|slipon|sneakers|soft)/);
+      a.setAttribute('href', m ? '/#model-' + (m[1] === 'slipon' ? 'loafers' : m[1]) : '/#catalog');
+    });
     if (HOME || !('IntersectionObserver' in window)) return;
 
     // в оглавлении отмечен раздел, который сейчас читают

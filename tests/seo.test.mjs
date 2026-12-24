@@ -27,6 +27,13 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.ok(!pages.has(path),path);
     const html = read(path+'index.html');
     pages.set(path,html);
+    if (path.startsWith('/catalog/')) {
+      // There is no separate models page: every old address opens the models block on the home page.
+      assert.ok(html.includes("location.replace('/' + location.search") && html.includes('content="0; url=/#catalog"'),path);
+      assert.ok(html.includes('<link rel="canonical" href="'+origin+'/">'),path);
+      assert.doesNotMatch(html,/<img[^>]+img\/models/,path);
+      continue;
+    }
     assert.ok(html.includes('<link rel="canonical" href="'+url+'">'),path);
     assert.equal((html.match(/<h1\b/g) || []).length,1,path);
     const title = html.match(/<title>(.+?)<\/title>/)?.[1];
@@ -39,23 +46,10 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.ok(schemas.length,path);
     for (const [,text] of schemas) JSON.parse(text);
   }
-  const hub = pages.get('/catalog/');
-  const models = html => Array.from(html.matchAll(/<article class="mc" id="([^"]+)"/g), m=>m[1]);
-  const seen = [];
   for (const slug of ['classic','boots','loafers','sneakers','soft']) {
-    const path = '/catalog/'+slug+'/';
-    const html = pages.get(path);
-    assert.ok(hub.includes('href="'+path+'"') && pages.get('/').includes('href="#model-'+slug+'"'));
-    const cards = models(html);
-    assert.ok(cards.length && html.includes('id="model-request"'));
-    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])['@graph'];
-    const list = graph.find(n=>n['@type']==='CollectionPage').mainEntity;
-    assert.equal(list.numberOfItems,cards.length);
-    assert.deepEqual(list.itemListElement.map(item=>item.url), cards.map(id=>origin+path+'#'+id));
-    seen.push(...cards);
+    assert.ok(pages.has('/catalog/'+slug+'/') && pages.get('/').includes('href="#model-'+slug+'"'),slug);
   }
-  assert.deepEqual(seen.sort(),models(hub).sort());
-  assert.equal(new Set(seen).size,seen.length);
+  assert.ok(pages.get('/').includes('id="catalog"'));
   const visit = pages.get('/vyezd-mastera/');
   assert.match(visit,/name="format" value="home"/);
   assert.match(visit,/"areaServed":\["Москва","Московская область"\]/);

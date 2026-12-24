@@ -238,9 +238,6 @@ html:has(.catalog-modal[open]) {overflow:hidden}
 @media (hover:hover) {
   .mc .ph:hover img {transform:scale(1.03)}
 }
-.mc .nm {position:relative;display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:16px;padding:18px 20px;border-top:1px solid var(--line)}
-.mc .nm h3 {font-weight:500;font-size:clamp(17px,1.4vw,21px);letter-spacing:-.02em;line-height:1.2}
-.mc .nm small {display:block;font-size:12px;color:#9a9a9a;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
 .mc .discuss {flex:none;padding:13px 16px}
 .mc .discuss::after {content:"";position:absolute;inset:0}
 @media (hover:hover) {
@@ -262,7 +259,6 @@ html:has(.catalog-modal[open]) {overflow:hidden}
   .cx .cgroup .gh {flex-direction:row;align-items:flex-end}
   .cx .cgroup .gh p {margin-left:0;width:100%;order:3}
   .mc {min-width:0}
-  .mc .nm {padding:14px 16px;gap:12px}
   .mc--note {min-height:240px}
 }
 #service .ph img {object-position:90% center}
@@ -280,7 +276,7 @@ html:has(.catalog-modal[open]) {overflow:hidden}
   .pair {grid-template-columns:1fr}
   .motion {grid-template-columns:1fr}
 }
-.cx-label, .cx-h, .catbar a, .cx .cgroup .gh h2, .cx .cgroup .gh p, .cx .cgroup .gh .catalog-channel, .mc .nm small, .mc .discuss, .mc--note .t, .cx-end h2 {text-transform:none}
+.cx-label, .cx-h, .catbar a, .cx .cgroup .gh h2, .cx .cgroup .gh p, .cx .cgroup .gh .catalog-channel, .mc .discuss, .mc--note .t, .cx-end h2 {text-transform:none}
 .cx-label {font-size:14px;letter-spacing:-.027em;color:var(--ink);border-color:var(--ink);padding:0 15px;height:32px;align-items:center}
 .cx-label b {font-weight:300}
 .cx-h {font:100 clamp(46px,5.6vw,86px)/1 var(--serif);letter-spacing:-.022em;max-width:12em}
@@ -289,15 +285,9 @@ html:has(.catalog-modal[open]) {overflow:hidden}
 .cx .cgroup .gh h2 {font:100 clamp(40px,4.4vw,66px)/1 var(--serif);letter-spacing:-.022em}
 .cx .cgroup .gh p {font-size:16px;letter-spacing:-.02em;color:var(--ink-2)}
 .cx .cgroup .gh .catalog-channel {font-size:14px;letter-spacing:-.02em}
-.mc .nm h3 {font-weight:300;font-size:clamp(19px,1.5vw,23px);text-wrap:balance;overflow-wrap:anywhere}
-.mc .nm small {font-size:14px;letter-spacing:-.02em;color:#8d8a84}
 .mc .discuss {font:300 14px/1.25 var(--sans);letter-spacing:-.01em;white-space:nowrap}
 @media (max-width:960px) {
-  .mc .nm {gap:10px}
   .mc .discuss {gap:6px;padding:10px 0;font-size:13px}
-}
-@media (max-width:374px),(min-width:761px) and (max-width:815px) {
-  .mc .nm h3 {font-size:17px}
 }
 @media (max-width:351px) {
   .mc .discuss {width:106px;white-space:normal;text-align:right;text-wrap:balance}
@@ -343,8 +333,6 @@ html:has(.catalog-modal[open]) {overflow:hidden}
 .mc.open .zoom {cursor:pointer}
 .mc.open .zoom::before {transform:rotate(45deg)}
 .mc.open .zoom::after {transform:rotate(135deg)}
-.mc.open .nm {display:grid;grid-template-columns:1fr;padding:0;gap:0}
-.mc.open .nm>div {padding:22px 24px}
 .mc.open .discuss {width:100%;height:68px;justify-content:space-between;padding:0 24px;font-size:17px}
 .mc.open .discuss svg {width:14px;height:14px}
 @media (max-width:760px) {
@@ -353,8 +341,6 @@ html:has(.catalog-modal[open]) {overflow:hidden}
 .catalog-modal {border-radius:0}
 .modal-close {border:0;border-radius:0;font-size:28px}
 .mc.open .ph {height:min(calc(100svh - var(--nav-height) - 57px - 112px),800px);cursor:zoom-out}
-.mc.open .nm {display:flex;align-items:stretch;justify-content:space-between;padding:0;gap:0}
-.mc.open .nm>div {padding:20px 24px;align-self:center}
 .mc.open .discuss {width:auto;height:auto;min-height:52px;margin:12px 20px 12px 0;padding:0 28px;gap:16px;font-size:16px;justify-content:center}
 @media (max-width:760px) {
   .mc.open .ph {height:auto}
@@ -429,7 +415,6 @@ main>.meet {margin-bottom:0!important}
 @media (max-width:760px) {
   .cx .mc-grid {margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));border-left:0;border-right:0}
   .cx .mc {border-left:0;border-right:0}
-  .cx .mc .nm {padding-left:var(--gut);padding-right:var(--gut)}
 }
 [data-reveal="text"] {transform:translateY(18px)}
 [data-reveal="photo"] img, [data-reveal="photo"] video {transform:scale(1.07);transition:transform 1.6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
