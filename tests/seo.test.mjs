@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,13 +27,6 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.ok(!pages.has(path),path);
     const html = read(path+'index.html');
     pages.set(path,html);
-    if (path.startsWith('/catalog/')) {
-      // There is no separate models page: every old address opens the models block on the home page.
-      assert.ok(html.includes("location.replace('/' + location.search") && html.includes('content="0; url=/#catalog"'),path);
-      assert.ok(html.includes('<link rel="canonical" href="'+origin+'/">'),path);
-      assert.doesNotMatch(html,/<img[^>]+img\/models/,path);
-      continue;
-    }
     assert.ok(html.includes('<link rel="canonical" href="'+url+'">'),path);
     assert.equal((html.match(/<h1\b/g) || []).length,1,path);
     const title = html.match(/<title>(.+?)<\/title>/)?.[1];
@@ -46,10 +39,27 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.ok(schemas.length,path);
     for (const [,text] of schemas) JSON.parse(text);
   }
+  // There are no separate model pages: links and old addresses open the models block on the home page.
+  assert.ok(![...pages.keys()].some(path=>path.startsWith('/catalog')) && !existsSync(join(temp,'test','public','catalog')));
   for (const slug of ['classic','boots','loafers','sneakers','soft']) {
-    assert.ok(pages.has('/catalog/'+slug+'/') && pages.get('/').includes('href="#model-'+slug+'"'),slug);
+    assert.ok(pages.get('/').includes('href="#model-'+slug+'"'),slug);
   }
   assert.ok(pages.get('/').includes('id="catalog"'));
+  for (const [path,html] of pages) assert.doesNotMatch(html,/href="\/catalog\//,path);
+  const articles = [...pages].filter(([path])=>/^\/journal\/[a-z0-9-]+\/$/.test(path));
+  assert.equal(articles.length,59);
+  const guide = read('llms.txt');
+  for (const [path,html] of articles) {
+    const node = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])['@graph'].find(n=>n['@type']==='Article');
+    assert.match(node.dateModified,/^\d{4}-\d\d-\d\d$/,path);
+    assert.equal(node.author.name,'Бретёр',path);
+    assert.ok(read('sitemap.xml').includes('<loc>'+origin+path+'</loc><lastmod>'+node.dateModified+'</lastmod>'),path);
+    assert.ok(guide.includes('('+origin+path+')'),path);
+  }
+  // The certificate snippet repeats the limits of the slider on the page.
+  const gift = pages.get('/gift/');
+  const [,low,high] = gift.match(/<input type="range" min="(\d+)" max="(\d+)"/);
+  assert.ok(gift.includes('"minPrice":'+low+',"maxPrice":'+high));
   const visit = pages.get('/vyezd-mastera/');
   assert.match(visit,/name="format" value="home"/);
   assert.match(visit,/"areaServed":\["Москва","Московская область"\]/);
