@@ -18,6 +18,7 @@ button {font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pill:hover {background:var(--ink);color:#fff}
 .pill svg {width:18px;height:18px}
 :root {--nav-height:74px;--visible-nav-height:var(--nav-height)}
+:root.nav-hidden {--visible-nav-height:0px}
 .modal-close {touch-action:manipulation}
 .modal-close svg {pointer-events:none}
 body[data-page-type="home"] main {background:var(--canvas);overflow-x:clip}
@@ -534,6 +535,14 @@ a { text-decoration-thickness: 1px; }
 
 @media (max-width: 900px) {
   :root { --gut: var(--px); --nav-height: 64px; }
-  .pill { min-height: 58px; font-size: 15px; padding: 10px 26px; }
+  .pill { min-height: 58px; font-size: 14px; padding: 10px 26px; }
+  .service-trail { font-size: 12px; }
+  .reading > nav { font-size: 14px; }
+  .reading p, .reading li, .reading table { font-size: 15px; }
+  .reading .article-meta { font-size: 13px; }
+  .request-modal .rq label, .request-modal .rq legend, .rq label small { font-size: 14px; }
+  .request-modal .rq input[type=text], .request-modal .rq input[type=tel], .request-modal .rq textarea, .request-modal #rq-model { font-size: 16px; }
+  .request-modal .choice span, .request-modal .rq .agree, .request-modal .rq button { font-size: 13px; }
+  .request-modal .err, .rq-done p { font-size: 15px; }
   .reading h1 { font-weight: 200; font-size: clamp(25px, 7.1vw, 44px); }
 }

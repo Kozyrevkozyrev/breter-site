@@ -37,9 +37,9 @@
   .gp { padding: 52px var(--px); }
   .gp-h, .gp-how .h, .gp-say .h { font-size: clamp(29px, 8.6vw, 54px); line-height: 1.1; font-weight: 200; }
   .gp-two, .gp-moment, .gp-how__c { display: block; }
-  .gp-two .acc__t { font-size: 19px; line-height: 1.32; padding-block: 14px; }
+  .gp-two .acc__t { font-size: 18px; line-height: 1.32; padding-block: 14px; }
   .gp-two .acc__head { grid-template-columns: 38px 1fr 24px; gap: 0 6px; }
-  .gp-two .acc__n { font-size: 16px; }
+  .gp-two .acc__n { font-size: 15px; }
   .gp-two .acc__body p { padding: 0 20px 22px 44px; }
   .gp-moment { padding-right: var(--px); }
   .gp-moment .t19 { margin-top: 18px; }
@@ -56,6 +56,7 @@
   .gp-how .rows p { margin-top: 10px; }
   .gp-meet { margin-top: 24px; }
   .gp-meet .meet__info .tt + p { margin-top: 14px; }
-  .form__sum { margin-top: 24px; padding-bottom: 16px; font-size: 21px; }
+  .form__sum a { font-size: 15px; }
+  .form__sum { margin-top: 24px; padding-bottom: 16px; font-size: 20px; }
 }
 @media (max-width: 900px) { .gp-go br.d { display: inline !important; } }
