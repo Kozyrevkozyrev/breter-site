@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BACKUPS = Path("/root/breter-backups")
 HOST = "bretershop.ru"
-OLD_BUILDER = "b5e95f8a18f21c1757176351e364e4e4ed283d8a5aea0060cc40b3eda371e1c1"
+OLD_BUILDER = "971d028ab3752b4c74b7578e5cf4402dc235d84e0f839adb8740a9b761091bc5"
 # This exact fragment is replaced. Everything else in the installed file, such as the webvisor, stays as it is.
 OLD_BLOCK = """location = /catalog.html { return 301 /catalog/$is_args$args; }
 location ~ ^/atelier(?:/index\\.html|/)?$ { return 301 /$is_args$args; }
@@ -218,10 +218,12 @@ def reload_nginx():
 
 
 def restore(folder):
+    nginx = False
     for item in json.loads((folder / "files.json").read_text(encoding="utf-8")):
         put(Path(item["path"]), (folder / item["copy"]).read_bytes().decode("utf-8"))
         print("Возвращён прежний файл:", item["path"])
-    problem = reload_nginx()
+        nginx = nginx or not item["path"].endswith(".py")
+    problem = reload_nginx() if nginx else ""
     print(problem or "Прежние настройки работают.")
     return not problem
 
@@ -250,7 +252,8 @@ def apply():
         for path in todo:
             if path.suffix == ".py":
                 compile(path.read_text(encoding="utf-8"), str(path), "exec")
-        problem = reload_nginx()
+        # The builder alone does not concern nginx: it is reloaded only when its own files changed.
+        problem = reload_nginx() if any(path.suffix != ".py" for path in todo) else ""
         if problem:
             raise RuntimeError(problem)
         time.sleep(1.5)

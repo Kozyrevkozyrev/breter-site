@@ -79,8 +79,10 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
   assert.match(journal,/<div class="journal-tools"[^>]*>[\s\S]+?<input type="search"/);
   assert.match(journal,/<div id="journal-items"><a [^>]*data-topic=/);
   assert.ok(analytics.includes("'.journal-tools input'") && analytics.includes('#journal-items [data-topic]'));
-  // The certificate is a plain request. The installed builder still needs the limits, so they stay in a comment.
-  for (const path of ['/','/gift/']) assert.doesNotMatch(pages.get(path).replace(/<!--[\s\S]*?-->/g,''),/type="range"|gift-sum/,path);
+  // The certificate is a plain request: no slider, no amounts in the search snippet or the structured data.
+  for (const path of ['/','/gift/']) assert.doesNotMatch(pages.get(path),/type="range"|gift-sum/,path);
+  assert.doesNotMatch(pages.get('/gift/').match(/<meta name="description" content="([^"]+)"/)[1],/₽/);
+  assert.doesNotMatch(pages.get('/gift/'),/priceSpecification|500 000/);
   assert.match(pages.get('/'),/href="\/gift\/#gift-05"/);
   assert.match(pages.get('/gift/'),/<section [^>]*id="gift-05"[\s\S]+?<form [^>]*data-kind="gift"/);
   // Without a viewBox the logo is 150 pixels tall and covers the links below the header.

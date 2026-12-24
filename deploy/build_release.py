@@ -90,19 +90,11 @@ def render_collection(source, write, revision, catalog, header, footer, articles
               "serviceType": "Выезд мастера для замера и примерки мужской обуви"}, visit_form)
     modal = modal.replace('Обсудить с мастером</h2>', 'Заявка на сертификат</h2>')
     modal = modal.replace('обсудит эту пару.', 'обсудит оформление сертификата.')
-    # The snippet always repeats the limits of the slider on the page.
-    gift = (source / "content/gift.html").read_text(encoding="utf-8")
-    slider = re.search(r'<input type="range" min="(\d+)" max="(\d+)"', gift)
-    if not slider:
-        raise ValueError("Missing certificate limits")
-    low, high = int(slider[1]), int(slider[2])
-    limits = f"от {low:,} до {high:,} ₽".replace(",", " ")
     page("gift", "/gift/", "Подарочный сертификат на пошив мужской обуви в Москве",
-         f"Именной сертификат «Бретёр» {limits} в кожаном конверте. Срок действия — 6 месяцев. Выберите номинал и оставьте заявку на оформление.",
-         gift, "/img/gift/envelope-1536.webp",
-         {"@type": "Service", "provider": org, "areaServed": "Москва", "offers": {
-             "@type": "Offer", "url": ORIGIN + "/gift/", "priceSpecification": {
-                 "@type": "PriceSpecification", "priceCurrency": "RUB", "minPrice": low, "maxPrice": high}}}, modal)
+         "Именной подарочный сертификат «Бретёр» в кожаном конверте. Срок действия — 6 месяцев. Оставьте заявку, и мастер поможет выбрать номинал.",
+         (source / "content/gift.html").read_text(encoding="utf-8"), "/img/gift/envelope-1536.webp",
+         {"@type": "Service", "provider": org, "areaServed": "Москва",
+          "offers": {"@type": "Offer", "url": ORIGIN + "/gift/"}}, modal)
 
     # Resolve captions against the model names, destinations against the home page.
     examples_path = source / "content/model-examples.json"
