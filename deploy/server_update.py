@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Update the installed site builder and redirects on the server. Run as root.
+"""Update the installed site builder, redirects and HTTP/2 on the server. Run as root.
 
 python3 server_update.py            look only, nothing is changed
 python3 server_update.py apply      back up, install, check; any failure restores the previous state
@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import ssl
 import subprocess
 import sys
@@ -35,7 +36,7 @@ location ~ ^/(?:catalog/(?:classic|boots|loafers|sneakers|soft)|vyezd-mastera)/$
     try_files ${uri}index.html =404;
 }
 """
-MARK = "breter_classic_order burst"
+SITE_ROWS = ["listen 443 ssl;", "listen [::]:443 ssl;", "server_name bretershop.ru;"]
 
 
 def run(*args):
@@ -83,21 +84,41 @@ def find_builder():
     return found
 
 
+def add_http2(text):
+    """One connection per visitor instead of six. Only the bretershop.ru block changes; None means it was not found."""
+    lines = clean(text).split("\n")
+    found = [k for k in range(len(lines) - 2) if [line.strip() for line in lines[k:k + 3]] == SITE_ROWS]
+    if len(found) != 1:
+        return None
+    k = found[0] + 2
+    if lines[k + 1].strip() == "http2 on;":
+        return "\n".join(lines)
+    indent = lines[k][:len(lines[k]) - len(lines[k].lstrip())]
+    return "\n".join(lines[:k + 1] + [indent + "http2 on;"] + lines[k + 1:])
+
+
 def find_nginx():
+    """Return the files nginx really reads: the one with the redirects and the one with the site itself."""
     dump = run("nginx", "-T")
     if dump.returncode:
-        return []
+        return [], []
     parts = re.split(r"^# configuration file (.+?):$", dump.stdout, flags=re.M)
-    return sorted({Path(parts[i]).resolve() for i in range(1, len(parts), 2) if MARK in parts[i + 1]})
+    files = sorted({Path(parts[i]).resolve() for i in range(1, len(parts), 2)})
+    texts = {path: path.read_text(encoding="utf-8", errors="replace") for path in files if path.is_file()}
+    fresh = rows(new_block())
+    return ([p for p, text in texts.items() if swap(text) is not None or all(line in rows(text) for line in fresh)],
+            [p for p, text in texts.items() if add_http2(text) is not None])
 
 
 def inspect():
     """Return what would be changed, or the reason why nothing can be changed."""
-    builders, configs, stop = find_builder(), find_nginx(), []
+    builders, (configs, sites), stop = find_builder(), find_nginx(), []
     if len(builders) != 1:
         stop.append("сборщик: ожидался один файл, найдено " + str(len(builders)))
     if len(configs) != 1:
-        stop.append("настройки nginx: ожидался один файл, найдено " + str(len(configs)))
+        stop.append("переадресации: ожидался один файл, найдено " + str(len(configs)))
+    if len(sites) != 1:
+        stop.append("настройки сайта: ожидался один файл, найдено " + str(len(sites)))
     if stop:
         return None, stop
     builder, config = builders[0], configs[0]
@@ -121,6 +142,14 @@ def inspect():
         else:
             print("Переадресации будут заменены:", config)
             todo[config] = changed
+    site = sites[0]
+    text = todo.get(site) or clean(site.read_text(encoding="utf-8"))
+    changed = add_http2(text)
+    if changed == text:
+        print("HTTP/2 уже включён:", site)
+    else:
+        print("HTTP/2 будет включён для bretershop.ru:", site)
+        todo[site] = changed
     return todo, stop
 
 
@@ -135,25 +164,44 @@ def put(path, text):
     os.replace(temp, path)
 
 
-def ask(path):
-    """Ask nginx on this machine, so the answer does not depend on the network."""
+class Local(HTTPSConnection):
+    """nginx on this machine under the real name, so the answer does not depend on the network."""
+
+    def connect(self):
+        self.sock = secure(self.host, ["http/1.1"])
+
+
+def secure(host, protocols):
     context = ssl.create_default_context()
-    context.check_hostname = False
-    context.verify_mode = ssl.CERT_NONE
-    link = HTTPSConnection("127.0.0.1", 443, timeout=8, context=context)
+    context.set_alpn_protocols(protocols)
+    return context.wrap_socket(socket.create_connection(("127.0.0.1", 443), timeout=8), server_hostname=host)
+
+
+def ask(path, host=HOST):
+    link = Local(host, timeout=8)
     try:
-        link.request("GET", path, headers={"Host": HOST})
+        link.request("GET", path)
         answer = link.getresponse()
         answer.read()
-        return answer.status, (answer.getheader("Location") or "").replace("https://" + HOST, "")
+        return answer.status, (answer.getheader("Location") or "").replace("https://" + host, "")
     except OSError as problem:
         return 0, type(problem).__name__
     finally:
         link.close()
 
 
+def protocol(host):
+    try:
+        with secure(host, ["h2", "http/1.1"]) as link:
+            return link.selected_alpn_protocol()
+    except OSError as problem:
+        return type(problem).__name__
+
+
 KEEP = ["/", "/gift/", "/journal/", "/journal/derbi/", "/vyezd-mastera/", "/legal/privacy.html", "/robots.txt",
         "/wv.js", "/webvisor/", "/net-takoy-stranicy"]
+# Other sites on the same nginx must not notice anything.
+OTHERS = ["www.bretershop.ru", "crm.breter-casual.ru", "crm-test.bretershop.ru"]
 MOVED = {"/catalog/": "/#catalog", "/catalog": "/#catalog", "/catalog.html": "/#catalog",
          "/catalog/boots/": "/#model-boots", "/catalog/slipon/": "/#model-loafers",
          "/catalog/classic/collection/": "/#model-classic", "/catalog/soft/?utm_source=x": "/?utm_source=x#model-soft",
@@ -187,6 +235,7 @@ def apply():
         print("Всё уже установлено.")
         return 0
     before = {path: ask(path) for path in KEEP}
+    others = {host: (ask("/", host), protocol(host)) for host in OTHERS}
     folder = BACKUPS / time.strftime("%Y%m%d-%H%M%S")
     folder.mkdir(parents=True, mode=0o700)
     saved = []
@@ -208,48 +257,25 @@ def apply():
         wrong = [f"{path}: было {before[path]}, стало {now}" for path in KEEP if (now := ask(path)) != before[path]]
         wrong += [f"{path}: ожидалось {(301, to)}, получено {now}" for path, to in MOVED.items()
                   if (now := ask(path)) != (301, to)]
+        wrong += [f"{host}: было {others[host]}, стало {now}" for host in OTHERS
+                  if (now := (ask("/", host), protocol(host))) != others[host]]
+        if protocol(HOST) != "h2":
+            wrong.append("HTTP/2 не включился: " + str(protocol(HOST)))
         if wrong:
             raise RuntimeError("проверка не прошла:\n  " + "\n  ".join(wrong))
     except Exception as problem:
         print("Установка отменена:", problem)
         restore(folder)
         return 1
-    print("Готово: страницы и веб-визор отвечают как раньше, старые адреса переадресуются.")
+    print("Готово: страницы, веб-визор и CRM отвечают как раньше, старые адреса переадресуются, HTTP/2 включён.")
     print("Новый сборщик сработает при следующей публикации сайта.")
     return 0
-
-
-def network():
-    """Counters only: they show whether this server itself loses visitors on port 443."""
-    print("\nСоединения на порту 443:")
-    counters = run("nstat", "-azs", "TcpExtListenOverflows", "TcpExtListenDrops", "TcpExtTCPReqQFullDrop", "TcpAttemptFails")
-    for line in counters.stdout.splitlines()[1:]:
-        print("  " + " ".join(line.split()[:2]))
-    for line in run("ss", "-ltnp").stdout.splitlines():
-        if re.search(r":(443|80)\s", line):
-            print("  " + " ".join(line.split()[:4]), re.sub(r".*users:\(\(\"([^\"]+)\".*", r"\1", line))
-    rules = run("nft", "list", "ruleset").stdout or run("iptables-save").stdout
-    print("  правил сетевого экрана с портом 443 или ограничением числа соединений:",
-          len(re.findall(r"^.*(?:\b443\b|https|connlimit|hashlimit|limit rate|ct count).*$", rules, flags=re.M)))
-    print("  fail2ban:", run("systemctl", "is-active", "fail2ban").stdout.strip() or "нет",
-          "| crowdsec:", run("systemctl", "is-active", "crowdsec").stdout.strip() or "нет")
-    log = Path("/var/log/nginx/error.log")
-    if log.is_file():
-        text = log.read_text(encoding="utf-8", errors="replace")[-2_000_000:]
-        for name in ("worker_connections are not enough", "Too many open files", "limiting connections", "limiting requests"):
-            print(f"  в журнале nginx «{name}»:", text.count(name))
-    print("  " + run("nginx", "-v").stderr.strip(), "| HTTP/2:",
-          "включён" if re.search(r"^\s*(?:http2\s+on|listen[^;]+http2)", run("nginx", "-T").stdout, flags=re.M) else "выключен")
 
 
 def main(mode):
     if mode == "look":
         todo, stop = inspect()
         print("Мешает установке:\n  - " + "\n  - ".join(stop) if stop else "Установка возможна." if todo else "Всё уже установлено.")
-        try:
-            network()
-        except (OSError, subprocess.SubprocessError) as problem:
-            print("  не удалось прочитать:", problem)
         print("\nНичего не изменено.")
         return 1 if stop else 0
     if mode == "apply":
