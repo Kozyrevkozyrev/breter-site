@@ -17,7 +17,7 @@
 
   /* Прежние адреса разделов: закладки и ссылки из статей ведут в новые блоки */
   const ALIAS = {
-    prices: 'price', bespoke: 'price', zayavka: 'meet', booking: 'meet', alteration: 'meet', faq: 'meet', 'meet-whatsapp': 'meet',
+    prices: 'price', bespoke: 'price', zayavka: 'meet', booking: 'meet', alteration: 'meet', faq: 'meet', 'meet-whatsapp': 'meet', 'meet-home': 'meet',
     models: 'catalog', method: 'fitting', process: 'fitting', production: 'fitting', workshop: 'visit', motion: 'stops', tasks: 'stops',
     materials: 'taste', service: 'master', repeat: 'wardrobe', guarantees: 'after', reviews: 'story', home: 'top', 'contact-info': 'contacts',
   };
@@ -28,6 +28,10 @@
     if (tile) { setTimeout(() => openTile(tile), RM ? 0 : 1100); return tile; }
     if (id === 'meet-whatsapp') {
       const r = $('#form input[value="whatsapp"]');
+      if (r) r.checked = true;
+    }
+    if (id === 'meet-home') {
+      const r = $('#form input[name="place"][value="home"]');
       if (r) r.checked = true;
     }
     return document.getElementById(id) || document.getElementById(ALIAS[id] || '');
@@ -502,94 +506,6 @@
     }));
   }
 
-  /* ---------- Подарочный сертификат: сумма на ползунке ---------- */
-  function initGift() {
-    const rng = $('#gift-rng');
-    if (!rng) return null;
-    const inp = $('input', rng);
-    const knob = $('.rng__k', rng);
-    const sum = $('#gift-sum');
-    const own = $('#form-sum');
-    const comment = $('#form').elements.comment;
-    const [min, max, step] = [+inp.min, +inp.max, +inp.step];
-    const share = (v) => (v - min) / (max - min);
-    const snap = (p) => min + Math.round((Math.min(1, Math.max(0, p)) * (max - min)) / step) * step;
-    const fmt = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
-    const pos = { p: share(+inp.value) };
-    const draw = () => rng.style.setProperty('--p', pos.p.toFixed(4));
-    const phrase = () => `Сертификат на ${fmt(+inp.value)}\u00a0₽`;
-    let note = '';
-
-    // выбранная сумма уходит в заявку, свой текст гостя не трогаем
-    const toForm = (force) => {
-      if (own) { own.textContent = phrase(); return; }
-      if (!(force ? !comment.value || comment.value === note : note && comment.value === note)) return;
-      note = phrase();
-      comment.value = note;
-    };
-    const show = (now) => {
-      sum.textContent = fmt(+inp.value);
-      inp.setAttribute('aria-valuetext', `${fmt(+inp.value)} рублей`);
-      const p = share(+inp.value);
-      if (hasGsap && !RM && !now) gsap.to(pos, { p, duration: 0.45, ease: 'power3.out', overwrite: true, onUpdate: draw });
-      else { pos.p = p; draw(); }
-      toForm(false);
-    };
-
-    // мышь и палец: на телефоне вертикальное движение остаётся прокруткой страницы
-    let drag = null;
-    const move = (e) => {
-      const r = rng.getBoundingClientRect();
-      const k = knob.offsetWidth;
-      const v = snap((e.clientX - r.left - k / 2) / (r.width - k));
-      if (v !== +inp.value) { inp.value = v; show(); }
-    };
-    const grab = (e) => {
-      gsapStop();
-      drag.on = true;
-      rng.classList.add('is-drag');
-      rng.setPointerCapture(e.pointerId);
-      move(e);
-    };
-    const gsapStop = () => { if (intro) { intro.kill(); intro = null; show(); } };
-    const drop = () => { drag = null; rng.classList.remove('is-drag'); };
-    rng.addEventListener('pointerdown', (e) => {
-      if (e.button || drag) return;
-      rng.classList.add('by-ptr'); // обводка фокуса нужна только при работе с клавиатуры
-      drag = { id: e.pointerId, x: e.clientX, on: false };
-      if (e.pointerType === 'mouse') { e.preventDefault(); grab(e); inp.focus({ preventScroll: true }); }
-    });
-    rng.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      if (drag.on) move(e);
-      else if (Math.abs(e.clientX - drag.x) > 5) grab(e);
-    });
-    rng.addEventListener('pointerup', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      if (!drag.on) { gsapStop(); move(e); }
-      drop();
-    });
-    rng.addEventListener('pointercancel', drop);
-    // клавиатура и программы чтения с экрана
-    inp.addEventListener('keydown', () => rng.classList.remove('by-ptr'));
-    inp.addEventListener('input', () => { gsapStop(); show(); });
-    $('#gift-go').addEventListener('click', () => toForm(true));
-
-    // при первом появлении ручка сама проходит от начала до суммы: видно, что её можно двигать
-    let intro = null;
-    const play = () => {
-      const target = share(+inp.value);
-      gsap.killTweensOf(pos);
-      pos.p = 0;
-      const step1 = () => { draw(); sum.textContent = fmt(snap(pos.p)); };
-      step1();
-      intro = gsap.to(pos, { p: target, duration: 1.9, ease: 'power2.inOut', paused: true, onUpdate: step1, onComplete: () => { intro = null; show(); } });
-      ScrollTrigger.create({ trigger: rng, start: 'top 88%', once: true, onEnter: () => { if (intro) intro.delay(0.35).play(); } });
-    };
-    show(true);
-    return play;
-  }
-
   /* ---------- Форма ---------- */
   function initForm() {
     const form = $('#form');
@@ -606,7 +522,7 @@
     const text = label.textContent;
     const CONTACT = { call: 'Звонок', whatsapp: 'WhatsApp', telegram: 'Telegram', max: 'MAX' };
     const CODE = { call: 'phone', whatsapp: 'whatsapp', telegram: 'telegram', max: 'max' };
-    const gift = form.dataset.kind === 'gift' ? $('#gift-rng input') : null;
+    const gift = form.dataset.kind === 'gift';
     let id = '';
     let busy = false;
 
@@ -672,17 +588,14 @@
       if (!id) id = crypto.randomUUID(); // повторная отправка той же заявки не создаёт вторую
       const channel = el.channel.value;
       const place = gift ? 'later' : el.place.value;
-      let note = el.comment.value.trim();
-      const sum = gift ? +gift.value : 0;
-      // номинал до 30 000 ₽ сервер отдельным полем не принимает: такая сумма уходит текстом заявки
-      if (gift && sum < 30000) note = `Подарочный сертификат на ${sum} ₽\nhttps://bretershop.ru/gift/${note ? `\n${note}` : ''}`;
+      const note = el.comment.value.trim();
       try {
         const res = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             requestId: id, name, phone: tel.value, contact: CONTACT[channel], format: place, note,
-            pair: null, consent: true, ...(sum >= 30000 ? { giftAmount: sum } : {}), campaign: window.breter ? window.breter.campaign() : {},
+            pair: null, consent: true, ...(gift ? { gift: true } : {}), campaign: window.breter ? window.breter.campaign() : {},
           }),
           signal: AbortSignal.timeout(30000),
         });
@@ -708,6 +621,20 @@
       const m = a.getAttribute('href').match(/(classic|boots|loafers|slipon|sneakers|soft)/);
       a.setAttribute('href', m ? '/#model-' + (m[1] === 'slipon' ? 'loafers' : m[1]) : '/#catalog');
     });
+    // модели показаны в Telegram-канале: из статьи туда ведёт одна прямая кнопка вместо захода на главную
+    if (PAGE === 'article') {
+      const [go, ...rest] = $$('.editorial-next a').filter((a) => /^\/#(model-|catalog)/.test(a.getAttribute('href')));
+      rest.forEach((a) => a.remove());
+      if (go) {
+        const kind = go.hash.match(/^#model-(\w+)/);
+        go.href = 'https://t.me/+DP8rJ5GLBr44MzIy';
+        go.target = '_blank';
+        go.rel = 'noopener';
+        go.textContent = 'Смотреть модели в Telegram';
+        Object.assign(go.dataset, { analytics: 'catalog-channel', analyticsMessenger: 'telegram', analyticsPlacement: 'article', analyticsButton: 'article_catalog_channel' });
+        if (kind) go.dataset.analyticsCategory = kind[1];
+      }
+    }
     if (HOME || !('IntersectionObserver' in window)) return;
 
     // в оглавлении отмечен раздел, который сейчас читают
@@ -760,7 +687,6 @@
   initVideoBox();
   initShare();
   initForm();
-  const giftIntro = initGift();
   initInner();
 
   /* Переход по ссылке с разделом: высота страницы окончательно известна только после расчёта закреплений */
@@ -810,7 +736,6 @@
     lasts();
     parallax();
     stepHover();
-    if (giftIntro) giftIntro();
     panels();
     ScrollTrigger.refresh();
     land();

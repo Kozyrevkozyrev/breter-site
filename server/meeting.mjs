@@ -26,14 +26,17 @@ export function leadFields(data) {
   const pair = data.pair;
   if (pair != null && (typeof pair !== 'string' || !Object.hasOwn(pairs,pair))) return null;
   const gift = data.giftAmount;
-  if (data.visit !== undefined && (data.visit !== true || pair != null || gift !== undefined || data.format !== 'home')) return null;
+  // A certificate request needs no amount: the master helps to choose it.
+  if (data.gift !== undefined && (data.gift !== true || pair != null || data.format !== 'later')) return null;
+  if (data.visit !== undefined && (data.visit !== true || pair != null || gift !== undefined || data.gift !== undefined || data.format !== 'home')) return null;
   if (gift !== undefined && (!Number.isInteger(gift) || gift < 30000 || gift > 500000 ||
       gift % 1000 !== 0 || pair != null || data.format !== 'later')) return null;
+  const certificate = data.gift === true || gift !== undefined;
   const amount = gift && new Intl.NumberFormat('ru-RU').format(gift) + ' ₽';
-  const title = data.visit ? 'Выезд мастера' : gift ? 'Подарочный сертификат — ' + amount : pair ? categories[pair.split('-')[0]] + ' — ' + pairs[pair] + ' (' + pair + ')' : 'Встреча с мастером';
-  const details = ['Сайт: bretershop.ru',gift ? 'Номинал сертификата: '+amount : 'Формат встречи: '+formats.get(data.format), 'Способ связи: '+data.contact,
+  const title = data.visit ? 'Выезд мастера' : certificate ? 'Подарочный сертификат' + (amount ? ' — ' + amount : '') : pair ? categories[pair.split('-')[0]] + ' — ' + pairs[pair] + ' (' + pair + ')' : 'Встреча с мастером';
+  const details = ['Сайт: bretershop.ru',certificate ? 'Номинал сертификата: '+(amount || 'обсудить с заказчиком') : 'Формат встречи: '+formats.get(data.format), 'Способ связи: '+data.contact,
     'Не звонить: '+(data.contact === 'Звонок' ? 'нет' : 'да')];
-  if (gift) details.push('Страница: https://bretershop.ru/gift/');
+  if (certificate) details.push('Страница: https://bretershop.ru/gift/');
   if (data.visit) details.push('Страница: https://bretershop.ru/vyezd-mastera/');
   if (pair) {
     const prefix = pair.split('-')[0];

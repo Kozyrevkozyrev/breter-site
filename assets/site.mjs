@@ -49,7 +49,23 @@ for (const a of document.querySelectorAll('a[href]')) {
   const id = url.hash.slice(1);
   const place = a.closest('.stage') ? 'hero' : a.closest('footer') ? 'footer'
     : a.closest('.menu') ? 'menu' : a.closest('header') ? 'header' : a.closest('#price') ? 'prices'
-    : a.closest('[data-page-type="article"]') ? 'article' : a.closest('.cx') ? 'catalog' : 'page';
+    : a.closest('.further') ? 'related' : a.closest('[data-page-type="article"]') ? 'article'
+    : a.closest('[data-page-type="journal"]') ? 'journal' : a.closest('.cx') ? 'catalog' : 'page';
+  const article = url.pathname.match(/^\/journal\/([a-z0-9-]+)\/$/)?.[1];
+  // Links in the table of contents and in the sources stay on the same page.
+  if (article || url.pathname === '/journal/') {
+    if (url.pathname === location.pathname) continue;
+    Object.assign(a.dataset, article ? {analytics:'article', analyticsArticle:article} : {analytics:'journal'},
+      {analyticsPlacement:place, analyticsButton:place + (article ? '_article' : '_journal')});
+    continue;
+  }
+  // The models live on the home page: from any other page a link to them opens a category.
+  const model = location.pathname !== '/' && url.pathname === '/' && id.match(/^model-(classic|boots|loafers|sneakers|soft)$/)?.[1];
+  if (model) {
+    Object.assign(a.dataset, {analytics:'category', analyticsCategory:model, analyticsCatalog:model, analyticsPlacement:place,
+      analyticsButton:place + '_' + model});
+    continue;
+  }
   const section = url.pathname.match(/^\/catalog\/(classic|boots|loafers|sneakers|soft)\/$/)?.[1];
   if (section || (url.pathname === '/catalog/' && ['classic', 'boots', 'slipon', 'sneakers', 'soft'].includes(id))) {
     Object.assign(a.dataset, {analytics:'category', analyticsCategory:category(section || id),
@@ -58,10 +74,11 @@ for (const a of document.querySelectorAll('a[href]')) {
     const control = id ? 'prices' : 'master_visit';
     Object.assign(a.dataset, {analytics:'ui', analyticsControl:control, analyticsAction:'navigate',
       analyticsPlacement:place, analyticsButton:place+'_'+control});
-  } else if (url.pathname === '/catalog/' && !id || ['meet','zayavka'].includes(id)) {
+  } else if (url.pathname === '/catalog/' && !id || ['meet','meet-home','zayavka'].includes(id) ||
+      (location.pathname !== '/' && url.pathname === '/' && id === 'catalog')) {
     Object.assign(a.dataset,{analytics:'ui', analyticsControl:id || 'catalog', analyticsAction:'navigate',
       analyticsPlacement:place, analyticsButton:place+'_'+(id || 'catalog')});
-    if (!id) a.dataset.analyticsCatalog = 'all';
+    if (!id || id === 'catalog') a.dataset.analyticsCatalog = 'all';
   }
 }
 

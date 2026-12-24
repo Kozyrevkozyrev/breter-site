@@ -160,7 +160,10 @@
     if(pdfDialog && (d.modal===pdfDialog.id || el.matches('.catalog-pdf-download')))return;
     if(kind==='model-view'||kind==='contact-open')return; // Sent only after successful opening.
     if(kind==='catalog-channel'){
-      send('b2_catalog_channel_click',{...p,...details(p,'open_channel','catalog','channel'),messenger:d.analyticsMessenger,...trace});
+      // The first tap on a closed category card only unfolds it: the page cancels that click after this handler.
+      setTimeout(()=>{
+        if(!event.defaultPrevented)send('b2_catalog_channel_click',{...p,...details(p,'open_channel','catalog','channel'),messenger:d.analyticsMessenger,...trace});
+      },0);
       return;
     }
     if(kind==='catalog-all') {
@@ -261,8 +264,12 @@
   });
   document.getElementById('contact-choice')?.addEventListener('close',event=>{if(!event.target.open){finishOpening(dialogEnds.get(event.target));dialogEnds.delete(event.target);contactContext=null;}});
   let searchTimer;
-  document.getElementById('journal-search')?.addEventListener('input',()=>{
-    clearTimeout(searchTimer);searchTimer=setTimeout(()=>send('b2_ui_click',{placement:'journal',control_id:'journal-search',action:'search',has_results:Boolean(document.querySelector('[data-article]:not([hidden])'))}),500);
+  // The query itself is never sent, only whether the journal had an answer.
+  const journalSearch=document.querySelector('.journal-tools input');
+  journalSearch?.addEventListener('input',()=>{
+    clearTimeout(searchTimer);
+    if(!journalSearch.value.trim())return;
+    searchTimer=setTimeout(()=>send('b2_ui_click',{placement:'journal',control_id:'journal-search',action:'search',has_results:Boolean(document.querySelector('#journal-items [data-topic]:not([hidden])'))}),500);
   });
   // Keyboard arrows do not produce click events; preserve the same diagnostic vocabulary.
   document.addEventListener('keydown',event=>{
