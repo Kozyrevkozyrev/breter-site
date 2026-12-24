@@ -484,7 +484,7 @@ main>.meet {margin-bottom:0!important}
 /* ==================== Общий стиль с новой главной ==================== */
 :root {
   --serif: Onest, sans-serif; --sans: Montserrat, sans-serif;
-  --ink: #171616; --ink-2: #45403b; --body: #45403b; --field: #f2f0ec; --rule-c: #726b61; --rule: rgba(114, 107, 97, .24); --br: #795627;
+  --ink: #171616; --ink-2: #45403b; --body: #45403b; --field: #f2f0ec; --rule-c: #726b61; --rule: rgba(114, 107, 97, .24);
   --ease: cubic-bezier(.16, 1, .3, 1);
   --button-radius: 0px;
   --nav-height: 8rem;
