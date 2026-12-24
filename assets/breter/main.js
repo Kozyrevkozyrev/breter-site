@@ -68,25 +68,47 @@
     });
   }
 
-  /* Смена снимков в одном кадре: новый выезжает снизу поверх прежнего (меню) */
-  function swapper(fig) {
-    const imgs = $$('img', fig);
-    let cur = 0;
-    let z = 1;
-    let tidy;
-    return (k) => {
-      const im = imgs[k];
-      if (!im || k === cur) return;
-      im.style.transition = 'none';
-      im.classList.remove('is-on');
-      void im.offsetWidth;
-      im.style.transition = '';
-      im.style.zIndex = ++z;
-      im.classList.add('is-on');
-      cur = k;
-      clearTimeout(tidy);
-      tidy = setTimeout(() => imgs.forEach((x, i) => { if (i !== cur) x.classList.remove('is-on'); }), 950);
+  // Переносим сами пункты, сохраняя ссылки, обработчики и исходный порядок на телефоне.
+  function layoutMenu(menu) {
+    const list = $('.menu__list', menu);
+    const items = $$('.menu__item', list);
+    const columns = document.createElement('div');
+    columns.className = 'menu__cols';
+    const wide = window.matchMedia('(min-width: 1160px)');
+    const three = [['Обувь', [0, 1, 3]], ['Сервис', [4, 2, 5, 9]], ['Ателье', [6, 7, 8]]];
+    const two = [['Обувь и сервис', [0, 1, 3, 4, 5]], ['Ателье', [6, 2, 7, 8, 9]]];
+    const byId = new Map(items.map((item) => [Number(item.dataset.img), item]));
+    let current = null;
+    const arrange = () => {
+      const groups = mobile.matches ? null : wide.matches ? three : two;
+      if (current === groups) return;
+      current = groups;
+      const focused = document.activeElement;
+      if (groups) {
+        columns.replaceChildren();
+        for (const [title, ids] of groups) {
+          const group = document.createElement('div');
+          const heading = document.createElement('p');
+          const links = document.createElement('ul');
+          group.className = 'menu__group';
+          heading.className = 'menu__heading';
+          heading.setAttribute('data-mf', '');
+          heading.textContent = title;
+          links.setAttribute('aria-label', title);
+          ids.forEach((id) => links.append(byId.get(id)));
+          group.append(heading, links);
+          columns.append(group);
+        }
+        list.replaceWith(columns);
+      } else {
+        list.append(...items);
+        columns.replaceWith(list);
+      }
+      if (menu.contains(focused)) focused.focus({ preventScroll: true });
     };
+    arrange();
+    wide.addEventListener('change', arrange);
+    mobile.addEventListener('change', arrange);
   }
 
   /* ---------- Шапка и «Связаться» ---------- */
@@ -172,23 +194,41 @@
     const burger = $('#burger');
     const inner = $('.menu__in', menu);
     const fig = $('.menu__fig', menu);
-    const words = $$('.menu__item > a > span', menu);
-    const fades = $$('[data-mf]', menu);
+    layoutMenu(menu);
     const anim = hasGsap && !RM;
     const DEG = 4;
     let open = false;
     let busy = false;
 
-    // фото слева меняется по пункту под курсором: новое выезжает снизу поверх прежнего
-    const show = swapper(fig);
-    // снимки меню грузятся, когда к нему потянулись, или в спокойную минуту после загрузки страницы
-    const wake = () => $$('img[data-src]', fig).forEach((im) => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
-    ['pointerenter', 'pointerdown', 'focus'].forEach((n) => burger.addEventListener(n, wake, { once: true }));
-    window.addEventListener('load', () => setTimeout(() => { if (!mobile.matches) wake(); }, 4000));
+    // Снимки нужны только на компьютере. Пока следующий грузится, оставляем предыдущий.
+    const photos = $$('img', fig);
+    const photoFor = [0, 1, 2, 3, 4, 5, 5, 3, 1, 0];
+    let selected = photos[0];
+    const reveal = () => {
+      if (selected.complete && selected.naturalWidth) {
+        photos.forEach((im) => im.classList.toggle('is-on', im === selected));
+      }
+    };
+    const loadPhoto = (im) => {
+      if (!im.dataset.src) return;
+      im.addEventListener('load', reveal, { once: true });
+      im.src = im.dataset.src;
+      im.removeAttribute('data-src');
+    };
+    const preparePhotos = () => {
+      if (!mobile.matches) photos.forEach(loadPhoto);
+    };
+    const show = (it) => {
+      if (mobile.matches) return;
+      selected = photos[photoFor[it.dataset.img]];
+      reveal();
+    };
+    ['pointerenter', 'pointerdown', 'focus'].forEach((n) => burger.addEventListener(n, preparePhotos));
+    window.addEventListener('load', () => setTimeout(() => { if (!mobile.matches) loadPhoto(photos[0]); }, 4000));
+    mobile.addEventListener('change', () => { if (open) preparePhotos(); });
     $$('.menu__item', menu).forEach((it) => {
-      const k = +it.dataset.img;
-      it.addEventListener('pointerenter', () => show(k));
-      $('a', it).addEventListener('focus', () => show(k));
+      it.addEventListener('pointerenter', () => show(it));
+      it.addEventListener('focusin', () => show(it));
     });
 
     // видимые на экране блоки страницы двигаются вместе, как один лист
@@ -253,6 +293,10 @@
       $('#hdr').classList.remove('is-hidden');
       lock(true);
       label(true);
+      inner.scrollTop = 0;
+      selected = photos[0];
+      preparePhotos();
+      reveal();
       menu.classList.add('is-vis');
       d.classList.add('menu-open');
       if (!anim) return;
@@ -261,6 +305,8 @@
       d.classList.add('menu-anim');
       geo.p = 0;
       render();
+      const words = $$('.menu__item > a > span', menu);
+      const fades = $$('[data-mf]', menu);
       gsap.set(words, { yPercent: 115 });
       gsap.set(fades, { opacity: 0, y: 14 });
       opening = gsap.timeline({
@@ -274,7 +320,7 @@
         },
       })
         .to(geo, { p: 1, duration: 1.15, ease: 'power3.inOut', onUpdate: render }, 0)
-        .fromTo(fig, { rotate: -6, yPercent: -16, scale: 1.06 }, { rotate: 0, yPercent: 0, scale: 1, duration: 1.5, ease: 'expo.out' }, 0.3)
+        .fromTo(fig, { yPercent: 8 }, { yPercent: 0, duration: 1.5, ease: 'expo.out' }, 0.3)
         .to(words, { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.045 }, 0.55)
         .to(fades, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.04 }, 0.85);
     };
