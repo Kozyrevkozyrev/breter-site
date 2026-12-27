@@ -74,11 +74,29 @@ html:not(.nav-hidden) .ct-nav { top: 8rem; }
 .pg__track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: zoom-in; }
 .pg__track::-webkit-scrollbar { display: none; }
 .pg__track figure { flex: 0 0 100%; aspect-ratio: 4 / 3; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
-.pg__track img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; transform-origin: 0 0; transition: transform .55s cubic-bezier(.2, .7, .2, 1); }
+.pg__track img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; transform-origin: 0 0; transition: transform .55s cubic-bezier(.2, .7, .2, 1); }
 .pg__track.is-zoom img { transition-duration: .34s; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .pg__track img { transition: none; } }
 .pg__hint { display: none; margin-top: 2px; font-family: Montserrat, sans-serif; font-weight: 300; font-size: 12px; line-height: 18px; text-align: center; color: #757069; }
 @media (hover: none) { .pg__hint { display: block; } }
+/* Снимок на весь экран: на телефоне по нажатию */
+.zm { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: rgba(255, 255, 255, 0); color: var(--ink); touch-action: none; overscroll-behavior: contain; transition: background-color .38s ease; }
+.zm.is-in { background: #fff; }
+.zm::backdrop { background: none; }
+.zm__s { position: absolute; inset: 0; display: grid; place-items: center; touch-action: none; cursor: grab; }
+.zm__s img { max-width: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; will-change: transform; }
+.zm__s img.is-soft { transition: transform .38s cubic-bezier(.2, .7, .2, 1); }
+.zm__x, .zm__b { opacity: 0; transition: opacity .3s ease; }
+.zm.is-in .zm__x, .zm.is-in .zm__b { opacity: 1; }
+.zm__x { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); width: 48px; height: 48px; background: #fff; border: 1px solid var(--rule-c); }
+.zm__x::before, .zm__x::after { content: ""; position: absolute; left: 13px; right: 13px; top: calc(50% - .5px); height: 1px; background: currentColor; transform: rotate(45deg); }
+.zm__x::after { transform: rotate(-45deg); }
+.zm__b { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; align-items: center; background: #fff; border: 1px solid var(--rule-c); transform: translateX(-50%); }
+.zm__b .pg__go { display: grid; width: 48px; height: 48px; border: 0; }
+.zm__b .pg__go svg { width: 15px; }
+.zm__b .pg__n { min-width: 4em; margin: 0; font-size: 13px; text-align: center; }
+@media (hover: hover) { .zm__b .pg__go:hover { color: var(--accent); } }
+.zm__b .pg__go:focus-visible { color: var(--ink); }
 .pg__bar { display: flex; align-items: center; gap: calc(18 * var(--u)); margin-top: calc(14 * var(--u)); }
 .pg__thumbs { flex: 1; display: flex; gap: calc(10 * var(--u)); min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .pg__thumbs::-webkit-scrollbar { display: none; }

@@ -409,7 +409,8 @@
       const thumbs = $$('.pg__thumbs button', g);
       const row = $('.pg__thumbs', g);
       const n = track.children.length;
-      const held = initZoom(track);
+      let turn = () => {}; // просмотр на весь экран листает и галерею под собой
+      initZoom(track, (k) => turn(k));
       if (n < 2) return;
       const load = (i) => { $('img', track.children[(i + n) % n]).loading = 'eager'; };
       let cur = 0;
@@ -435,7 +436,7 @@
       }, { passive: true });
       thumbs.forEach((b, i) => b.addEventListener('click', () => go(i)));
       $$('[data-go]', g).forEach((b) => b.addEventListener('click', () => go(cur + Number(b.dataset.go))));
-      track.addEventListener('click', () => { if (!held()) go(cur + 1); }); // касание листает, мышь только увеличивает
+      turn = (k) => { load(k); track.scrollTo({ left: track.clientWidth * k, behavior: 'auto' }); mark(k); };
       track.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         e.preventDefault();
@@ -446,46 +447,32 @@
     });
   }
 
-  /* Увеличение фотографии: под курсором сразу, под пальцем после короткого удержания.
-     Быстрое движение пальцем по-прежнему листает снимки и прокручивает страницу. */
-  function initZoom(track) {
+  /* Увеличение фотографии: мышь водит снимок под курсором, нажатие пальцем открывает его на весь экран. */
+  function initZoom(track, turn) {
+    const view = initViewer(track, turn);
     let img = null; // увеличенный снимок
-    let finger = 0; // палец держит снимок: страница и лента стоят
     let mouse = false;
-    let timer, x0, y0;
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const move = (x, y) => {
       const box = img.parentElement.getBoundingClientRect();
-      const z = finger ? 2.4 : 2.2;
-      // края снимка достаются раньше края рамки; над пальцем видно то место, на которое он показывает
+      // края снимка достаются раньше края рамки
       const px = clamp(((x - box.left) / box.width - .1) / .8);
-      const py = clamp(((y - (finger ? 54 : 0) - box.top) / box.height - .1) / .8);
-      img.style.transform = `translate(${-px * (z - 1) * 100}%, ${-py * (z - 1) * 100}%) scale(${z})`;
-    };
-    const start = (fig, x, y) => {
-      if (img) stop();
-      img = $('img', fig);
-      track.classList.add('is-zoom');
-      move(x, y);
-      const sharp = img.dataset.zoom;
-      if (!sharp) return;
-      // чёткий снимок загружается один раз и только тому, кто рассматривает пару
-      const own = img;
-      const big = new Image();
-      delete own.dataset.zoom;
-      big.src = sharp;
-      big.decode().then(() => { own.src = sharp; }).catch(() => { own.dataset.zoom = sharp; });
+      const py = clamp(((y - box.top) / box.height - .1) / .8);
+      img.style.transform = `translate(${-px * 120}%, ${-py * 120}%) scale(2.2)`;
     };
     const stop = () => {
-      clearTimeout(timer);
-      timer = 0;
-      finger = 0;
       if (!img) return;
       img.style.transform = '';
       img = null;
       track.classList.remove('is-zoom');
     };
-
+    const start = (fig, x, y) => {
+      stop();
+      img = $('img', fig);
+      track.classList.add('is-zoom');
+      move(x, y);
+      sharpen(img, img);
+    };
     track.addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse'; }, true);
     track.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
@@ -495,29 +482,181 @@
       else start(fig, e.clientX, e.clientY);
     });
     track.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
-
-    track.addEventListener('touchstart', (e) => {
-      stop();
-      if (e.touches.length > 1) return;
-      const t = e.touches[0];
+    track.addEventListener('click', (e) => {
       const fig = e.target.closest('figure');
-      if (!fig) return;
-      [x0, y0] = [t.clientX, t.clientY];
-      timer = setTimeout(() => { timer = 0; finger = 1; start(fig, x0, y0); }, 170);
-    }, { passive: true });
-    track.addEventListener('touchmove', (e) => {
-      const t = e.touches[0];
-      if (finger) {
-        if (e.touches.length > 1) { stop(); return; }
-        if (e.cancelable) e.preventDefault();
-        move(t.clientX, t.clientY);
-      } else if (timer && Math.hypot(t.clientX - x0, t.clientY - y0) > 8) { clearTimeout(timer); timer = 0; }
-    }, { passive: false });
-    track.addEventListener('touchend', (e) => { if (finger && e.cancelable) e.preventDefault(); stop(); });
-    track.addEventListener('touchcancel', stop);
-    // долгое касание не открывает меню «Сохранить картинку»
-    track.addEventListener('contextmenu', (e) => { if (finger || timer) e.preventDefault(); });
-    return () => mouse;
+      if (fig && !mouse && view) view([...track.children].indexOf(fig), e.clientX, e.clientY);
+    });
+  }
+
+  /* Чёткий снимок загружается один раз и только тому, кто рассматривает пару. */
+  function sharpen(own, shown) {
+    const sharp = own.dataset.zoom;
+    if (!sharp) return;
+    const was = shown.src;
+    const big = new Image();
+    big.src = sharp;
+    big.decode().then(() => { own.src = sharp; delete own.dataset.zoom; if (shown.src === was) shown.src = sharp; }).catch(() => {});
+  }
+
+  /* Снимок на весь экран: один палец двигает, два приближают, короткое нажатие увеличивает и возвращает целиком. */
+  function initViewer(track, turn) {
+    const box = document.createElement('dialog');
+    if (!box.showModal) return null;
+    const figs = [...track.children];
+    const n = figs.length;
+    const go = (step, name) => `<button class="pg__go${step < 0 ? ' pg__go--back' : ''}" type="button" data-step="${step}" aria-label="${name} фото"><svg viewBox="0 0 16 10"><use href="#arr"/></svg></button>`;
+    box.className = 'zm';
+    box.setAttribute('aria-label', 'Увеличенное фото');
+    box.innerHTML = `<div class="zm__s"><img alt="" draggable="false"></div><button class="zm__x" type="button" aria-label="Закрыть"></button>${n > 1 ? `<div class="zm__b">${go(-1, 'Предыдущее')}<p class="pg__n" aria-live="polite"></p>${go(1, 'Следующее')}</div>` : ''}`;
+    document.body.append(box);
+    const stage = $('.zm__s', box);
+    const img = $('img', box);
+    const num = $('.pg__n', box);
+    const fingers = new Map();
+    const MAX = 5;
+    let cur = 0;
+    let w = 0, h = 0; // снимок целиком
+    let s = 1, x = 0, y = 0; // масштаб и сдвиг от середины экрана
+    let tap = null, pinched = false, vx = 0, vy = 0, at = 0, timer;
+
+    const paint = (soft) => {
+      img.classList.toggle('is-soft', !!soft && !RM);
+      img.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    };
+    const keep = () => {
+      const mx = Math.max(0, (w * s - stage.clientWidth) / 2);
+      const my = Math.max(0, (h * s - stage.clientHeight) / 2);
+      x = Math.min(mx, Math.max(-mx, x));
+      y = Math.min(my, Math.max(-my, y));
+    };
+    const fit = () => {
+      w = Math.min(stage.clientWidth, stage.clientHeight * 4 / 3);
+      h = w * 3 / 4;
+      img.style.width = `${w}px`;
+      img.style.height = `${h}px`;
+    };
+    // масштаб меняется вокруг точки под пальцами
+    const scale = (to, px, py) => {
+      const k = to / s;
+      x = px - (px - x) * k;
+      y = py - (py - y) * k;
+      s = to;
+    };
+    const point = (e) => [e.clientX - stage.clientWidth / 2, e.clientY - stage.clientHeight / 2];
+    const show = (i) => {
+      cur = (i + n) % n;
+      const own = $('img', figs[cur]);
+      own.loading = 'eager';
+      img.src = own.src;
+      img.alt = own.alt;
+      if (num) num.textContent = `${cur + 1} / ${n}`;
+      sharpen(own, img);
+    };
+    const step = (d) => {
+      show(cur + d);
+      turn(cur);
+      s = 1; x = 0; y = 0;
+      paint();
+      if (!RM) img.animate([{ opacity: 0, transform: `translate(${d * 60}px, 0)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+    };
+    // место снимка в галерее: отсюда он вырастает и сюда возвращается
+    const home = () => {
+      const r = figs[cur].getBoundingClientRect();
+      s = r.width / w;
+      x = r.left + r.width / 2 - stage.clientWidth / 2;
+      y = r.top + r.height / 2 - stage.clientHeight / 2;
+    };
+    const shut = () => {
+      if (!box.open || !box.classList.contains('is-in')) return;
+      box.classList.remove('is-in');
+      fingers.clear();
+      home();
+      paint(true);
+      timer = setTimeout(() => {
+        box.close();
+        if (lenis) lenis.start(); else document.body.style.overflow = '';
+      }, RM ? 0 : 380);
+    };
+    // кнопка «Назад» на телефоне закрывает снимок, а не страницу
+    const leave = () => { if (history.state && history.state.photo) history.back(); else shut(); };
+    window.addEventListener('popstate', shut);
+    box.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
+    $('.zm__x', box).addEventListener('click', leave);
+    $$('[data-step]', box).forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.step))));
+    window.addEventListener('resize', () => { if (box.open) { fit(); keep(); paint(); } });
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (!box.classList.contains('is-in')) return;
+      stage.setPointerCapture(e.pointerId);
+      const m = new DOMMatrix(getComputedStyle(img).transform); // снимок остановлен там, где его поймали
+      s = m.a; x = m.e; y = m.f;
+      paint();
+      fingers.set(e.pointerId, point(e));
+      if (fingers.size === 1) { tap = [e.clientX, e.clientY, e.timeStamp]; pinched = false; vx = 0; vy = 0; at = e.timeStamp; } else pinched = true;
+    });
+    stage.addEventListener('pointermove', (e) => {
+      const was = fingers.get(e.pointerId);
+      if (!was) return;
+      const now = point(e);
+      if (fingers.size === 1) {
+        const dt = Math.max(1, e.timeStamp - at);
+        vx = vx * .6 + ((now[0] - was[0]) / dt) * .4;
+        vy = vy * .6 + ((now[1] - was[1]) / dt) * .4;
+        at = e.timeStamp;
+        x += now[0] - was[0];
+        if (s > 1.02) y += now[1] - was[1];
+      } else {
+        const [other] = [...fingers].filter(([id]) => id !== e.pointerId).map(([, p]) => p);
+        const far = (a, b) => Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]));
+        const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const [ax, ay] = mid(was, other);
+        const [bx, by] = mid(now, other);
+        scale(Math.min(MAX * 1.15, Math.max(.7, s * far(now, other) / far(was, other))), ax, ay);
+        x += bx - ax;
+        y += by - ay;
+      }
+      fingers.set(e.pointerId, now);
+      paint();
+    });
+    const up = (e) => {
+      if (!fingers.delete(e.pointerId) || fingers.size) return;
+      const still = tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 9 && e.timeStamp - tap[2] < 350;
+      if (e.type === 'pointerup' && !pinched && still) {
+        const p = point(e);
+        if (s > 1.02) { s = 1; x = 0; y = 0; } else scale(2.2, p[0], p[1]);
+      } else if (!pinched && s <= 1.02 && n > 1 && e.type === 'pointerup' && Math.abs(x) > 46) {
+        step(x < 0 ? 1 : -1);
+        return;
+      } else if (s > MAX) scale(MAX, 0, 0);
+      else if (s < 1) s = 1;
+      else if (!pinched && e.timeStamp - at < 60) { x += vx * 170; y += vy * 170; }
+      keep();
+      paint(true);
+    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    // страница под снимком не двигается, браузер не приближает её целиком
+    box.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    box.addEventListener('gesturestart', (e) => e.preventDefault());
+
+    return (i, px, py) => {
+      if (box.open) return;
+      clearTimeout(timer);
+      box.showModal();
+      if (lenis) lenis.stop(); else document.body.style.overflow = 'hidden';
+      history.pushState({ ...history.state, photo: 1 }, '');
+      show(i);
+      fit();
+      home();
+      paint();
+      img.getBoundingClientRect();
+      box.classList.add('is-in');
+      const p = point({ clientX: px, clientY: py });
+      const k = s; // нажатая точка остаётся под пальцем, снимок вырастает вокруг неё
+      scale(2 * k, p[0], p[1]);
+      keep();
+      paint(true);
+    };
   }
 
   /* ---------- Якоря: плавный переход ---------- */
