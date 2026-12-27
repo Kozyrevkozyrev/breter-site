@@ -51,30 +51,48 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
   }
   assert.ok(pages.get('/').includes('id="catalog"'));
   const pairPages = [...pages.keys()].filter(path=>/^\/catalog\/[a-z]+\/[0-9-]+\/$/.test(path));
-  assert.equal(pairPages.length,Object.keys(models).length);
-  assert.deepEqual(models,Object.fromEntries(JSON.parse(readFileSync(join(root,'content/models.json'),'utf8')).map(m=>[m.id,[m.name,m.note,m.disk ?? '']])));
+  const data = JSON.parse(readFileSync(join(root,'content/models.json'),'utf8')), hidden = new Set(data.filter(m=>m.hidden).map(m=>m.id));
+  assert.equal(pairPages.length,data.length-hidden.size);
+  assert.deepEqual(models,Object.fromEntries(data.map(m=>[m.id,[m.name,m.note,m.disk ?? '']])));
+  // A pair taken out of the catalogue keeps its address, which opens the section, and no page links to it.
+  for (const id of hidden) {
+    const [section,number] = id.split('-'), path = '/catalog/'+section+'/'+number+'/';
+    assert.ok(read(path+'index.html').includes('<meta http-equiv="refresh" content="0; url=/catalog/'+section+'/">'),id);
+    assert.ok(![...pages.values()].some(html=>html.includes(path)),id);
+  }
+  // The classics are oxfords and derbies in the order of their numbers. Monks have a section of their own.
+  const classic = [...pages.get('/catalog/classic/').matchAll(/<li class="cg__i"[^>]*><a href="\/catalog\/([a-z]+)\/([0-9-]+)\/"/g)].map(m=>m[1]+'-'+m[2]);
+  assert.deepEqual(classic,data.filter(m=>/^(oxfords|derby)-/.test(m.id) && !m.hidden).map(m=>m.id));
   const listed = new Set();
   for (const slug of slugs) {
     const html = pages.get('/catalog/'+slug+'/');
     assert.match(html,/<figure class="ct-cover">[\s\S]+?<h1 /,slug);
     assert.match(html,/id="form"/,slug);
+    assert.match(html,/Стоимость пошива<\/h2>[\s\S]+?от&nbsp;80&nbsp;000&nbsp;₽/,slug);
+    assert.equal(html.match(/<li class="cg__i"/g)?.length,html.match(/<span class="cg__m"/g)?.length,'Подробнее');
     const own = [...html.matchAll(/<li class="cg__i"[^>]*><a href="([^"]+)"/g)].map(m=>m[1]);
     assert.ok(own.length>=3,slug);
     for (const path of own) listed.add(path);
   }
   assert.deepEqual([...listed].sort(),[...pairPages].sort());
   for (const [id,[name,note]] of Object.entries(models)) {
+    if (hidden.has(id)) continue;
     const [section] = id.split('-'), path = '/catalog/'+section+'/'+id.slice(section.length+1)+'/', html = pages.get(path);
     assert.ok(html?.includes('data-pair="'+id+'"'),id);
     assert.ok(html.replaceAll('\u00a0',' ').replace(/<\/?span[^>]*>/g,'').includes('<h1 class="h">'+name+'</h1>') && name && note,id);
     const product = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])['@graph'].find(n=>n['@type']==='Product');
     assert.equal(product.url,origin+path);
-    assert.equal(product.offers.priceSpecification.minPrice,80000);
+    assert.equal(product.offers.lowPrice,80000);
+    assert.equal(product.image.length,data.find(m=>m.id===id).photos,id);
+    assert.ok(product.image.every(shot=>shot.contentUrl.startsWith(origin+'/img/catalog/') && shot.copyrightNotice==='© Бретёр, 2026'),id);
+    if (!/^soft-0[12]$/.test(id)) assert.equal(html.match(/ data-zoom="/g)?.length,product.image.length,id);
+    assert.match(html,/<p class="pg__c">©&nbsp;Бретёр,&nbsp;2026\. Живые фотографии этой пары/,id);
+    assert.ok(read('llms.txt').includes(']('+origin+path+')'),id);
   }
   // No page may lead to a missing page, photograph, script or place on a page.
   const files = new Map();
   for (const [path,html] of pages) {
-    for (const [,link] of html.matchAll(/(?:href|src|srcset|data-second)="(\/[^"/][^"]*|\/)"/g)) {
+    for (const [,link] of html.matchAll(/(?:href|src|srcset|data-second|data-zoom)="(\/[^"/][^"]*|\/)"/g)) {
       const {pathname,hash} = new URL(link,origin);
       if (!files.has(pathname)) files.set(pathname,existsSync(join(temp,'test','public',decodeURIComponent(pathname),pathname.endsWith('/')?'index.html':'')));
       assert.ok(files.get(pathname) || pathname.startsWith('/downloads/'),path+' -> '+link);

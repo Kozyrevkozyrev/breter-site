@@ -55,10 +55,11 @@ def load_catalog(source, groups):
         for shot in shots:
             if not (source / model["folder"][1:] / shot).is_file():
                 raise ValueError("Missing photo: " + model["folder"] + shot)
-        by_slug[section]["own"].append(model)
+        if not model.get("hidden"):
+            by_slug[section]["own"].append(model)
     for section in sections:
         family = [by_slug[slug]["own"] for slug in section.get("includes", [])]
-        extra = [m for m in models if section["slug"] in m.get("also", [])]
+        extra = [m for m in models if section["slug"] in m.get("also", []) and not m.get("hidden")]
         section["pairs"] = sum(family, section["own"] + [m for m in extra if m["section"] not in section.get("includes", [])])
         if not section["pairs"]:
             raise ValueError("Empty section: " + section["slug"])
@@ -68,6 +69,39 @@ def load_catalog(source, groups):
 def typeset(text):
     """Escaped text with short words tied to the next one, as everywhere on the site."""
     return re.sub(r"(?<![\w-])([А-Яа-яЁё]{1,2}) (?=\S)", "\\1\u00a0", escape(text)).replace(" —", "\u00a0—")
+
+
+# The same prices and term as on the home page: shown on the catalogue pages, in their markup and in the guide for AI assistants.
+PRICES = (("По размеру и полноте", 80000), ("По индивидуальным колодкам", 160000))
+TERM = ("Срок пошива", "2–2,5 месяца")
+UPPER = "В обоих вариантах материал верха оплачивается отдельно. Доплата зависит от выбранной кожи."
+# Every photograph of a pair is the atelier's own studio shot: said under the gallery and in the markup.
+RIGHTS = "© Бретёр, 2026"
+SHOTS = "Живые фотографии этой пары, снятые в фотостудии. Без сгенерированных изображений."
+COLOR = r"[а-яё-]*(?:чёрн|бел|сер|син|голуб|красн|бордов|рыж|коричнев|бежев|зелён|оливков|фиолетов|песочн|оранжев|кирпичн)(?:ые|ие)"
+
+
+def rub(value):
+    return f"от {value:,} ₽".replace(",", " ")
+
+
+def terms():
+    lines = [(name, rub(value).replace(" ", "&nbsp;")) for name, value in PRICES] + [TERM]
+    return ('<dl class="pp__p">' + "".join(f"<div><dt>{name}</dt><dd>{value}</dd></div>" for name, value in lines)
+            + f'</dl><p class="t16">{typeset(UPPER)}</p>')
+
+
+def offer(url, org):
+    """Made to order, two ways of sewing: search engines read lowPrice as «from»."""
+    return {"@type": "AggregateOffer", "url": url, "priceCurrency": "RUB", "lowPrice": PRICES[0][1], "offerCount": len(PRICES),
+            "availability": "https://schema.org/MadeToOrder", "description": UPPER, "seller": org, "areaServed": REGIONS,
+            "offers": [{"@type": "Offer", "name": name, "priceSpecification": {
+                "@type": "PriceSpecification", "priceCurrency": "RUB", "minPrice": value}} for name, value in PRICES]}
+
+
+def called(model):
+    """A pair's name for the page: short words and English terms, such as «Norwegian Welt», do not break across lines."""
+    return re.sub(r"(Norwegian|Shell) (?=\w)", "\\1\u00a0", typeset(model["name"]))
 
 
 def whole(text):
@@ -256,15 +290,17 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
 
     def page(kind, path, title, description, body, image, schema, trail, preload="", category=""):
         url = ORIGIN + path
+        images = [ORIGIN + src for src in ([image] if isinstance(image, str) else image)]
         crumbs = [("Главная", "/"), *trail]
         graph = json.dumps({"@context": "https://schema.org", "@graph": [
-            {**schema, "url": url, "description": description, "image": ORIGIN + image},
+            {**schema, "url": url, "description": description, "image": images[0] if isinstance(image, str) else [
+                {"@type": "ImageObject", "contentUrl": src, "creator": {"@id": org["@id"]}, "creditText": "Бретёр", "copyrightNotice": RIGHTS} for src in images]},
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": i, "item": ORIGIN + href, "name": name}
                 for i, (name, href) in enumerate(crumbs, 1)]}]}, ensure_ascii=False, separators=(",", ":"))
         write(path, template.substitute(
             kind=kind, path=path, title=escape(title), description=escape(description), canonical=url,
-            image=ORIGIN + image, og_type="website", schema=graph.replace("<", "\\u003c"), preload=preload,
+            image=images[0], og_type="website", schema=graph.replace("<", "\\u003c"), preload=preload,
             category=f' data-category-id="{category}"' if category else "", header=header, body=body, footer=footer))
         published.append(path)
 
@@ -273,7 +309,8 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
                 '<i aria-hidden="true">/</i>'.join(f'<a href="{href}">{escape(name)}</a>' for name, href in items) + "</nav>")
 
     def about(model):
-        return model["note"][0].lower() + model["note"][1:]
+        """What the photograph shows: the colour too when the name does not give it."""
+        return ", ".join(filter(None, (model.get("color"), model["note"][0].lower() + model["note"][1:])))
 
     def cards(pairs, tag="h2"):
         items = []
@@ -283,8 +320,9 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
             items.append(
                 f'<li class="cg__i" data-r><a href="{m["path"]}"><figure class="cg__p"{second}>'
                 f'<img src="{m["folder"]}s1.webp" width="640" height="480" alt="{alt}" loading="lazy" decoding="async"></figure>'
-                f'<div class="cg__c"><{tag} class="ti">{escape(m["name"])}</{tag}><span class="cg__n">№ {m["number"]}</span>'
-                f'<p class="t16">{typeset(m["note"])}</p></div></a></li>')
+                f'<div class="cg__c"><{tag} class="ti">{called(m)}</{tag}><span class="cg__n">№ {m["number"]}</span>'
+                f'<p class="t16">{typeset(m["note"])}</p></div>'
+                f'<span class="cg__m" aria-hidden="true">Подробнее</span></a></li>')
         return f'<ul class="cg">{"".join(items)}</ul>'
 
     def item_list(pairs):
@@ -309,7 +347,7 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
                    lazy="" if n == 0 else ' loading="lazy"') for slug in group) + "</div>"
         for n, group in enumerate((("classic", "boots", "loafers"), ("sneakers", "snikery", "soft"), ("oxfords", "derby", "monks", "summer"))))
     page("catalog", CATALOG, "Каталог мужской обуви на заказ в Москве",
-         "Оксфорды, дерби, монки, ботинки, лоферы, кроссовки и мягкая обувь. Есть фотография любимой пары? Покажите её мастеру. Обсудим форму, материалы и посадку.",
+         "Мужская обувь на заказ в Москве: оксфорды, дерби, монки, ботинки, лоферы, кроссовки и мягкая обувь. Есть фотография любимой пары? Покажите её мастеру.",
          '<section class="ct-all dark" data-theme="dark"><p class="eb cu" data-r>Ваш будущий гардероб</p>'
          f'<h1 class="h" data-r>Каталог обуви</h1>{rows}</section>\n{meet}', "/img/catalog/covers/classic-og.jpg",
          {"@type": "CollectionPage", "name": "Каталог обуви", "inLanguage": "ru", "publisher": org,
@@ -336,20 +374,36 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
             f'<h1 class="h" data-intro>{escape(s["heading"])}</h1><p class="t19" data-intro>{typeset(s["intro"])}</p></section>\n'
             f'<div class="ct-body" data-theme="light">{tabs(s)}<section class="ct-w ct-list" id="models">{listing}</section></div>\n'
             f'<section class="ct-w ct-ask" data-theme="light"><h2 class="h" data-r>{typeset(s["question"])}</h2>'
-            f'<div><p class="t19" data-r>{typeset(s["detail"])}</p><div class="ct-guides" data-r>{reads}</div></div></section>\n{meet}')
+            f'<div><p class="t19" data-r>{typeset(s["detail"])}</p><div class="ct-guides" data-r>{reads}</div></div></section>\n'
+            f'<section class="ct-w ct-ask" data-theme="light"><h2 class="h" data-r>Стоимость пошива</h2><div data-r>{terms()}</div></section>\n{meet}')
         page("category", path, s["title"], s["description"], body, cover + "-og.jpg",
-             {"@type": "CollectionPage", "name": s["heading"], "inLanguage": "ru", "publisher": org, "mainEntity": item_list(pairs)},
+             {"@type": "CollectionPage", "name": s["heading"], "inLanguage": "ru", "publisher": org, "mainEntity": item_list(pairs),
+              "about": {"@type": "Service", "name": s["heading"] + " на заказ", "serviceType": "Пошив мужской обуви на заказ",
+                        "provider": org, "areaServed": REGIONS, "offers": offer(ORIGIN + path, org)}},
              [("Каталог", CATALOG), (s["name"], path)],
              f'<link rel="preload" as="image" type="image/webp" href="{cover}-m.webp" media="(max-width: 599px)">'
              f'<link rel="preload" as="image" type="image/webp" href="{cover}.webp" media="(min-width: 600px)">', slug)
 
     for m in models:
         s = names[m["section"]]
-        name, note, folder = typeset(m["name"]), typeset(m["note"]), m["folder"]
+        if m.get("hidden"):
+            # Taken out of the catalogue: the data and photographs stay, the old address opens the section.
+            section = category_path(s)
+            write(m["path"], '<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n'
+                  f'<meta http-equiv="refresh" content="0; url={section}">\n<title>{escape(s["heading"])}</title>\n'
+                  f'<link rel="canonical" href="{ORIGIN}{section}">\n</head>\n<body>\n<p><a href="{section}">{look(s)}</a></p>\n</body>\n</html>\n')
+            continue
+        name, note, folder = called(m), typeset(m["note"]), m["folder"]
         shots = range(1, m["photos"] + 1)
+
+        def zoom(n):
+            """The larger copy is loaded only when the visitor looks closer."""
+            sharp = f"{folder}z{n}.webp"
+            return f' data-zoom="{sharp}"' if (source / sharp[1:]).is_file() else ""
+
         slides = "".join(
             f'<figure><img src="{folder}{n}.webp" width="1200" height="900" alt="{escape(m["title"] + (": " + about(m) if n == 1 else ", фото " + str(n)))}"'
-            f'{" fetchpriority=" + chr(34) + "high" + chr(34) if n == 1 else " loading=" + chr(34) + "lazy" + chr(34)} draggable="false"></figure>' for n in shots)
+            f'{" fetchpriority=" + chr(34) + "high" + chr(34) if n == 1 else " loading=" + chr(34) + "lazy" + chr(34)} {zoom(n)} draggable="false"></figure>' for n in shots)
         thumbs = "".join(
             f'<button type="button" aria-label="Фото {n}"{" aria-current=" + chr(34) + "true" + chr(34) if n == 1 else ""}><img src="{folder}{"s" if n < 3 else ""}{n}.webp" width="640" height="480" alt="" loading="lazy"></button>'
             for n in shots)
@@ -361,13 +415,9 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
         similar = (around[at + 1:] + around[:at])[:6]
         body = (
             f'<section class="ct-w pp" data-theme="light">{crumbs(("Главная", "/"), ("Каталог", CATALOG), (s["name"], category_path(s)))}'
-            f'<div class="pp__in"><div class="pg" data-gallery><div class="pg__track" tabindex="0" role="group" aria-label="Фотографии пары">{slides}</div>{bar}</div>'
+            f'<div class="pp__in"><div class="pg" data-gallery><div class="pg__track" tabindex="0" role="group" aria-label="Фотографии пары">{slides}</div><p class="pg__hint">Удерживайте палец на фото, чтобы увеличить</p>{bar}<p class="pg__c">{RIGHTS.replace(" ", "&nbsp;")}. {typeset(SHOTS)}</p></div>'
             f'<div class="pp__t"><p class="eb br">№ {m["number"]}</p><h1 class="h">{whole(name)}</h1><p class="t19">{note}</p>'
-            '<dl class="pp__p"><div><dt>По размеру и полноте</dt><dd>от 80&nbsp;000&nbsp;₽</dd></div>'
-            '<div><dt>По индивидуальным колодкам</dt><dd>от 160&nbsp;000&nbsp;₽</dd></div>'
-            '<div><dt>Срок пошива</dt><dd>2–2,5 месяца</dd></div></dl>'
-            '<p class="t16">В обоих вариантах материал верха оплачивается отдельно. Доплата зависит от выбранной кожи.</p>'
-            '<div class="pp__go"><a class="btn btn--dark" href="#meet"><span class="btn__fill"></span>Оставить заявку</a></div></div></div></section>\n'
+            f'{terms()}<div class="pp__go"><a class="btn btn--dark" href="#meet"><span class="btn__fill"></span>Оставить заявку</a></div></div></div></section>\n'
             '<section class="sec meet gp-meet pf" id="meet" data-theme="dark" style="--h:1440"><div class="meet__bg dark" id="meet-bg"></div>'
             '<div class="meet__head"><p class="a eb cu" style="--x:152;--y:150" data-r>Начнём со знакомства</p>'
             '<h2 class="a h" style="--x:152;--y:222;--w:1160" data-r>Оставьте заявку <br class="d"><span class="cu">на повторение этой пары</span></h2></div>'
@@ -378,12 +428,12 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
             f'<section class="ct-w ct-more" data-theme="light"><h2 class="h" data-r>Из нашего каталога</h2>{cards(similar, "h3")}'
             f'<div class="btns" data-r><a class="btn btn--dark" href="{category_path(s)}"><span class="btn__fill"></span>{look(s)}</a></div></section>')
         page("pair", m["path"], m["title"] + " на заказ в Москве",
-             f'{m["title"]}: {about(m)}. Мастер снимет мерки в сервисе или бесплатно приедет к вам по Москве и области.',
-             body, folder + "1.webp",
-             {"@type": "Product", "name": m["title"], "sku": m["id"], "category": s["name"], "material": m["note"],
-              "brand": {"@type": "Brand", "name": "Бретёр"},
-              "offers": {"@type": "Offer", "url": ORIGIN + m["path"], "seller": org, "areaServed": REGIONS,
-                         "priceSpecification": {"@type": "PriceSpecification", "priceCurrency": "RUB", "minPrice": 80000}}},
+             f'{m["title"]}: {about(m)}. Пошив мужской обуви {rub(PRICES[0][1])} без учёта материала верха. Бесплатный выезд мастера по Москве и области.',
+             body, [f"{folder}{n}.webp" for n in shots],
+             {"@type": "Product", "name": m["title"], "sku": m["id"], "category": s["name"], "material": m["note"].split(",")[0],
+              **({"color": shade[0][:-1] + "й"} if (shade := re.search(COLOR, (m["name"] + " " + m.get("color", "")).lower())) else {}),
+              "brand": {"@type": "Brand", "name": "Бретёр"}, "audience": {"@type": "PeopleAudience", "suggestedGender": "male"},
+              "offers": offer(ORIGIN + m["path"], org)},
              [("Каталог", CATALOG), (s["name"], category_path(s)), (m["title"], m["path"])],
              f'<link rel="preload" as="image" type="image/webp" href="{folder}1.webp">', m["section"])
     return published
@@ -404,7 +454,9 @@ def llms_text(public, articles, sections=()):
     address = shop["address"]
     lines = ["# " + shop["name"], "", "> " + desc, "",
              "- Адрес: " + address["addressLocality"] + ", " + address["streetAddress"],
-             "- Телефон: " + shop["telephone"], "- Telegram: " + shop["sameAs"][0], "", "## Страницы", "",
+             "- Телефон: " + shop["telephone"], "- Telegram: " + shop["sameAs"][0], "",
+             "## Стоимость и срок", "", *(f"- {name}: {rub(value)}" for name, value in PRICES), "- " + ": ".join(TERM), "- " + UPPER, "",
+             "## Страницы", "",
              f"- [{title}]({ORIGIN}/): {desc}"]
     for path in (VISIT, "/gift/", "/journal/"):
         name, about, _ = meta(path)
@@ -416,6 +468,10 @@ def llms_text(public, articles, sections=()):
     for topic in dict.fromkeys(entry["topic"] for entry in articles):
         lines += ["", "## Журнал: " + topic, ""]
         lines += [f'- [{a["title"]}]({ORIGIN}{a["path"]}): {a["description"]}' for a in articles if a["topic"] == topic]
+    for section in sections:
+        if section["own"]:
+            lines += ["", "## Модели: " + section["name"], ""]
+            lines += [f'- [{m["title"]}]({ORIGIN}{m["path"]}): {", ".join(filter(None, (m.get("color"), m["note"])))}' for m in section["own"]]
     return "\n".join(lines) + "\n"
 
 
@@ -533,14 +589,19 @@ def build(source, legacy, target, commit):
                   '<h1>Страница не найдена</h1><p><a href="/catalog/">Посмотреть модели</a></p>',
                   '<a href="/">Главная</a>', False)
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    photo = "http://www.google.com/schemas/sitemap-image/1.1"
     ET.register_namespace("", ns)
+    ET.register_namespace("image", photo)
     urls = ET.Element("{" + ns + "}urlset")
+    shots = {m["path"]: [f'{m["folder"]}{n}.webp' for n in range(1, m["photos"] + 1)] for m in (models if modern else ())}
     changed = {a["path"]: a["updated"] for a in all_articles if "updated" in a}
     for path in published:
         entry = ET.SubElement(urls, "{" + ns + "}url")
         ET.SubElement(entry, "{" + ns + "}loc").text = ORIGIN + path
         if path in changed:
             ET.SubElement(entry, "{" + ns + "}lastmod").text = changed[path]
+        for src in shots.get(path, ()):
+            ET.SubElement(ET.SubElement(entry, "{" + photo + "}image"), "{" + photo + "}loc").text = ORIGIN + src
     ET.ElementTree(urls).write(public / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     if modern and groups:
         (public / "llms.txt").write_text(llms_text(public, all_articles, sections), encoding="utf-8")

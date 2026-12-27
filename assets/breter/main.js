@@ -409,7 +409,8 @@
       const thumbs = $$('.pg__thumbs button', g);
       const row = $('.pg__thumbs', g);
       const n = track.children.length;
-      if (n < 2) { track.style.cursor = 'default'; return; }
+      const held = initZoom(track);
+      if (n < 2) return;
       const load = (i) => { $('img', track.children[(i + n) % n]).loading = 'eager'; };
       let cur = 0;
       const mark = (i) => {
@@ -434,7 +435,7 @@
       }, { passive: true });
       thumbs.forEach((b, i) => b.addEventListener('click', () => go(i)));
       $$('[data-go]', g).forEach((b) => b.addEventListener('click', () => go(cur + Number(b.dataset.go))));
-      track.addEventListener('click', () => go(cur + 1));
+      track.addEventListener('click', () => { if (!held()) go(cur + 1); }); // касание листает, мышь только увеличивает
       track.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         e.preventDefault();
@@ -443,6 +444,80 @@
       window.addEventListener('resize', () => { track.scrollLeft = track.clientWidth * cur; });
       window.addEventListener('load', () => load(1));
     });
+  }
+
+  /* Увеличение фотографии: под курсором сразу, под пальцем после короткого удержания.
+     Быстрое движение пальцем по-прежнему листает снимки и прокручивает страницу. */
+  function initZoom(track) {
+    let img = null; // увеличенный снимок
+    let finger = 0; // палец держит снимок: страница и лента стоят
+    let mouse = false;
+    let timer, x0, y0;
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const move = (x, y) => {
+      const box = img.parentElement.getBoundingClientRect();
+      const z = finger ? 2.4 : 2.2;
+      // края снимка достаются раньше края рамки; над пальцем видно то место, на которое он показывает
+      const px = clamp(((x - box.left) / box.width - .1) / .8);
+      const py = clamp(((y - (finger ? 54 : 0) - box.top) / box.height - .1) / .8);
+      img.style.transform = `translate(${-px * (z - 1) * 100}%, ${-py * (z - 1) * 100}%) scale(${z})`;
+    };
+    const start = (fig, x, y) => {
+      if (img) stop();
+      img = $('img', fig);
+      track.classList.add('is-zoom');
+      move(x, y);
+      const sharp = img.dataset.zoom;
+      if (!sharp) return;
+      // чёткий снимок загружается один раз и только тому, кто рассматривает пару
+      const own = img;
+      const big = new Image();
+      delete own.dataset.zoom;
+      big.src = sharp;
+      big.decode().then(() => { own.src = sharp; }).catch(() => { own.dataset.zoom = sharp; });
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      timer = 0;
+      finger = 0;
+      if (!img) return;
+      img.style.transform = '';
+      img = null;
+      track.classList.remove('is-zoom');
+    };
+
+    track.addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse'; }, true);
+    track.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const fig = e.target.closest('figure');
+      if (!fig) return;
+      if (img && img.parentElement === fig) move(e.clientX, e.clientY);
+      else start(fig, e.clientX, e.clientY);
+    });
+    track.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
+
+    track.addEventListener('touchstart', (e) => {
+      stop();
+      if (e.touches.length > 1) return;
+      const t = e.touches[0];
+      const fig = e.target.closest('figure');
+      if (!fig) return;
+      [x0, y0] = [t.clientX, t.clientY];
+      timer = setTimeout(() => { timer = 0; finger = 1; start(fig, x0, y0); }, 170);
+    }, { passive: true });
+    track.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (finger) {
+        if (e.touches.length > 1) { stop(); return; }
+        if (e.cancelable) e.preventDefault();
+        move(t.clientX, t.clientY);
+      } else if (timer && Math.hypot(t.clientX - x0, t.clientY - y0) > 8) { clearTimeout(timer); timer = 0; }
+    }, { passive: false });
+    track.addEventListener('touchend', (e) => { if (finger && e.cancelable) e.preventDefault(); stop(); });
+    track.addEventListener('touchcancel', stop);
+    // долгое касание не открывает меню «Сохранить картинку»
+    track.addEventListener('contextmenu', (e) => { if (finger || timer) e.preventDefault(); });
+    return () => mouse;
   }
 
   /* ---------- Якоря: плавный переход ---------- */
