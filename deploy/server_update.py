@@ -21,9 +21,37 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BACKUPS = Path("/root/breter-backups")
 HOST = "bretershop.ru"
-OLD_BUILDER = "971d028ab3752b4c74b7578e5cf4402dc235d84e0f839adb8740a9b761091bc5"
-# This exact fragment is replaced. Everything else in the installed file, such as the webvisor, stays as it is.
-OLD_BLOCK = """location = /catalog.html { return 301 /catalog/$is_args$args; }
+# Builders that were ever published in this repository: 24 December, 25 December and the earlier site.
+OLD_BUILDERS = {"971d028ab3752b4c74b7578e5cf4402dc235d84e0f839adb8740a9b761091bc5",
+                "784af47548639307fc18e844cde44b2132a85846866b34708da0f96c630de2a5",
+                "b5e95f8a18f21c1757176351e364e4e4ed283d8a5aea0060cc40b3eda371e1c1"}
+# One of these exact fragments is replaced: the redirects of 24 December or those of the earlier site. Everything else in the installed file, such as the webvisor, stays as it is.
+OLD_BLOCKS = ("""location ~ ^/atelier(?:/index\\.html|/)?$ { return 301 /$is_args$args; }
+# There are no separate model pages: their addresses open the models block on the home page.
+location ^~ /catalog/classic { return 301 "/$is_args$args#model-classic"; }
+location ^~ /catalog/boots { return 301 "/$is_args$args#model-boots"; }
+location ^~ /catalog/loafers { return 301 "/$is_args$args#model-loafers"; }
+location ^~ /catalog/slipon { return 301 "/$is_args$args#model-loafers"; }
+location ^~ /catalog/sneakers { return 301 "/$is_args$args#model-sneakers"; }
+location ^~ /catalog/soft { return 301 "/$is_args$args#model-soft"; }
+location ^~ /catalog/ { return 301 "/$is_args$args#catalog"; }
+location ~ ^/catalog(?:\\.html)?$ { return 301 "/$is_args$args#catalog"; }
+location ~ ^/classic-collection(?:/index\\.html|/)?$ { return 301 "/$is_args$args#model-classic"; }
+# Addresses of the earlier sites that people still open from search.
+location ~ ^/(?:podarochn|sertifikat) { return 301 /gift/$is_args$args; }
+location ~ ^/(?:sneakers|krossovki) { return 301 "/$is_args$args#model-sneakers"; }
+location ~ ^/(?:single-post|post|blog)(?:/|$) { return 301 /journal/$is_args$args; }
+location ~ ^/vyezd-mastera(?:/index\\.html)?$ { return 301 /vyezd-mastera/$is_args$args; }
+location ~ ^/vyezd-mastera/$ {
+    add_header Cache-Control "no-cache";
+    try_files ${uri}index.html =404;
+}
+location = /llms.txt {
+    charset utf-8;
+    add_header Cache-Control "no-cache";
+    try_files $uri =404;
+}
+""", """location = /catalog.html { return 301 /catalog/$is_args$args; }
 location ~ ^/atelier(?:/index\\.html|/)?$ { return 301 /$is_args$args; }
 # Keep legacy entry points and query parameters, with one canonical URL per page.
 location ~ ^/(?:catalog/classic/collection|classic-collection)(?:/index\\.html|/)?$ { return 301 /catalog/classic/$is_args$args; }
@@ -35,7 +63,7 @@ location ~ ^/(?:catalog/(?:classic|boots|loafers|sneakers|soft)|vyezd-mastera)/$
     add_header Cache-Control "no-cache";
     try_files ${uri}index.html =404;
 }
-"""
+""")
 SITE_ROWS = ["listen 443 ssl;", "listen [::]:443 ssl;", "server_name bretershop.ru;"]
 
 
@@ -62,14 +90,15 @@ def rows(text):
 
 def swap(text):
     """Replace the old redirects line by line, whatever the indentation. None means the fragment was not found."""
-    lines, old = clean(text).split("\n"), rows(OLD_BLOCK)
+    lines = clean(text).split("\n")
     found = [(i, line.strip()) for i, line in enumerate(lines) if line.strip()]
-    for k in range(len(found) - len(old) + 1):
-        if [value for _, value in found[k:k + len(old)]] == old:
-            first, last = found[k][0], found[k + len(old) - 1][0]
-            indent = lines[first][:len(lines[first]) - len(lines[first].lstrip())]
-            fresh = [indent + line if line else line for line in new_block().rstrip("\n").split("\n")]
-            return "\n".join(lines[:first] + fresh + lines[last + 1:])
+    for old in map(rows, OLD_BLOCKS):
+        for k in range(len(found) - len(old) + 1):
+            if [value for _, value in found[k:k + len(old)]] == old:
+                first, last = found[k][0], found[k + len(old) - 1][0]
+                indent = lines[first][:len(lines[first]) - len(lines[first].lstrip())]
+                fresh = [indent + line if line else line for line in new_block().rstrip("\n").split("\n")]
+                return "\n".join(lines[:first] + fresh + lines[last + 1:])
     return None
 
 
@@ -127,7 +156,7 @@ def inspect():
     todo = {}
     if current == digest(fresh):
         print("Сборщик уже новый:", builder)
-    elif current == OLD_BUILDER:
+    elif current in OLD_BUILDERS:
         print("Сборщик будет заменён:", builder)
         todo[builder] = fresh
     else:
@@ -202,11 +231,13 @@ KEEP = ["/", "/gift/", "/journal/", "/journal/derbi/", "/vyezd-mastera/", "/lega
         "/wv.js", "/webvisor/", "/net-takoy-stranicy"]
 # Other sites on the same nginx must not notice anything.
 OTHERS = ["www.bretershop.ru", "crm.breter-casual.ru", "crm-test.bretershop.ru"]
-MOVED = {"/catalog/": "/#catalog", "/catalog": "/#catalog", "/catalog.html": "/#catalog",
-         "/catalog/boots/": "/#model-boots", "/catalog/slipon/": "/#model-loafers",
-         "/catalog/classic/collection/": "/#model-classic", "/catalog/soft/?utm_source=x": "/?utm_source=x#model-soft",
-         "/podarochnyj_sertifikat": "/gift/", "/sneakers-kross": "/#model-sneakers",
+MOVED = {"/catalog": "/catalog/", "/catalog.html": "/catalog/", "/catalog/boots": "/catalog/boots/",
+         "/catalog/slipon/": "/catalog/loafers/", "/catalog/oxfords/102": "/catalog/oxfords/102/",
+         "/catalog/classic/collection/": "/catalog/classic/", "/catalog/soft?utm_source=x": "/catalog/soft/?utm_source=x",
+         "/podarochnyj_sertifikat": "/gift/", "/sneakers-kross": "/catalog/sneakers/",
          "/single-post/2018/02/08/test": "/journal/", "/vyezd-mastera": "/vyezd-mastera/"}
+# Before the first release with the catalogue its addresses open the block on the home page, after it the pages themselves.
+SECTIONS = ["/catalog/", "/catalog/classic/", "/catalog/oxfords/"]
 
 
 def reload_nginx():
@@ -260,6 +291,8 @@ def apply():
         wrong = [f"{path}: было {before[path]}, стало {now}" for path in KEEP if (now := ask(path)) != before[path]]
         wrong += [f"{path}: ожидалось {(301, to)}, получено {now}" for path, to in MOVED.items()
                   if (now := ask(path)) != (301, to)]
+        wrong += [f"{path}: ожидалась страница или временный переход на главную, получено {now}" for path in SECTIONS
+                  if (now := ask(path)) not in ((200, ""), (302, "/#catalog"))]
         wrong += [f"{host}: было {others[host]}, стало {now}" for host in OTHERS
                   if (now := (ask("/", host), protocol(host))) != others[host]]
         if protocol(HOST) != "h2":

@@ -2,6 +2,7 @@ import http from 'node:http';
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { categories, pairs } from '../assets/pairs.mjs';
+import { models, sections } from '../assets/models.mjs';
 
 const formats = new Map([['home','У заказчика'],['atelier','В сервисе'],['later','Решит позже']]);
 const channels = new Set(['Звонок','WhatsApp','Telegram','MAX']);
@@ -24,7 +25,10 @@ export function leadFields(data) {
   const name = cleanText(data.name,100), phone = cleanText(data.phone,32), note = cleanText(data.note ?? '',1000);
   if (!name || !phone || !/^[+\d ()-]+$/.test(phone) || !/^\d{10,11}$/.test(phone.replace(/\D/g,'')) || note === null) return null;
   const pair = data.pair;
-  if (pair != null && (typeof pair !== 'string' || !Object.hasOwn(pairs,pair))) return null;
+  if (pair != null && (typeof pair !== 'string' || !Object.hasOwn(models,pair) && !Object.hasOwn(pairs,pair))) return null;
+  // Catalogue pairs come first. The earlier codes stay valid for pages that were opened long ago.
+  const model = pair != null && Object.hasOwn(models,pair) ? models[pair] : null;
+  const [group] = pair?.split('-') ?? [];
   const gift = data.giftAmount;
   // A certificate request needs no amount: the master helps to choose it.
   if (data.gift !== undefined && (data.gift !== true || pair != null || data.format !== 'later')) return null;
@@ -33,14 +37,17 @@ export function leadFields(data) {
       gift % 1000 !== 0 || pair != null || data.format !== 'later')) return null;
   const certificate = data.gift === true || gift !== undefined;
   const amount = gift && new Intl.NumberFormat('ru-RU').format(gift) + ' ₽';
-  const title = data.visit ? 'Выезд мастера' : certificate ? 'Подарочный сертификат' + (amount ? ' — ' + amount : '') : pair ? categories[pair.split('-')[0]] + ' — ' + pairs[pair] + ' (' + pair + ')' : 'Встреча с мастером';
+  const title = data.visit ? 'Выезд мастера' : certificate ? 'Подарочный сертификат' + (amount ? ' — ' + amount : '') : model ? sections[group] + ' — ' + model[0] + ' № ' + pair.slice(group.length+1) : pair ? categories[group] + ' — ' + pairs[pair] + ' (' + pair + ')' : 'Встреча с мастером';
   const details = ['Сайт: bretershop.ru',certificate ? 'Номинал сертификата: '+(amount || 'обсудить с заказчиком') : 'Формат встречи: '+formats.get(data.format), 'Способ связи: '+data.contact,
     'Не звонить: '+(data.contact === 'Звонок' ? 'нет' : 'да')];
   if (certificate) details.push('Страница: https://bretershop.ru/gift/');
   if (data.visit) details.push('Страница: https://bretershop.ru/vyezd-mastera/');
-  if (pair) {
-    const prefix = pair.split('-')[0];
-    const section = prefix === 'slipon' ? 'loafers' : prefix;
+  if (model) {
+    details.push('Модель: '+model[0]+' № '+pair.slice(group.length+1), 'Материал: '+model[1]);
+    if (model[2]) details.push('Папка на Диске: '+model[2]);
+    details.push('Страница модели: https://bretershop.ru/catalog/'+group+'/'+pair.slice(group.length+1)+'/');
+  } else if (pair) {
+    const section = group === 'slipon' ? 'loafers' : group;
     details.push('Модель: '+pairs[pair], 'Код модели: '+pair, 'Страница модели: https://bretershop.ru/catalog/'+section+'/#'+pair);
   }
   if (note) details.push('Комментарий: '+htmlText(note));

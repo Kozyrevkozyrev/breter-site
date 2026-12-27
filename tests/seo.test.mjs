@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { models } from '../assets/models.mjs';
+
 const origin = 'https://bretershop.ru';
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -40,13 +42,45 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.ok(schemas.length,path);
     for (const [,text] of schemas) JSON.parse(text);
   }
-  // There are no separate model pages: links and old addresses open the models block on the home page.
-  assert.ok(![...pages.keys()].some(path=>path.startsWith('/catalog')) && !existsSync(join(temp,'test','public','catalog')));
+  // The catalogue: the home page opens sections, a section shows every one of its pairs, a pair page asks to repeat it.
+  const slugs = ['classic','oxfords','derby','monks','boots','loafers','sneakers','snikery','soft','summer'];
+  const index = pages.get('/catalog/');
+  for (const slug of slugs) assert.ok(index.includes('class="cat__i" href="/catalog/'+slug+'/"'),slug);
   for (const slug of ['classic','boots','loafers','sneakers','soft']) {
-    assert.ok(pages.get('/').includes('href="#model-'+slug+'"'),slug);
+    assert.ok(pages.get('/').includes('class="cat__i" href="/catalog/'+slug+'/"'),slug);
   }
   assert.ok(pages.get('/').includes('id="catalog"'));
-  for (const [path,html] of pages) assert.doesNotMatch(html,/href="\/catalog\//,path);
+  const pairPages = [...pages.keys()].filter(path=>/^\/catalog\/[a-z]+\/[0-9-]+\/$/.test(path));
+  assert.equal(pairPages.length,Object.keys(models).length);
+  assert.deepEqual(models,Object.fromEntries(JSON.parse(readFileSync(join(root,'content/models.json'),'utf8')).map(m=>[m.id,[m.name,m.note,m.disk ?? '']])));
+  const listed = new Set();
+  for (const slug of slugs) {
+    const html = pages.get('/catalog/'+slug+'/');
+    assert.match(html,/<figure class="ct-cover">[\s\S]+?<h1 /,slug);
+    assert.match(html,/id="form"/,slug);
+    const own = [...html.matchAll(/<li class="cg__i"[^>]*><a href="([^"]+)"/g)].map(m=>m[1]);
+    assert.ok(own.length>=3,slug);
+    for (const path of own) listed.add(path);
+  }
+  assert.deepEqual([...listed].sort(),[...pairPages].sort());
+  for (const [id,[name,note]] of Object.entries(models)) {
+    const [section] = id.split('-'), path = '/catalog/'+section+'/'+id.slice(section.length+1)+'/', html = pages.get(path);
+    assert.ok(html?.includes('data-pair="'+id+'"'),id);
+    assert.ok(html.replaceAll('\u00a0',' ').replace(/<\/?span[^>]*>/g,'').includes('<h1 class="h">'+name+'</h1>') && name && note,id);
+    const product = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])['@graph'].find(n=>n['@type']==='Product');
+    assert.equal(product.url,origin+path);
+    assert.equal(product.offers.priceSpecification.minPrice,80000);
+  }
+  // No page may lead to a missing page, photograph, script or place on a page.
+  const files = new Map();
+  for (const [path,html] of pages) {
+    for (const [,link] of html.matchAll(/(?:href|src|srcset|data-second)="(\/[^"/][^"]*|\/)"/g)) {
+      const {pathname,hash} = new URL(link,origin);
+      if (!files.has(pathname)) files.set(pathname,existsSync(join(temp,'test','public',decodeURIComponent(pathname),pathname.endsWith('/')?'index.html':'')));
+      assert.ok(files.get(pathname) || pathname.startsWith('/downloads/'),path+' -> '+link);
+      if (hash && pathname.startsWith('/catalog/')) assert.ok(pages.get(pathname).includes('id="'+hash.slice(1)+'"'),path+' -> '+link);
+    }
+  }
   const articles = [...pages].filter(([path])=>/^\/journal\/[a-z0-9-]+\/$/.test(path));
   assert.equal(articles.length,59);
   const guide = read('llms.txt');
@@ -69,11 +103,9 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.deepEqual(parts,parts.map((_,i)=>i+1),path);
   }
   assert.deepEqual(articles.map(([path])=>path).filter(path=>!linked.has(path)),[]);
-  // Articles show no pair photographs. The one button to the models opens the same Telegram channel as the home page.
+  // Articles show no pair photographs. The first button opens the catalogue or its section.
   for (const [path,html] of articles) assert.ok(!html.includes('/img/models/'),path);
-  for (const [path,html] of articles) assert.match(html,/class="editorial-next"><a class="pill" href="\/#(model-|catalog)/,path);
-  const channel = read('assets/breter/main.js').match(/go\.href = '(https:\/\/t\.me\/[^']+)'/)[1];
-  assert.ok(pages.get('/').includes('class="cat__i" href="'+channel+'"'));
+  for (const [path,html] of articles) assert.match(html,/class="editorial-next"><a class="pill" href="\/catalog\/([a-z]+\/)?"/,path);
   // Analytics finds the journal search and its results by these hooks.
   const journal = pages.get('/journal/'), analytics = read('analytics-v2.js');
   assert.match(journal,/<div class="journal-tools"[^>]*>[\s\S]+?<input type="search"/);

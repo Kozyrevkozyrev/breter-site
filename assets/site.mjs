@@ -66,7 +66,7 @@ for (const a of document.querySelectorAll('a[href]')) {
       analyticsButton:place + '_' + model});
     continue;
   }
-  const section = url.pathname.match(/^\/catalog\/(classic|boots|loafers|sneakers|soft)\/$/)?.[1];
+  const section = url.pathname.match(/^\/catalog\/([a-z]+)\/$/)?.[1];
   if (section || (url.pathname === '/catalog/' && ['classic', 'boots', 'slipon', 'sneakers', 'soft'].includes(id))) {
     Object.assign(a.dataset, {analytics:'category', analyticsCategory:category(section || id),
       analyticsCatalog:category(section || id), analyticsPlacement:place, analyticsButton:place + '_' + category(section || id)});

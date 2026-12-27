@@ -5,7 +5,7 @@
   window.__breterAnalyticsV2 = true;
   const COUNTER=113166068, KEY='breter_analytics_preference', LEGACY='breter_privacy_choice';
   const body=document.body, pageType=body.dataset.pageType || 'other';
-  const categories=new Set(['boots','sneakers','classic','loafers','soft']);
+  const categories=new Set(['classic','oxfords','derby','monks','boots','loafers','sneakers','snikery','soft','summer']);
   const placements=new Set(['hero','header','dock','menu','footer','alteration','catalog','prices','founder','booking','model_card','model_viewer','article','related','journal','workshop','reviews','page','legal','contact_dialog','phone_dialog','models','facts','meeting']);
   const token=value=>typeof value==='string' && /^[a-z0-9_-]{1,100}$/.test(value) ? value : undefined;
   let pref,legacy; try {pref=localStorage.getItem(KEY);legacy=JSON.parse(localStorage.getItem(LEGACY));} catch {}
@@ -160,10 +160,7 @@
     if(pdfDialog && (d.modal===pdfDialog.id || el.matches('.catalog-pdf-download')))return;
     if(kind==='model-view'||kind==='contact-open')return; // Sent only after successful opening.
     if(kind==='catalog-channel'){
-      // The first tap on a closed category card only unfolds it: the page cancels that click after this handler.
-      setTimeout(()=>{
-        if(!event.defaultPrevented)send('b2_catalog_channel_click',{...p,...details(p,'open_channel','catalog','channel'),messenger:d.analyticsMessenger,...trace});
-      },0);
+      send('b2_catalog_channel_click',{...p,...details(p,'open_channel','catalog','channel'),messenger:d.analyticsMessenger,...trace});
       return;
     }
     if(kind==='catalog-all') {

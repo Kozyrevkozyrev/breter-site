@@ -17,9 +17,62 @@ REGIONS = ["Москва", "Московская область"]
 VISIT = "/vyezd-mastera/"
 
 
+CATALOG = "/catalog/"
+
+
 def category_path(group):
-    """There are no separate model pages: each category opens its card on the home page."""
-    return "/#model-" + group["slug"]
+    return CATALOG + group["slug"] + "/"
+
+
+def load_catalog(source, groups):
+    """Read the sections and the pairs, and refuse anything that would give a broken page."""
+    sections = json.loads((source / "content/sections.json").read_text(encoding="utf-8"))
+    models = json.loads((source / "content/models.json").read_text(encoding="utf-8"))
+    texts = {g["slug"]: g for g in groups}
+    for section in sections:
+        if not re.fullmatch(r"[a-z]+", section["slug"]):
+            raise ValueError("Invalid section address")
+        for key, value in texts.get(section.pop("group", None), {}).items():
+            if key not in ("slug", "key", "cover"):
+                section.setdefault(key, value)
+        for name in (".webp", "-m.webp", "-og.jpg"):
+            if not (source / "img/catalog/covers" / (section["slug"] + name)).is_file():
+                raise ValueError("Missing section cover: " + section["slug"])
+        section["own"], section["pairs"] = [], []
+    by_slug = {s["slug"]: s for s in sections}
+    if len(by_slug) != len(sections) or set(texts) - set(by_slug):
+        raise ValueError("Unexpected sections")
+    seen = set()
+    for model in models:
+        match = re.fullmatch(r"([a-z]+)-(\d+(?:-\d)?)", model["id"])
+        if not match or match[1] not in by_slug or model["id"] in seen:
+            raise ValueError("Invalid pair: " + model["id"])
+        seen.add(model["id"])
+        section, number = match.groups()
+        model.update(section=section, number=number, path=f"{CATALOG}{section}/{number}/",
+                     folder=f"/img/catalog/{section}/{number}/", title=f'{model["name"]} № {number}')
+        shots = [f"{n}.webp" for n in range(1, model["photos"] + 1)] + ["s1.webp", "s2.webp"][:model["photos"]]
+        for shot in shots:
+            if not (source / model["folder"][1:] / shot).is_file():
+                raise ValueError("Missing photo: " + model["folder"] + shot)
+        by_slug[section]["own"].append(model)
+    for section in sections:
+        family = [by_slug[slug]["own"] for slug in section.get("includes", [])]
+        extra = [m for m in models if section["slug"] in m.get("also", [])]
+        section["pairs"] = sum(family, section["own"] + [m for m in extra if m["section"] not in section.get("includes", [])])
+        if not section["pairs"]:
+            raise ValueError("Empty section: " + section["slug"])
+    return sections, models
+
+
+def typeset(text):
+    """Escaped text with short words tied to the next one, as everywhere on the site."""
+    return re.sub(r"(?<![\w-])([А-Яа-яЁё]{1,2}) (?=\S)", "\\1\u00a0", escape(text)).replace(" —", "\u00a0—")
+
+
+def whole(text):
+    """Keep short compound words, such as «пенни-лоферы», on one line of a heading."""
+    return re.sub(r"[А-Яа-яЁё]+-[А-Яа-яЁё]+", lambda m: f'<span class="nw">{m[0]}</span>' if len(m[0]) < 16 else m[0], text)
 
 
 def article_dates(entry):
@@ -35,21 +88,26 @@ def article_dates(entry):
     return dates
 
 
-def article_links(entry, groups):
+def look(section):
+    """Button text for a section. Only plural names can follow the verb unchanged."""
+    fixed = {"classic": "Классические туфли", "soft": "Мягкая обувь", "summer": "Летняя обувь"}
+    return fixed.get(section["slug"], "Смотреть " + section["name"].lower())
+
+
+def article_links(entry, groups, sections=()):
     slug = entry["path"].split("/")[2]
-    choices = [(g, "Смотреть " + g["name"].lower()) for g in groups if slug in g["articles"]]
+    own = [s for s in sections if slug in s["articles"] and s["slug"] not in {g["slug"] for g in groups}]
+    choices = own or [g for g in groups if slug in g["articles"]]
     if slug == "mokasiny-i-lofery":
-        choices = [(g, "Смотреть лоферы" if g["slug"] == "loafers" else "Мягкая обувь")
-                   for g in groups if g["slug"] in ("loafers", "soft")]
-    links = [(category_path(g), "Классические туфли" if g["slug"] == "classic" else label)
-             for g, label in choices] or [("/#catalog", "Выбрать модель")]
+        choices = [g for g in groups if g["slug"] in ("loafers", "soft")]
+    links = [(category_path(g), look(g)) for g in choices] or [(CATALOG, "Выбрать модель")]
     if groups and (entry["topic"] == "Посадка" or slug in ("pervaya-vstrecha", "primerochnaya-para", "premium-poshiv-obuvi")):
         links.append((VISIT, "Выезд мастера"))
     links.append(("/#price", "Стоимость пошива"))
     return ''.join(f'<a class="pill" href="{url}">{escape(text)}</a>' for url, text in links)
 
 
-def render_collection(source, write, revision, catalog, header, footer, articles, groups):
+def render_collection(source, write, revision, catalog, header, footer, articles, groups, sections=()):
     """Render search-ready HTML. The journal and links work even without JavaScript."""
     template = Template((source / 'content/collection.html').read_text(encoding="utf-8"))
     org = {"@type": "Organization", "@id": ORIGIN + "/#breter", "name": "Бретёр", "url": ORIGIN + "/"}
@@ -96,7 +154,7 @@ def render_collection(source, write, revision, catalog, header, footer, articles
          {"@type": "Service", "provider": org, "areaServed": "Москва",
           "offers": {"@type": "Offer", "url": ORIGIN + "/gift/"}}, modal)
 
-    # Resolve captions against the model names, destinations against the home page.
+    # Resolve captions against the model names, destinations against the catalogue sections.
     examples_path = source / "content/model-examples.json"
     examples = json.loads(examples_path.read_text(encoding="utf-8")) if examples_path.is_file() else {}
     names = dict(re.findall(r'<article class="mc" id="([a-z]+-\d+)">.*?<h3>([^<]+)</h3>', catalog, re.S))
@@ -162,7 +220,7 @@ def render_collection(source, write, revision, catalog, header, footer, articles
             f'<img src="{cover}" alt="{alt}" width="1536" height="1024" fetchpriority="high"></div>'
             f'<div class="article-grid"><nav aria-label="В статье">{toc}</nav>'
             f'<div class="article-copy"><section>{rest}{article_examples(path.split("/")[2])}</div></div></article>'
-            f'<div class="editorial-next">{article_links(p, groups)}</div>'
+            f'<div class="editorial-next">{article_links(p, groups, sections)}</div>'
             f'<div class="further"><h2>Читайте также</h2><div class="story-grid">{related}</div></div>')
         page('article', path, title, p["description"], article, cover, {
             "@type": "Article", "mainEntityOfPage": ORIGIN+path, "headline":title, "inLanguage":"ru",
@@ -187,7 +245,151 @@ def render_collection(source, write, revision, catalog, header, footer, articles
                                              for i,a in enumerate([lead]+news,1)]}})
 
 
-def llms_text(public, articles):
+def render_catalog(source, write, header, footer, home, articles, sections, models):
+    """The catalogue, its sections and one page per pair. Returns the published paths."""
+    template = Template((source / "content/catalog-page.html").read_text(encoding="utf-8"))
+    org = {"@type": "Organization", "@id": ORIGIN + "/#breter", "name": "Бретёр", "url": ORIGIN + "/"}
+    names = {s["slug"]: s for s in sections}
+    guides = {a["path"].split("/")[2]: a for a in articles}
+    published = []
+    arrow = '<svg viewBox="0 0 16 10"><use href="#arr"/></svg>'
+
+    def page(kind, path, title, description, body, image, schema, trail, preload="", category=""):
+        url = ORIGIN + path
+        crumbs = [("Главная", "/"), *trail]
+        graph = json.dumps({"@context": "https://schema.org", "@graph": [
+            {**schema, "url": url, "description": description, "image": ORIGIN + image},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": i, "item": ORIGIN + href, "name": name}
+                for i, (name, href) in enumerate(crumbs, 1)]}]}, ensure_ascii=False, separators=(",", ":"))
+        write(path, template.substitute(
+            kind=kind, path=path, title=escape(title), description=escape(description), canonical=url,
+            image=ORIGIN + image, og_type="website", schema=graph.replace("<", "\\u003c"), preload=preload,
+            category=f' data-category-id="{category}"' if category else "", header=header, body=body, footer=footer))
+        published.append(path)
+
+    def crumbs(*items):
+        return ('<nav class="ct-crumbs" aria-label="Навигация по сайту">' +
+                '<i aria-hidden="true">/</i>'.join(f'<a href="{href}">{escape(name)}</a>' for name, href in items) + "</nav>")
+
+    def about(model):
+        return model["note"][0].lower() + model["note"][1:]
+
+    def cards(pairs, tag="h2"):
+        items = []
+        for m in pairs:
+            alt = escape(f'{m["title"]}: {about(m)}')
+            second = f' data-second="{m["folder"]}s2.webp"' if m["photos"] > 1 else ""
+            items.append(
+                f'<li class="cg__i" data-r><a href="{m["path"]}"><figure class="cg__p"{second}>'
+                f'<img src="{m["folder"]}s1.webp" width="640" height="480" alt="{alt}" loading="lazy" decoding="async"></figure>'
+                f'<div class="cg__c"><{tag} class="ti">{escape(m["name"])}</{tag}><span class="cg__n">№ {m["number"]}</span>'
+                f'<p class="t16">{typeset(m["note"])}</p></div></a></li>')
+        return f'<ul class="cg">{"".join(items)}</ul>'
+
+    def item_list(pairs):
+        return {"@type": "ItemList", "numberOfItems": len(pairs), "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": m["title"], "url": ORIGIN + m["path"]}
+            for i, m in enumerate(pairs, 1)]}
+
+    def tabs(current):
+        links = "".join(f'<a href="{category_path(s)}"{" aria-current=" + chr(34) + "page" + chr(34) if s is current else ""}>{escape(s["name"])}</a>'
+                        for s in sections)
+        return f'<nav class="ct-nav" aria-label="Разделы каталога"><div class="ct-nav__in">{links}</div></nav>'
+
+    # The booking block is the one from the home page, so both always look and work the same.
+    start = home.index('<section class="sec meet" id="meet"')
+    meet = home[start:home.index("</section>", start) + len("</section>")]
+    form = meet[meet.index('<form class="a form'):meet.index("</section>")]
+
+    row = ('<a class="cat__i" href="{path}"><figure class="pic" data-img><img src="/img/catalog/covers/{slug}-m.webp" width="1080" height="1000" alt="{alt}"{lazy}>'
+           '<span class="cat__go">Смотреть модели</span></figure><span class="cat__l" data-r><b>{name}</b>' + arrow + "</span></a>")
+    rows = "".join('<div class="cats">' + "".join(
+        row.format(path=category_path(names[slug]), slug=slug, alt=escape(names[slug]["cover"]), name=escape(names[slug]["name"]),
+                   lazy="" if n == 0 else ' loading="lazy"') for slug in group) + "</div>"
+        for n, group in enumerate((("classic", "boots", "loafers"), ("sneakers", "snikery", "soft"), ("oxfords", "derby", "monks", "summer"))))
+    page("catalog", CATALOG, "Каталог мужской обуви на заказ в Москве",
+         "Оксфорды, дерби, монки, ботинки, лоферы, кроссовки и мягкая обувь. Есть фотография любимой пары? Покажите её мастеру. Обсудим форму, материалы и посадку.",
+         '<section class="ct-all dark" data-theme="dark"><p class="eb cu" data-r>Ваш будущий гардероб</p>'
+         f'<h1 class="h" data-r>Каталог обуви</h1>{rows}</section>\n{meet}', "/img/catalog/covers/classic-og.jpg",
+         {"@type": "CollectionPage", "name": "Каталог обуви", "inLanguage": "ru", "publisher": org,
+          "mainEntity": {"@type": "ItemList", "numberOfItems": len(sections), "itemListElement": [
+              {"@type": "ListItem", "position": i, "name": s["name"], "url": ORIGIN + category_path(s)}
+              for i, s in enumerate(sections, 1)]}}, [("Каталог", CATALOG)])
+
+    for s in sections:
+        path, slug = category_path(s), s["slug"]
+        cover = f"/img/catalog/covers/{slug}"
+        if s.get("includes"):
+            listing = "".join(
+                f'<div class="ct-h" data-r><h2 class="tt">{names[k]["name"]}</h2><a class="ul" href="{category_path(names[k])}">{look(names[k])}</a></div>'
+                + cards(names[k]["pairs"], "h3") for k in s["includes"])
+            pairs = list({m["id"]: m for k in s["includes"] for m in names[k]["pairs"]}.values())
+        else:
+            pairs = s["pairs"]
+            listing = cards(pairs)
+        reads = "".join(f'<a href="{guides[g]["path"]}"><span class="ti">{typeset(guides[g]["title"])}</span>{arrow}</a>' for g in s["guides"])
+        body = (
+            f'<section class="ct-top" data-theme="light"><figure class="ct-cover"><div class="ct-cover__p"><picture>'
+            f'<source media="(max-width: 599px)" srcset="{cover}-m.webp"><img src="{cover}.webp" width="2000" height="1125" alt="{escape(s["cover"])}" style="object-position:50% {s.get("focus", 50)}%" fetchpriority="high"></picture></div></figure>'
+            f'<div data-intro>{crumbs(("Главная", "/"), ("Каталог", CATALOG))}</div>'
+            f'<h1 class="h" data-intro>{escape(s["heading"])}</h1><p class="t19" data-intro>{typeset(s["intro"])}</p></section>\n'
+            f'<div class="ct-body" data-theme="light">{tabs(s)}<section class="ct-w ct-list" id="models">{listing}</section></div>\n'
+            f'<section class="ct-w ct-ask" data-theme="light"><h2 class="h" data-r>{typeset(s["question"])}</h2>'
+            f'<div><p class="t19" data-r>{typeset(s["detail"])}</p><div class="ct-guides" data-r>{reads}</div></div></section>\n{meet}')
+        page("category", path, s["title"], s["description"], body, cover + "-og.jpg",
+             {"@type": "CollectionPage", "name": s["heading"], "inLanguage": "ru", "publisher": org, "mainEntity": item_list(pairs)},
+             [("Каталог", CATALOG), (s["name"], path)],
+             f'<link rel="preload" as="image" type="image/webp" href="{cover}-m.webp" media="(max-width: 599px)">'
+             f'<link rel="preload" as="image" type="image/webp" href="{cover}.webp" media="(min-width: 600px)">', slug)
+
+    for m in models:
+        s = names[m["section"]]
+        name, note, folder = typeset(m["name"]), typeset(m["note"]), m["folder"]
+        shots = range(1, m["photos"] + 1)
+        slides = "".join(
+            f'<figure><img src="{folder}{n}.webp" width="1200" height="900" alt="{escape(m["title"] + (": " + about(m) if n == 1 else ", фото " + str(n)))}"'
+            f'{" fetchpriority=" + chr(34) + "high" + chr(34) if n == 1 else " loading=" + chr(34) + "lazy" + chr(34)} draggable="false"></figure>' for n in shots)
+        thumbs = "".join(
+            f'<button type="button" aria-label="Фото {n}"{" aria-current=" + chr(34) + "true" + chr(34) if n == 1 else ""}><img src="{folder}{"s" if n < 3 else ""}{n}.webp" width="640" height="480" alt="" loading="lazy"></button>'
+            for n in shots)
+        go = ('<button class="pg__go{cls}" type="button" data-go="{step}" aria-label="{label}"><span class="btn__fill"></span>' + arrow + "</button>").format
+        bar = (f'<div class="pg__bar"><div class="pg__thumbs">{thumbs}</div><p class="pg__n" aria-live="polite">1 / {m["photos"]}</p>'
+               + go(cls=" pg__go--back", step="-1", label="Предыдущее фото") + go(cls="", step="1", label="Следующее фото") + "</div>") if m["photos"] > 1 else ""
+        around = s["pairs"]
+        at = around.index(m)
+        similar = (around[at + 1:] + around[:at])[:6]
+        body = (
+            f'<section class="ct-w pp" data-theme="light">{crumbs(("Главная", "/"), ("Каталог", CATALOG), (s["name"], category_path(s)))}'
+            f'<div class="pp__in"><div class="pg" data-gallery><div class="pg__track" tabindex="0" role="group" aria-label="Фотографии пары">{slides}</div>{bar}</div>'
+            f'<div class="pp__t"><p class="eb br">№ {m["number"]}</p><h1 class="h">{whole(name)}</h1><p class="t19">{note}</p>'
+            '<dl class="pp__p"><div><dt>По размеру и полноте</dt><dd>от 80&nbsp;000&nbsp;₽</dd></div>'
+            '<div><dt>По индивидуальным колодкам</dt><dd>от 160&nbsp;000&nbsp;₽</dd></div>'
+            '<div><dt>Срок пошива</dt><dd>2–2,5 месяца</dd></div></dl>'
+            '<p class="t16">В обоих вариантах материал верха оплачивается отдельно. Доплата зависит от выбранной кожи.</p>'
+            '<div class="pp__go"><a class="btn btn--dark" href="#meet"><span class="btn__fill"></span>Оставить заявку</a></div></div></div></section>\n'
+            '<section class="sec meet gp-meet pf" id="meet" data-theme="dark" style="--h:1440"><div class="meet__bg dark" id="meet-bg"></div>'
+            '<div class="meet__head"><p class="a eb cu" style="--x:152;--y:150" data-r>Начнём со знакомства</p>'
+            '<h2 class="a h" style="--x:152;--y:222;--w:1160" data-r>Оставьте заявку <br class="d"><span class="cu">на повторение этой пары</span></h2></div>'
+            f'<div class="pf__c" data-r><div class="pf__p"><img src="{folder}s1.webp" width="640" height="480" alt="" loading="lazy"></div>'
+            f'<div><p class="ti">{name} №&nbsp;{m["number"]}</p><p class="t18">{note}</p></div></div>'
+            '<p class="pf__q t20 cu" data-r>Встреча бесплатна. Решение о заказе вы примете после знакомства.</p>'
+            + form.replace('id="form"', f'id="form" data-pair="{m["id"]}"', 1).replace("--y:499", "--y:449") + '</section>\n'
+            f'<section class="ct-w ct-more" data-theme="light"><h2 class="h" data-r>Из нашего каталога</h2>{cards(similar, "h3")}'
+            f'<div class="btns" data-r><a class="btn btn--dark" href="{category_path(s)}"><span class="btn__fill"></span>{look(s)}</a></div></section>')
+        page("pair", m["path"], m["title"] + " на заказ в Москве",
+             f'{m["title"]}: {about(m)}. Мастер снимет мерки в сервисе или бесплатно приедет к вам по Москве и области.',
+             body, folder + "1.webp",
+             {"@type": "Product", "name": m["title"], "sku": m["id"], "category": s["name"], "material": m["note"],
+              "brand": {"@type": "Brand", "name": "Бретёр"},
+              "offers": {"@type": "Offer", "url": ORIGIN + m["path"], "seller": org, "areaServed": REGIONS,
+                         "priceSpecification": {"@type": "PriceSpecification", "priceCurrency": "RUB", "minPrice": 80000}}},
+             [("Каталог", CATALOG), (s["name"], category_path(s)), (m["title"], m["path"])],
+             f'<link rel="preload" as="image" type="image/webp" href="{folder}1.webp">', m["section"])
+    return published
+
+
+def llms_text(public, articles, sections=()):
     """A plain guide to the site for AI assistants, assembled from titles and descriptions already on its pages."""
     def meta(path):
         html = (public / path.lstrip("/") / "index.html").read_text(encoding="utf-8")
@@ -205,6 +407,10 @@ def llms_text(public, articles):
              "- Телефон: " + shop["telephone"], "- Telegram: " + shop["sameAs"][0], "", "## Страницы", "",
              f"- [{title}]({ORIGIN}/): {desc}"]
     for path in (VISIT, "/gift/", "/journal/"):
+        name, about, _ = meta(path)
+        lines.append(f"- [{name}]({ORIGIN}{path}): {about}")
+    lines += ["", "## Каталог", ""]
+    for path in (CATALOG, *(category_path(s) for s in sections)):
         name, about, _ = meta(path)
         lines.append(f"- [{name}]({ORIGIN}{path}): {about}")
     for topic in dict.fromkeys(entry["topic"] for entry in articles):
@@ -252,7 +458,7 @@ def build(source, legacy, target, commit):
                 tag = f'<script type="module" async src="/assets/{name}.mjs"></script>'
                 script = (source / f"assets/{name}.mjs").read_text(encoding="utf-8")
                 html = html.replace(tag, f'<script>\n(() => {{\n"use strict";\n{script}\n}})();\n</script>')
-        for asset in ("/assets/editorial-v4.css", "/assets/collection.css", "/assets/site.mjs", "/assets/meeting.mjs", "/analytics-v2.css", "/analytics-v2.js"):
+        for asset in ("/assets/editorial-v4.css", "/assets/collection.css", "/assets/breter/catalog.css", "/assets/site.mjs", "/assets/meeting.mjs", "/analytics-v2.css", "/analytics-v2.js"):
             html = html.replace('"' + asset + '"', '"' + asset + '?v=' + commit[:12] + '"')
         file = public / path.lstrip("/")
         if path.endswith("/"):
@@ -261,7 +467,8 @@ def build(source, legacy, target, commit):
         file.write_text(html, encoding="utf-8")
 
     catalog = (source / "catalog.html").read_text(encoding="utf-8")
-    write_page("/", (source / "index.html").read_text(encoding="utf-8"))
+    home = (source / "index.html").read_text(encoding="utf-8")
+    write_page("/", home)
     header = catalog[catalog.index('<a class="skip"'):catalog.index('<main id="main"')]
     footer_at = catalog.index('<footer id="contact-info"')
     footer = catalog[footer_at:catalog.index('<script>', footer_at)]
@@ -304,8 +511,11 @@ def build(source, legacy, target, commit):
             if sorted(g["slug"] for g in groups) != ["boots", "classic", "loafers", "sneakers", "soft"]:
                 raise ValueError("Unexpected category paths")
             published.append(VISIT)
-        render_collection(source, write_page, commit, catalog, header, footer, all_articles, groups)
+        sections, models = load_catalog(source, groups) if groups else ((), ())
+        render_collection(source, write_page, commit, catalog, header, footer, all_articles, groups, sections)
         published.append("/gift/")
+        if sections:
+            published += render_catalog(source, write_page, header, footer, home, all_articles, sections, models)
     else:
         links = "\n".join('<li><a href="' + escape(item["path"]) + '">' + escape(item["title"]) + "</a></li>"
                           for item in all_articles)
@@ -320,7 +530,7 @@ def build(source, legacy, target, commit):
             layout="missing", parent="", body=missing.read_text(encoding="utf-8"), header=header, footer=footer))
     else:
         editorial("/404.html", "Страница не найдена", "", "other",
-                  '<h1>Страница не найдена</h1><p><a href="/#catalog">Посмотреть модели</a></p>',
+                  '<h1>Страница не найдена</h1><p><a href="/catalog/">Посмотреть модели</a></p>',
                   '<a href="/">Главная</a>', False)
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
@@ -333,11 +543,11 @@ def build(source, legacy, target, commit):
             ET.SubElement(entry, "{" + ns + "}lastmod").text = changed[path]
     ET.ElementTree(urls).write(public / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     if modern and groups:
-        (public / "llms.txt").write_text(llms_text(public, all_articles), encoding="utf-8")
+        (public / "llms.txt").write_text(llms_text(public, all_articles, sections), encoding="utf-8")
     (public / "deployment.json").write_text(json.dumps({
         "repository": "Kozyrevkozyrev/breter-site", "branch": "main", "commit": commit
     }) + "\n", encoding="utf-8")
-    for name in ("server/meeting.mjs", "assets/pairs.mjs"):
+    for name in ("server/meeting.mjs", "assets/pairs.mjs", "assets/models.mjs"):
         dest = target / "app" / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / name, dest)

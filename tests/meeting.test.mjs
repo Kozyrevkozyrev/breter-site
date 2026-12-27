@@ -10,6 +10,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {leadFields,meetingServer} from '../server/meeting.mjs';
 import {pairs} from '../assets/pairs.mjs';
+import {models,sections} from '../assets/models.mjs';
 
 function sample(overrides={}) {
   return {requestId:randomUUID(),name:'Тест',phone:'+7 (000) 000-00-00',contact:'MAX',format:'atelier',
@@ -46,7 +47,8 @@ test('the request service knows every model and the retired models page shows no
   assert.doesNotMatch(html,/<button[^>]+data-pair=|src="\/img\/models\//);
   assert.match(html,/location\.replace\('\/' \+ location\.search/);
   assert.match(html,/id="model-request"[\s\S]+?action="\/api\/meeting-request"/);
-  for(const key of keys) {
+  // Codes that now belong to a catalogue pair are checked below.
+  for(const key of keys.filter(key=>!models[key])) {
     const fields=leadFields(sample({pair:key,campaign:{utm_campaign:'test'}}));
     assert.ok(fields.TITLE.includes(pairs[key]));
     const section = key.split('-')[0].replace('slipon','loafers');
@@ -61,6 +63,18 @@ test('the request service knows every model and the retired models page shows no
   for (const bad of [{pair:'not-in-catalog'},{consent:false},{contact:'other'},{format:'other'},{phone:'bad'},{requestId:'bad'}]) {
     assert.equal(leadFields(sample(bad)),null);
   }
+});
+test('a request from a pair page names the pair, its material and its page',()=>{
+  assert.ok(Object.keys(models).length>=270);
+  for(const [id,[name,note,folder]] of Object.entries(models)) {
+    const section=id.split('-')[0], number=id.slice(section.length+1);
+    const {TITLE,COMMENTS}=leadFields(sample({pair:id}));
+    assert.equal(TITLE,'Бретёр — '+sections[section]+' — '+name+' № '+number);
+    assert.ok(COMMENTS.includes('Модель: '+name+' № '+number+'\nМатериал: '+note+'\n'),id);
+    assert.ok(COMMENTS.includes('https://bretershop.ru/catalog/'+section+'/'+number+'/'),id);
+    if(folder) assert.ok(COMMENTS.includes('Папка на Диске: '+folder),id);
+  }
+  for(const pair of ['oxfords-9999','constructor','__proto__','']) assert.equal(leadFields(sample({pair})),null);
 });
 test('only confirmed CRM records succeed and retries reuse the same record',async t=>{
   const saved=new Map();
