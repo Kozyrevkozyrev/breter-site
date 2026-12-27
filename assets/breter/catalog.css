@@ -82,14 +82,15 @@ html:not(.nav-hidden) .ct-nav { top: 8rem; }
 /* Снимок на весь экран: на телефоне по нажатию */
 .zm { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: rgba(255, 255, 255, 0); color: var(--ink); touch-action: none; overscroll-behavior: contain; transition: background-color .38s ease; }
 .zm.is-in { background: #fff; }
+.zm:focus, .pg__track.by-ptr { outline: 0; }
 .zm::backdrop { background: none; }
 .zm__s { position: absolute; inset: 0; display: grid; place-items: center; touch-action: none; cursor: grab; }
 .zm__s img { max-width: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; will-change: transform; }
 .zm__s img.is-soft { transition: transform .38s cubic-bezier(.2, .7, .2, 1); }
 .zm__x, .zm__b { opacity: 0; transition: opacity .3s ease; }
 .zm.is-in .zm__x, .zm.is-in .zm__b { opacity: 1; }
-.zm__x { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); width: 48px; height: 48px; background: #fff; border: 1px solid var(--rule-c); }
-.zm__x::before, .zm__x::after { content: ""; position: absolute; left: 13px; right: 13px; top: calc(50% - .5px); height: 1px; background: currentColor; transform: rotate(45deg); }
+.zm__x { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); width: 48px; height: 48px; background: #fff; border-radius: 50%; }
+.zm__x::before, .zm__x::after { content: ""; position: absolute; left: 12px; right: 12px; top: calc(50% - .5px); height: 1px; background: currentColor; transform: rotate(45deg); }
 .zm__x::after { transform: rotate(-45deg); }
 .zm__b { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; align-items: center; background: #fff; border: 1px solid var(--rule-c); transform: translateX(-50%); }
 .zm__b .pg__go { display: grid; width: 48px; height: 48px; border: 0; }

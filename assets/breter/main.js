@@ -438,6 +438,7 @@
       $$('[data-go]', g).forEach((b) => b.addEventListener('click', () => go(cur + Number(b.dataset.go))));
       turn = (k) => { load(k); track.scrollTo({ left: track.clientWidth * k, behavior: 'auto' }); mark(k); };
       track.addEventListener('keydown', (e) => {
+        track.classList.remove('by-ptr');
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         e.preventDefault();
         go(cur + (e.key === 'ArrowRight' ? 1 : -1));
@@ -506,6 +507,7 @@
     const n = figs.length;
     const go = (step, name) => `<button class="pg__go${step < 0 ? ' pg__go--back' : ''}" type="button" data-step="${step}" aria-label="${name} фото"><svg viewBox="0 0 16 10"><use href="#arr"/></svg></button>`;
     box.className = 'zm';
+    box.tabIndex = -1;
     box.setAttribute('aria-label', 'Увеличенное фото');
     box.innerHTML = `<div class="zm__s"><img alt="" draggable="false"></div><button class="zm__x" type="button" aria-label="Закрыть"></button>${n > 1 ? `<div class="zm__b">${go(-1, 'Предыдущее')}<p class="pg__n" aria-live="polite"></p>${go(1, 'Следующее')}</div>` : ''}`;
     document.body.append(box);
@@ -642,7 +644,9 @@
     return (i, px, py) => {
       if (box.open) return;
       clearTimeout(timer);
+      track.classList.add('by-ptr');
       box.showModal();
+      box.focus({ preventScroll: true }); // иначе браузер сам выбирает крестик и обводит его рамкой
       if (lenis) lenis.stop(); else document.body.style.overflow = 'hidden';
       history.pushState({ ...history.state, photo: 1 }, '');
       show(i);
