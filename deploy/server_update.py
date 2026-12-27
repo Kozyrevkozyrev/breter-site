@@ -27,22 +27,28 @@ OLD_BUILDERS = {"91d99e9c5a2d20a5ba2e4c0e071cb0672b7758d03ff116869b5207dc7dd6d21
                 "df431af98faf42136c3fb55e385ef4a4d0542f620a08e45bffea876ad5c15566",
                 "971d028ab3752b4c74b7578e5cf4402dc235d84e0f839adb8740a9b761091bc5",
                 "784af47548639307fc18e844cde44b2132a85846866b34708da0f96c630de2a5",
-                "b5e95f8a18f21c1757176351e364e4e4ed283d8a5aea0060cc40b3eda371e1c1"}
-# One of these exact fragments is replaced: the redirects of 24 December or those of the earlier site. Everything else in the installed file, such as the webvisor, stays as it is.
+                "b5e95f8a18f21c1757176351e364e4e4ed283d8a5aea0060cc40b3eda371e1c1",
+                "452358455fa9bf97bfa44574b280e2d0cdae53c663e7418dbad07cbf50433b2d"}
+# This exact fragment is replaced: the redirects of the first catalogue. Everything else in the installed file, such as the webvisor, stays as it is.
 OLD_BLOCKS = ("""location ~ ^/atelier(?:/index\\.html|/)?$ { return 301 /$is_args$args; }
-# There are no separate model pages: their addresses open the models block on the home page.
-location ^~ /catalog/classic { return 301 "/$is_args$args#model-classic"; }
-location ^~ /catalog/boots { return 301 "/$is_args$args#model-boots"; }
-location ^~ /catalog/loafers { return 301 "/$is_args$args#model-loafers"; }
-location ^~ /catalog/slipon { return 301 "/$is_args$args#model-loafers"; }
-location ^~ /catalog/sneakers { return 301 "/$is_args$args#model-sneakers"; }
-location ^~ /catalog/soft { return 301 "/$is_args$args#model-soft"; }
-location ^~ /catalog/ { return 301 "/$is_args$args#catalog"; }
-location ~ ^/catalog(?:\\.html)?$ { return 301 "/$is_args$args#catalog"; }
-location ~ ^/classic-collection(?:/index\\.html|/)?$ { return 301 "/$is_args$args#model-classic"; }
+# Catalogue: one canonical address per page. The earlier sites' addresses lead to the same sections.
+location ~ ^/catalog(?:\\.html|/index\\.html)?$ { return 301 /catalog/$is_args$args; }
+location ~ ^/(?:catalog/classic/collection|classic-collection)(?:/index\\.html|/)?$ { return 301 /catalog/classic/$is_args$args; }
+location ~ ^/catalog/slipon(?:/|$) { return 301 /catalog/loafers/$is_args$args; }
+location ~ ^/(catalog/[a-z]+(?:/[0-9]+(?:-[0-9])?)?)(?:/index\\.html)?$ { return 301 /$1/$is_args$args; }
+location ~ ^/catalog/[a-z]+/[0-9]+(?:-[0-9])?/$ {
+    add_header Cache-Control "no-cache";
+    try_files ${uri}index.html =404;
+}
+# Until the release with the sections is published, their addresses open the catalogue block on the home page.
+location ~ ^/catalog/(?:[a-z]+/)?$ {
+    add_header Cache-Control "no-cache";
+    try_files ${uri}index.html @catalog;
+}
+location @catalog { return 302 "/$is_args$args#catalog"; }
 # Addresses of the earlier sites that people still open from search.
 location ~ ^/(?:podarochn|sertifikat) { return 301 /gift/$is_args$args; }
-location ~ ^/(?:sneakers|krossovki) { return 301 "/$is_args$args#model-sneakers"; }
+location ~ ^/(?:sneakers|krossovki) { return 301 /catalog/sneakers/$is_args$args; }
 location ~ ^/(?:single-post|post|blog)(?:/|$) { return 301 /journal/$is_args$args; }
 location ~ ^/vyezd-mastera(?:/index\\.html)?$ { return 301 /vyezd-mastera/$is_args$args; }
 location ~ ^/vyezd-mastera/$ {
@@ -54,19 +60,7 @@ location = /llms.txt {
     add_header Cache-Control "no-cache";
     try_files $uri =404;
 }
-""", """location = /catalog.html { return 301 /catalog/$is_args$args; }
-location ~ ^/atelier(?:/index\\.html|/)?$ { return 301 /$is_args$args; }
-# Keep legacy entry points and query parameters, with one canonical URL per page.
-location ~ ^/(?:catalog/classic/collection|classic-collection)(?:/index\\.html|/)?$ { return 301 /catalog/classic/$is_args$args; }
-location ~ ^/catalog/slipon(?:/index\\.html|/)?$ { return 301 /catalog/loafers/$is_args$args; }
-location ~ ^/(catalog/(?:classic|boots|loafers|sneakers|soft)|vyezd-mastera)(?:/index\\.html)?$ {
-    return 301 /$1/$is_args$args;
-}
-location ~ ^/(?:catalog/(?:classic|boots|loafers|sneakers|soft)|vyezd-mastera)/$ {
-    add_header Cache-Control "no-cache";
-    try_files ${uri}index.html =404;
-}
-""")
+""",)
 SITE_ROWS = ["listen 443 ssl;", "listen [::]:443 ssl;", "server_name bretershop.ru;"]
 
 
@@ -238,7 +232,16 @@ MOVED = {"/catalog": "/catalog/", "/catalog.html": "/catalog/", "/catalog/boots"
          "/catalog/slipon/": "/catalog/loafers/", "/catalog/oxfords/102": "/catalog/oxfords/102/",
          "/catalog/classic/collection/": "/catalog/classic/", "/catalog/soft?utm_source=x": "/catalog/soft/?utm_source=x",
          "/podarochnyj_sertifikat": "/gift/", "/sneakers-kross": "/catalog/sneakers/",
-         "/single-post/2018/02/08/test": "/journal/", "/vyezd-mastera": "/vyezd-mastera/"}
+         "/single-post/2018/02/08/test": "/journal/", "/vyezd-mastera": "/vyezd-mastera/",
+         "/modelshoes-1/oksfordy-celnye-iz-krokodila-117": "/catalog/oxfords/117/",
+         "/modelshoes-1/kedy-legkie-letnie-iz-setki-776?utm_source=x": "/catalog/snikery/776/?utm_source=x",
+         "/modelshoes-1/derbi-letnie-s-perforaciej-214": "/catalog/derby/",
+         "/modelshoes-1/kedy-botinki-bez-shnurkov-770": "/catalog/snikery/", "/modelshoes-1": "/catalog/",
+         "/derby": "/catalog/derby/", "/kopiya-oxford-leeds-1": "/catalog/oxfords/", "/boots": "/catalog/boots/",
+         "/krokodilovaya-obuv-bez-shnurkov": "/catalog/loafers/", "/contact": "/#meet",
+         "/politika-konfendicialnosti": "/legal/privacy.html"}
+# Folders of photographs answer "not found", unknown pairs too.
+MISSING = ["/media/hero-frames/", "/img/", "/catalog/oxfords/9999/"]
 # Before the first release with the catalogue its addresses open the block on the home page, after it the pages themselves.
 SECTIONS = ["/catalog/", "/catalog/classic/", "/catalog/oxfords/"]
 
@@ -294,6 +297,7 @@ def apply():
         wrong = [f"{path}: было {before[path]}, стало {now}" for path in KEEP if (now := ask(path)) != before[path]]
         wrong += [f"{path}: ожидалось {(301, to)}, получено {now}" for path, to in MOVED.items()
                   if (now := ask(path)) != (301, to)]
+        wrong += [f"{path}: ожидалось 404, получено {now}" for path in MISSING if (now := ask(path)) != (404, "")]
         wrong += [f"{path}: ожидалась страница или временный переход на главную, получено {now}" for path in SECTIONS
                   if (now := ask(path)) not in ((200, ""), (302, "/#catalog"))]
         wrong += [f"{host}: было {others[host]}, стало {now}" for host in OTHERS

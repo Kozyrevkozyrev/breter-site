@@ -99,6 +99,15 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
       if (hash && pathname.startsWith('/catalog/')) assert.ok(pages.get(pathname).includes('id="'+hash.slice(1)+'"'),path+' -> '+link);
     }
   }
+  // Every address the earlier sites' pages are sent to exists, block on the home page included.
+  const rules = readFileSync('deploy/nginx-locations.conf','utf8');
+  const moved = [...rules.matchAll(/(?:return 301 "?|set \$breter_to )(\/[a-z./-]*)(?:\$is_args\$args)?(?:#([a-z]+))?"?;/g)];
+  assert.ok(moved.length>30);
+  for (const [,to,block] of moved) {
+    assert.ok(existsSync(join(temp,'test','public',to,to.endsWith('/')?'index.html':'')),'redirect to '+to);
+    if (block) assert.ok(read('index.html').includes('id="'+block+'"'),'redirect to #'+block);
+  }
+  assert.ok(existsSync(join(temp,'test','public','img/favicon.ico')));
   const articles = [...pages].filter(([path])=>/^\/journal\/[a-z0-9-]+\/$/.test(path));
   assert.equal(articles.length,59);
   const guide = read('llms.txt');
