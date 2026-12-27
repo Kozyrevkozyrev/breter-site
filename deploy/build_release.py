@@ -38,6 +38,10 @@ def load_catalog(source, groups):
         for name in (".webp", "-m.webp", "-og.jpg"):
             if not (source / "img/catalog/covers" / (section["slug"] + name)).is_file():
                 raise ValueError("Missing section cover: " + section["slug"])
+        # "tile" is an optional separate photograph for the catalogue page: file, size, focus and description
+        section.setdefault("tile", {"file": section["slug"] + "-m.webp", "size": [1080, 1000], "focus": "50% 50%", "alt": section["cover"]})
+        if not (source / "img/catalog/covers" / section["tile"]["file"]).is_file():
+            raise ValueError("Missing section tile: " + section["slug"])
         section["own"], section["pairs"] = [], []
     by_slug = {s["slug"]: s for s in sections}
     if len(by_slug) != len(sections) or set(texts) - set(by_slug):
@@ -322,7 +326,7 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
                 f'<img src="{m["folder"]}s1.webp" width="640" height="480" alt="{alt}" loading="lazy" decoding="async"></figure>'
                 f'<div class="cg__c"><{tag} class="ti">{called(m)}</{tag}><span class="cg__n">№ {m["number"]}</span>'
                 f'<p class="t16">{typeset(m["note"])}</p></div>'
-                f'<span class="cg__m" aria-hidden="true">Подробнее</span></a></li>')
+                f'<span class="cg__m" aria-hidden="true">Подробнее{arrow}</span></a></li>')
         return f'<ul class="cg">{"".join(items)}</ul>'
 
     def item_list(pairs):
@@ -340,10 +344,11 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
     meet = home[start:home.index("</section>", start) + len("</section>")]
     form = meet[meet.index('<form class="a form'):meet.index("</section>")]
 
-    row = ('<a class="cat__i" href="{path}"><figure class="pic" data-img><img src="/img/catalog/covers/{slug}-m.webp" width="1080" height="1000" alt="{alt}"{lazy}>'
+    row = ('<a class="cat__i" href="{path}"><figure class="pic" data-img><img src="/img/catalog/covers/{file}" width="{w}" height="{h}" alt="{alt}" style="object-position:{focus}"{lazy}>'
            '<span class="cat__go">Смотреть модели</span></figure><span class="cat__l" data-r><b>{name}</b>' + arrow + "</span></a>")
     rows = "".join('<div class="cats">' + "".join(
-        row.format(path=category_path(names[slug]), slug=slug, alt=escape(names[slug]["cover"]), name=escape(names[slug]["name"]),
+        row.format(path=category_path(names[slug]), file=names[slug]["tile"]["file"], w=names[slug]["tile"]["size"][0], h=names[slug]["tile"]["size"][1],
+                   focus=names[slug]["tile"]["focus"], alt=escape(names[slug]["tile"]["alt"]), name=escape(names[slug]["name"]),
                    lazy="" if n == 0 else ' loading="lazy"') for slug in group) + "</div>"
         for n, group in enumerate((("classic", "boots", "loafers"), ("sneakers", "snikery", "soft"), ("oxfords", "derby", "monks", "summer"))))
     page("catalog", CATALOG, "Каталог мужской обуви на заказ в Москве",

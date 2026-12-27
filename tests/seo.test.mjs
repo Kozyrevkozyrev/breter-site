@@ -69,7 +69,7 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.match(html,/<figure class="ct-cover">[\s\S]+?<h1 /,slug);
     assert.match(html,/id="form"/,slug);
     assert.match(html,/Стоимость пошива<\/h2>[\s\S]+?от&nbsp;80&nbsp;000&nbsp;₽/,slug);
-    assert.equal(html.match(/<li class="cg__i"/g)?.length,html.match(/<span class="cg__m"/g)?.length,'Подробнее');
+    assert.equal(html.match(/<li class="cg__i"/g)?.length,html.match(/<span class="cg__m" aria-hidden="true">Подробнее<svg /g)?.length,'Подробнее');
     const own = [...html.matchAll(/<li class="cg__i"[^>]*><a href="([^"]+)"/g)].map(m=>m[1]);
     assert.ok(own.length>=3,slug);
     for (const path of own) listed.add(path);
