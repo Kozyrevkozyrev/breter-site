@@ -85,7 +85,7 @@ export function boardLead(data) {
 export function boardClient(url, key) {
   if (!url && !key) return null;
   if (!/^http:\/\/127\.0\.0\.1:\d+\/api\/intake$/.test(url) || !/^[\w-]{32,}$/.test(key)) {
-    console.error('Webvisor settings are not valid, requests go to Bitrix24 only');
+    console.error('Webvisor settings are not valid, requests go to Bitrix24');
     return null;
   }
   return async (path, body) => {
@@ -110,25 +110,28 @@ function crmClient(raw) {
 }
 
 const pause = ms => new Promise(resolve => setTimeout(resolve,ms).unref());
-export function meetingServer(crm, board = null, retries = [5000,30000,120000,600000]) {
+// Requests go to our own board in Webvisor. Bitrix24 is used only on a copy of the site where the board is not set up.
+// wait: how long the visitor may wait while Webvisor restarts for an update. The page itself gives up after 30 seconds.
+export function meetingServer(crm, board = null, {wait = 24000, step = 1500, later = [30000,120000,600000,1800000]} = {}) {
   const pending = new Map();
-  // The request goes to Bitrix24 and to our board at once. One confirmed copy is enough: the visitor must not send it again.
   async function submit(fields, data) {
     if (!board) return submitCrm(fields);
-    const lead = boardLead(data);
-    const [sent, saved] = await Promise.all([submitCrm(fields).then(()=>true,()=>false), board('/lead',lead).then(()=>true,()=>false)]);
-    if (!sent && !saved) throw Error('Nobody confirmed the request');
-    finish(lead, sent, saved).catch(()=>{});
-  }
-  // Webvisor may be restarting for an update: try a few more times, then tell it what Bitrix24 answered.
-  async function finish(lead, sent, saved) {
-    for (const ms of saved ? [] : retries) {
-      await pause(ms);
-      saved = await board('/lead',lead).then(()=>true,()=>false);
-      if (saved) break;
+    const lead = boardLead(data), until = Date.now() + wait;
+    for (;;) {
+      try {return await board('/lead',lead);}
+      catch (err) {
+        if (Date.now() + step > until) {keepTrying(lead);throw err;}
+        await pause(step);
+      }
     }
-    if (saved) await board('/bitrix',{requestId:lead.requestId,ok:sent});
-    else console.error('A request is missing in Webvisor, look for it in Bitrix24');
+  }
+  // The visitor has been asked to repeat or to call, but the request is not dropped: a repeated one is recognised by its number.
+  async function keepTrying(lead) {
+    for (const ms of later) {
+      await pause(ms);
+      if (await board('/lead',lead).then(()=>true,()=>false)) return;
+    }
+    console.error('A request has not reached Webvisor');
   }
   async function submitCrm(fields) {
     const matches = await crm('crm.lead.list',{filter:{'=ORIGINATOR_ID':originator,'=ORIGIN_ID':fields.ORIGIN_ID},
@@ -170,6 +173,6 @@ export function meetingServer(crm, board = null, retries = [5000,30000,120000,60
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  meetingServer(crmClient(process.env.BITRIX24_WEBHOOK_URL),
-    boardClient(process.env.WEBVISOR_LEADS_URL,process.env.WEBVISOR_LEADS_KEY)).listen(Number(process.env.PORT || 4175),'127.0.0.1');
+  const board = boardClient(process.env.WEBVISOR_LEADS_URL,process.env.WEBVISOR_LEADS_KEY);
+  meetingServer(board ? null : crmClient(process.env.BITRIX24_WEBHOOK_URL),board).listen(Number(process.env.PORT || 4175),'127.0.0.1');
 }
