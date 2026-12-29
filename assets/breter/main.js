@@ -900,22 +900,13 @@
       changed();
     });
   }
-  function statsOn() {
-    try {
-      return d.dataset.analyticsState === 'on' && navigator.globalPrivacyControl !== true
-        && localStorage.getItem('wv_optout') !== '1' && localStorage.getItem('breter_analytics_preference') !== 'off';
-    } catch (_) { return false; }
-  }
-  // номер визита: по нему мастер видит, какие пары смотрел человек. При отключённой статистике не передаётся
-  function visitNumber() {
-    const id = statsOn() && window.wv && window.wv.sessionId;
-    return id ? { session: id } : {};
-  }
   // цель «заявка» в счётчике визитов, если посетитель не отключил статистику
   function leadGoal() {
     const send = () => {
+      if (d.dataset.analyticsState !== 'on' || navigator.globalPrivacyControl === true) return;
       try {
-        if (statsOn() && window.wv && window.wv.goal) window.wv.goal('lead');
+        if (localStorage.getItem('wv_optout') === '1' || localStorage.getItem('breter_analytics_preference') === 'off') return;
+        if (window.wv && window.wv.goal) window.wv.goal('lead');
       } catch (_) { /* статистика не мешает заявке */ }
     };
     const ready = () => {
@@ -991,7 +982,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             requestId: id, name, phone: tel.value, contact: CONTACT[channel], format: place, note,
-            pair, consent: true, ...(gift ? { gift: true } : {}), campaign: window.breter ? window.breter.campaign() : {}, ...visitNumber(),
+            pair, consent: true, ...(gift ? { gift: true } : {}), campaign: window.breter ? window.breter.campaign() : {},
           }),
           signal: AbortSignal.timeout(30000),
         });
@@ -1517,7 +1508,7 @@
         const res = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ requestId, callback: true, phone: phone.value, contact: 'Звонок', format: 'later', page: location.pathname, consent: true, campaign: window.breter ? window.breter.campaign() : {}, ...visitNumber() }),
+          body: JSON.stringify({ requestId, callback: true, phone: phone.value, contact: 'Звонок', format: 'later', page: location.pathname, consent: true, campaign: window.breter ? window.breter.campaign() : {} }),
           signal: AbortSignal.timeout(30000),
         });
         if (!res.ok || (await res.json()).ok !== true) throw new Error('request failed');
