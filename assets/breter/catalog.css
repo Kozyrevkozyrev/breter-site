@@ -140,7 +140,7 @@ html:not(.nav-hidden) .ct-nav { top: 8rem; }
 .pf__q { position: absolute; left: calc(var(--gu) + 152 * var(--u)); top: calc((1070 + var(--dt, 0)) * var(--u)); width: calc(463 * var(--u)); }
 
 .ct-more { padding-top: calc(20 * var(--u)); padding-bottom: calc(120 * var(--u)); color: var(--ink); }
-.ct-more + .pf { margin-top: 0; }
+.ct-more + .pf { margin-top: 0; --h: 1350 !important; } /* форма короче, чем высота, записанная в самой странице */
 .ct-more .h { font-size: calc(54 * var(--u)); line-height: calc(60 * var(--u)); }
 /* лента моделей ходит по кругу, по краям видны соседние пары. --n — сколько пар видно целиком, --part — доля ширины на одну */
 .cgs { --n: 3; --part: .275; --gap: calc(36 * var(--u)); --side: calc(32 * var(--u)); position: relative; margin-top: calc(50 * var(--u)); }

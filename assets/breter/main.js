@@ -944,10 +944,10 @@
     el.consent.addEventListener('change', () => consent.classList.remove('is-error'));
 
     // заявка принята: цель в Метрике и в счётчике визитов, если посетитель не отключил статистику
-    const track = (channel, place) => {
+    const track = (channel) => {
       const site = window.breter;
       if (site && gift) site.goal('b2_gift_request_success', { page_path: '/gift/', placement: 'page', contact: CODE[channel] });
-      else if (site) site.goal('b2_meeting_request_success', { page_path: location.pathname, placement: 'booking', contact: CODE[channel], format: place, ...(pair ? { model_id: pair } : {}) });
+      else if (site) site.goal('b2_meeting_request_success', { page_path: location.pathname, placement: 'booking', contact: CODE[channel], ...(pair ? { model_id: pair } : {}) });
       leadGoal();
     };
 
@@ -974,14 +974,12 @@
       label.textContent = 'Отправляем…';
       if (!id) id = crypto.randomUUID(); // повторная отправка той же заявки не создаёт вторую
       const channel = el.channel.value;
-      const place = gift ? 'later' : el.place.value;
-      const note = el.comment.value.trim();
       try {
         const res = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            requestId: id, name, phone: tel.value, contact: CONTACT[channel], format: place, note,
+            requestId: id, name, phone: tel.value, contact: CONTACT[channel], format: 'later', // место встречи обсудят, когда свяжутся
             pair, consent: true, ...(gift ? { gift: true } : {}), campaign: window.breter ? window.breter.campaign() : {},
           }),
           signal: AbortSignal.timeout(30000),
@@ -997,7 +995,7 @@
           if (lenis) { lenis.resize(); lenis.scrollTo(y, { force: true }); } else window.scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
         }
         refreshSoon();
-        track(channel, place);
+        track(channel);
       } catch (_) {
         say('Отправку пока не удалось подтвердить. Повторите попытку или позвоните в сервис.');
       } finally {
@@ -1008,59 +1006,11 @@
     });
   }
 
-  /* Стекло кнопки для Safari и Firefox: фон фильтром там не гнётся. Полоску страницы под кнопкой рисуем сами
-     и преломляем шейдером по той же формуле, что и в Chrome. Если не вышло, остаётся обычная дымка из CSS */
-  function liquidGlass(pill, wake) {
-    const calm = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
-    const view = document.createElement('canvas');
-    const gl = !calm && view.getContext('webgl', { alpha: false, antialias: false });
-    const page = document.createElement('canvas');
-    const ctx = page.getContext('2d', { alpha: false });
-    if (!gl || !ctx) return null;
-    const PAD = 14;
-    const root = pill.parentElement;
-
-    const vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-    const fs = `precision highp float;
-      uniform sampler2D t; uniform vec2 s; uniform float q, pad, power, tone;
-      vec3 at(vec2 p){ return texture2D(t,(p+s*.5+pad)/(s+2.*pad)).rgb; }
-      void main(){
-        vec2 p=vec2(gl_FragCoord.x/q,s.y-gl_FragCoord.y/q)-s*.5;
-        vec2 a=abs(p)-(s*.5-21.), n=vec2(0.); float d;
-        if(a.x>0.&&a.y>0.){ float l=length(a); n=a/l; d=21.-l; } else if(a.x>a.y){ n.x=1.; d=21.-a.x; } else { n.y=1.; d=21.-a.y; }
-        float k=clamp(1.-d/18.,0.,1.), m=1.-sqrt(max(0.,1.-k*k));
-        vec2 o=clamp(sign(p)*n*m*.86+p/s*.26,-1.,1.)*-.5*power;
-        vec3 c=vec3(0.); float sum=0.;
-        for(int i=0;i<26;i++){
-          float f=float(i)+.5, r=sqrt(f/26.), w=exp(-2.*r*r);
-          vec2 g=vec2(cos(f*2.39996),sin(f*2.39996))*r*9.;
-          c+=w*vec3(at(p+o+g).r,at(p+o*.93+g).g,at(p+o*.86+g).b); sum+=w;
-        }
-        c/=sum;
-        c=mix(vec3(dot(c,vec3(.213,.715,.072))),c,1.7)*mix(1.06,.78,tone);
-        gl_FragColor=vec4(mix(clamp(c,0.,1.),mix(vec3(1.),vec3(.09,.086,.086),tone),mix(.56,.48,tone)),1.);
-      }`;
-    const prog = gl.createProgram();
-    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, src]) => {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      gl.attachShader(prog, sh);
-    });
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const spot = gl.getAttribLocation(prog, 'a');
-    gl.enableVertexAttribArray(spot);
-    gl.vertexAttribPointer(spot, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
-      .forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-    const u = {};
-    ['s', 'q', 'pad', 'power', 'tone'].forEach((n) => { u[n] = gl.getUniformLocation(prog, n); });
-
+  /* Стекло кнопки и карточки для Safari и Firefox: фон фильтром там не гнётся, а у карточки Safari теряет и размытие.
+     Кусок страницы под стеклом рисуем сами и преломляем шейдером по той же формуле, что и в Chrome.
+     Если не вышло, остаётся обычная дымка из CSS */
+  function liquidGlass(wake) {
+    if (window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return null;
     /* что есть на странице: фоны, рамки, снимки, видео и строки. Обходим понемногу, пока браузер свободен */
     let items = [];
     let job = null;
@@ -1096,12 +1046,14 @@
       job = (function* all() { for (const el of $$('main, .foot')) yield* walk(el, [], []); })();
       if (idle) pump();
     };
-    if (document.readyState === 'complete') setTimeout(survey, 500);
-    else window.addEventListener('load', () => setTimeout(survey, 900));
-    let wide = window.innerWidth;
-    window.addEventListener('resize', () => { if (window.innerWidth !== wide) { wide = window.innerWidth; if (items.length) survey(); } });
-    // раскрытые ответы и карточки сдвигают страницу: места пересчитываем
-    document.addEventListener('click', () => setTimeout(() => items.forEach((o) => { const r = o.el.getBoundingClientRect(); o.top = r.top + window.scrollY; o.end = r.bottom + window.scrollY; swept = 0; }), 900));
+    const begin = () => {
+      if (document.readyState === 'complete') setTimeout(survey, 500);
+      else window.addEventListener('load', () => setTimeout(survey, 900));
+      let wide = window.innerWidth;
+      window.addEventListener('resize', () => { if (window.innerWidth !== wide) { wide = window.innerWidth; if (items.length) survey(); } });
+      // раскрытые ответы и карточки сдвигают страницу: места пересчитываем
+      document.addEventListener('click', () => setTimeout(() => items.forEach((o) => { const r = o.el.getBoundingClientRect(); o.top = r.top + window.scrollY; o.end = r.bottom + window.scrollY; swept = 0; }), 900));
+    };
 
     const lines = (o, r) => {
       const range = document.createRange();
@@ -1138,21 +1090,10 @@
       return o.pic;
     };
 
-    let on = true;
-    let shown = false;
-    let q = 1;
-    let w = 0;
-    let h = 0;
-    let tone = -1;
-    let last = 0;
-    let moved = 0;
     let film = false;
     let swept = 0;
     let at = 0;
-    view.className = 'cw__lens';
-    view.addEventListener('webglcontextlost', () => { on = false; root.classList.remove('has-lens'); });
-
-    const scene = (X, Y, W, H) => {
+    const scene = (page, ctx, X, Y, W, H) => {
       const from = window.scrollY + Y - window.innerHeight * 1.3;
       const to = window.scrollY + Y + H + window.innerHeight * 1.3;
       // широкий обход раз в несколько кадров, между ними меряем только то, что рядом с кнопкой
@@ -1226,40 +1167,105 @@
       }
     };
 
-    return {
-      draw(now, speed, dark) {
-        if (!on) return false;
-        const to = dark ? 1 : 0;
-        if (speed > 0) moved = now;
-        const live = now - moved < 2600 || (tone >= 0 && Math.abs(to - tone) > 0.01);
-        if (!live && film && now - last < 32) return true; // под кнопкой идёт видео: половины кадров достаточно
-        tone = tone < 0 ? to : tone + (to - tone) * Math.min(1, Math.min(64, now - last) / 130);
-        last = now;
-        const b = pill.getBoundingClientRect();
-        const W = pill.offsetWidth;
-        const H = pill.offsetHeight;
-        if (W !== w || H !== h) {
-          w = W; h = H;
-          q = Math.min(2, window.devicePixelRatio || 1);
-          view.width = Math.round(w * q); view.height = Math.round(h * q);
-          page.width = Math.ceil((w + PAD * 2) / 3); page.height = Math.ceil((h + PAD * 2) / 3); // втрое мельче: размытие ровнее, а рисовать легче
-          gl.viewport(0, 0, view.width, view.height);
-          gl.uniform2f(u.s, w, h); gl.uniform1f(u.q, q); gl.uniform1f(u.pad, PAD);
-        }
-        scene(b.left - PAD, b.top - PAD, w + PAD * 2, h + PAD * 2);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page);
-        gl.uniform1f(u.power, 64 * (1 + speed * 0.85));
-        gl.uniform1f(u.tone, tone);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        if (!shown && items.length) { shown = true; pill.prepend(view); root.classList.add('has-lens'); }
-        return live || film;
-      },
+    /* одно стекло: bezel — ширина кромки, power — сила линзы, blur — дымка, haze — плотность светлой и тёмной подложки,
+       cell — во сколько раз мельче рисуем страницу, tall — запас высоты, чтобы карточка росла без вспышек */
+    let begun = false;
+    return (el, { bezel, power, blur, taps, haze, cell, pad, sharp, tall }, lost) => {
+      const view = document.createElement('canvas');
+      const gl = view.getContext('webgl', { alpha: false, antialias: false });
+      const page = document.createElement('canvas');
+      const ctx = page.getContext('2d', { alpha: false });
+      if (!gl || !ctx) return null;
+      const f = (n) => n.toFixed(3);
+      const vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+      const fs = `precision highp float;
+        uniform sampler2D t; uniform vec2 s, b; uniform float power, tone;
+        vec3 at(vec2 p){ return texture2D(t,(p+s*.5+${f(pad)})/(s+2.*${f(pad)})).rgb; }
+        void main(){
+          vec2 p=vec2(gl_FragCoord.x/b.x,1.-gl_FragCoord.y/b.y)*s-s*.5;
+          vec2 a=abs(p)-(s*.5-${f(bezel + 3)}), n=vec2(0.); float d;
+          if(a.x>0.&&a.y>0.){ float l=length(a); n=a/l; d=${f(bezel + 3)}-l; } else if(a.x>a.y){ n.x=1.; d=${f(bezel + 3)}-a.x; } else { n.y=1.; d=${f(bezel + 3)}-a.y; }
+          float k=clamp(1.-d/${f(bezel)},0.,1.), m=1.-sqrt(max(0.,1.-k*k));
+          vec2 o=clamp(sign(p)*n*m*.86+p/s*.26,-1.,1.)*-.5*power;
+          vec3 c=vec3(0.); float sum=0.;
+          for(int i=0;i<${taps};i++){
+            float f=float(i)+.5, r=sqrt(f/${f(taps)}), w=exp(-2.*r*r);
+            vec2 g=vec2(cos(f*2.39996),sin(f*2.39996))*r*${f(blur)};
+            c+=w*vec3(at(p+o+g).r,at(p+o*.93+g).g,at(p+o*.86+g).b); sum+=w;
+          }
+          c/=sum;
+          c=mix(vec3(dot(c,vec3(.213,.715,.072))),c,1.7)*mix(1.06,.78,tone);
+          gl_FragColor=vec4(mix(clamp(c,0.,1.),mix(vec3(1.),vec3(.09,.086,.086),tone),mix(${f(haze[0])},${f(haze[1])},tone)),1.);
+        }`;
+      const prog = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, src]) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        gl.attachShader(prog, sh);
+      });
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const spot = gl.getAttribLocation(prog, 'a');
+      gl.enableVertexAttribArray(spot);
+      gl.vertexAttribPointer(spot, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
+        .forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+      const u = {};
+      ['s', 'b', 'power', 'tone'].forEach((n) => { u[n] = gl.getUniformLocation(prog, n); });
+      if (!begun) { begun = true; begin(); }
+
+      let on = true;
+      let shown = false;
+      let w = 0;
+      let h = 0;
+      let tone = -1;
+      let last = 0;
+      let moved = 0;
+      view.className = 'cw__lens';
+      view.addEventListener('webglcontextlost', () => { on = false; view.remove(); el.classList.remove('has-lens'); lost(); });
+      return {
+        // место под стеклом меняется и без прокрутки: карточка открылась или поднялась над клавиатурой
+        stir(fresh) { moved = performance.now(); if (fresh) tone = -1; },
+        draw(now, speed, dark) {
+          if (!on) return false;
+          const to = dark ? 1 : 0;
+          if (speed > 0) moved = now;
+          const live = now - moved < 2600 || (tone >= 0 && Math.abs(to - tone) > 0.01);
+          if (!live && film && now - last < 32) return true; // под стеклом идёт видео: половины кадров достаточно
+          tone = tone < 0 ? to : tone + (to - tone) * Math.min(1, Math.min(64, now - last) / 130);
+          last = now;
+          const r = el.getBoundingClientRect();
+          const W = el.offsetWidth;
+          const H = el.offsetHeight;
+          if (W !== w || H > h) {
+            w = W; h = Math.max(H, Math.round(W * tall));
+            const q = Math.min(sharp, window.devicePixelRatio || 1);
+            view.width = Math.round(w * q); view.height = Math.round(h * q);
+            page.width = Math.ceil((w + pad * 2) / cell); page.height = Math.ceil((h + pad * 2) / cell); // мельче страницы: размытие ровнее, а рисовать легче
+            gl.viewport(0, 0, view.width, view.height);
+            gl.uniform2f(u.b, view.width, view.height);
+          }
+          gl.uniform2f(u.s, W, H);
+          scene(page, ctx, r.left - pad, r.top - pad, W + pad * 2, H + pad * 2);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page);
+          gl.uniform1f(u.power, power * (1 + speed * 0.85));
+          gl.uniform1f(u.tone, tone);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (!shown && items.length) { shown = true; el.prepend(view); el.classList.add('has-lens'); }
+          return live || film;
+        },
+      };
     };
   }
 
   /* ---------- «Написать или позвонить»: стеклянная карточка у нижнего края ----------
      Стекло преломляет страницу под собой: карта линзы рисуется под точный размер карточки.
-     Где браузер так не умеет (Safari, Firefox), остаётся матовое стекло с тем же бликом. */
+     Где браузер так не умеет (Safari, Firefox), стекло рисует liquidGlass. */
   function initContact() {
     const link = (part) => { const a = $(`#dd-panel a[href*="${part}"]`); return a ? a.getAttribute('href') : ''; };
     const ways = [
@@ -1375,7 +1381,28 @@
       maps.forEach((o) => o.fit());
     }
 
-    const liquid = !lens && !RM ? liquidGlass(pill, () => kick()) : null;
+    const liquid = !lens && !RM ? liquidGlass(() => kick()) : null;
+    const drawn = [null, null];
+    let retries = 0;
+    const cast = (i) => {
+      drawn[i] = i ? liquid(panel, { bezel: 24, power: 88, blur: 22, taps: 40, haze: [0.68, 0.48], cell: 5, pad: 24, sharp: 1, tall: 0.9 }, () => recast(1))
+        : liquid(pill, { bezel: 18, power: 64, blur: 9, taps: 26, haze: [0.56, 0.48], cell: 3, pad: 14, sharp: 2, tall: 0 }, () => recast(0));
+    };
+    // браузер забрал память у холста, например пока вкладка была в фоне: делаем стекло заново
+    const recast = (i) => {
+      drawn[i] = null;
+      if (retries++ < 6) setTimeout(() => { cast(i); if (drawn[i]) { drawn[i].stir(); kick(); } }, 1200);
+    };
+    if (liquid) cast(0);
+    // стекло карточки готовим заранее, но только когда страница стоит: первая прокрутка остаётся лёгкой
+    let ready = !drawn[0];
+    const prepare = () => {
+      if (ready) return;
+      ready = true;
+      cast(1);
+      if (drawn[1] && !open) drawn[1].draw(performance.now(), 0, dark);
+    };
+    root.classList.toggle('is-plain', !lens);
 
     /* светлая или тёмная карточка: смотрим, какой блок проходит под кнопкой */
     const themed = $$('[data-theme]').filter((el) => !$('[data-theme]', el));
@@ -1415,9 +1442,13 @@
       if (!RM && (shown || open)) {
         rims[open ? 1 : 0].style.setProperty('--turn', `${(y * 0.16) % 360}deg`);
         if (lens) maps[open ? 1 : 0].bend(1 + speed * 0.85);
-        else if (liquid && !open && liquid.draw(now, speed, dark)) more = true;
+        else {
+          const g = drawn[open ? 1 : 0];
+          if (g && g.draw(now, speed, dark)) more = true;
+        }
       }
       if (more) kick();
+      else if (shown && !ready) setTimeout(prepare, 60);
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
     window.addEventListener('scroll', () => { y = window.scrollY; kick(); }, { passive: true });
@@ -1436,7 +1467,11 @@
       const vv = window.visualViewport;
       if (open && vv && vv.scale < 1.05) up = Math.max(up, window.innerHeight - vv.height - vv.offsetTop);
       const to = `${Math.round(up)}px`;
-      if (root.style.getPropertyValue('--lift') !== to) root.style.setProperty('--lift', to);
+      if (root.style.getPropertyValue('--lift') !== to) {
+        root.style.setProperty('--lift', to);
+        drawn.forEach((g) => g && g.stir());
+        kick();
+      }
       clearTimeout(settle);
       settle = setTimeout(watch, 700); // отступ меняется плавно: линию под кнопкой меряем, когда она встала
     };
@@ -1450,11 +1485,14 @@
     const show = (name) => {
       view = name;
       root.dataset.view = name;
+      if (drawn[1]) { drawn[1].stir(); kick(); }
       views.forEach((el) => { el.inert = !el.classList.contains(`cw__view--${name}`); });
     };
     const toggle = (on, back) => {
       if (on === open) return;
+      if (on) prepare();
       open = on;
+      if (drawn[on ? 1 : 0]) { drawn[on ? 1 : 0].stir(true); kick(); }
       if (on) show('ways');
       // под курсором только что была другая кнопка: подсветка и нажатия начинаются после движения или паузы
       opened = on ? performance.now() : 0;
