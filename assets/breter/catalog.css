@@ -139,9 +139,18 @@ html:not(.nav-hidden) .ct-nav { top: 8rem; }
 .pf__c .t18 { margin-top: calc(10 * var(--u)); }
 .pf__q { position: absolute; left: calc(var(--gu) + 152 * var(--u)); top: calc((1070 + var(--dt, 0)) * var(--u)); width: calc(463 * var(--u)); }
 
-.ct-more { padding-top: calc(110 * var(--u)); padding-bottom: calc(130 * var(--u)); color: var(--ink); }
+.ct-more { padding-top: calc(20 * var(--u)); padding-bottom: calc(120 * var(--u)); color: var(--ink); }
+.ct-more + .pf { margin-top: 0; }
 .ct-more .h { font-size: calc(54 * var(--u)); line-height: calc(60 * var(--u)); }
-.ct-more .cg { margin-top: calc(50 * var(--u)); }
+/* лента моделей: листается в стороны, по краям видны соседние пары. --part — доля ширины на одну карточку */
+.cgs { --part: 27.5%; --side: calc(32 * var(--u)); position: relative; margin-top: calc(50 * var(--u)); }
+.cgs .cg { display: flex; gap: calc(36 * var(--u)); margin: 0 calc(-1 * var(--side)); padding: 0 var(--side); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 calc(92 * var(--u)); scrollbar-width: none; }
+.cgs .cg::-webkit-scrollbar { display: none; }
+.cgs .cg__i { flex: 0 0 var(--part); scroll-snap-align: start; }
+.cgs__go.pg__go { position: absolute; z-index: 2; top: 0; right: calc(-16 * var(--u)); margin-top: calc(var(--part) * .375 - 27 * var(--u)); background: #fff; transition: color .3s ease .15s, opacity .4s ease, visibility 0s; }
+.cgs__go.pg__go--back { right: auto; left: calc(-16 * var(--u)); }
+.cgs__go.pg__go:disabled { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
+@media (min-width: 2200px) { .cgs { --part: 21.5%; } }
 .ct-more .btns { margin-top: calc(70 * var(--u)); justify-content: center; }
 
 /* ---------- Общая страница каталога ---------- */
@@ -214,8 +223,10 @@ html:not(.nav-hidden) .ct-nav { top: 8rem; }
   .pf__c .t18 { margin-top: 6px; font-size: 14px; line-height: 20px; }
   .pf__q { position: relative; left: auto; top: auto; order: 3; width: auto; margin-top: 44px; }
 
-  .ct-more { padding-top: 72px; padding-bottom: 84px; }
-  .ct-more .cg { margin-top: 26px; }
+  .ct-more { padding-top: 16px; padding-bottom: 76px; }
+  .cgs { --part: 66%; --side: var(--px); margin-top: 26px; }
+  .cgs .cg { gap: 16px; scroll-padding: 0 var(--px); }
+  .cgs__go.pg__go { display: none; }
   .ct-more .btns { margin-top: 44px; }
 
   .ct-all { padding: 40px var(--px) 84px; }
@@ -229,5 +240,6 @@ html:not(.nav-hidden) .ct-nav { top: 8rem; }
 }
 @media (min-width: 600px) and (max-width: 900px) {
   .cg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cgs { --part: 38%; }
   .ct-cover { height: 56vw; }
 }

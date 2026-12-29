@@ -426,21 +426,22 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
                + go(cls=" pg__go--back", step="-1", label="Предыдущее фото") + go(cls="", step="1", label="Следующее фото") + "</div>") if m["photos"] > 1 else ""
         around = s["pairs"]
         at = around.index(m)
-        similar = (around[at + 1:] + around[:at])[:6]
+        similar = (around[at + 1:] + around[:at])[:12]
         body = (
             f'<section class="ct-w pp" data-theme="light">{crumbs(("Главная", "/"), ("Каталог", CATALOG), (s["name"], category_path(s)))}'
             f'<div class="pp__in"><div class="pg" data-gallery><div class="pg__track" tabindex="0" role="group" aria-label="Фотографии пары">{slides}</div><p class="pg__hint">Нажмите на фото, чтобы увеличить</p>{bar}<p class="pg__c">{RIGHTS.replace(" ", "&nbsp;")}{"" if m.get("render") else ". " + typeset(SHOTS)}</p></div>'
             f'<div class="pp__t"><p class="eb br">№ {m["number"]}</p><h1 class="h">{whole(name)}</h1><p class="t19">{note}</p>'
             f'{terms()}<div class="pp__go"><a class="btn btn--dark" href="#meet"><span class="btn__fill"></span>Оставить заявку</a></div></div></div></section>\n'
+            f'<section class="ct-w ct-more" data-theme="light"><h2 class="h" data-r>Из нашего каталога</h2><div class="cgs" data-strip>{cards(similar, "h3")}'
+            + go(cls=" pg__go--back cgs__go", step="-1", label="Предыдущие модели") + go(cls=" cgs__go", step="1", label="Следующие модели") +
+            f'</div><div class="btns" data-r><a class="btn btn--dark" href="{category_path(s)}"><span class="btn__fill"></span>{look(s)}</a></div></section>\n'
             '<section class="sec meet gp-meet pf" id="meet" data-theme="dark" style="--h:1440"><div class="meet__bg dark" id="meet-bg"></div>'
             '<div class="meet__head"><p class="a eb cu" style="--x:152;--y:150" data-r>Начнём со знакомства</p>'
             f'<h2 class="a h" style="--x:152;--y:222;--w:1160" data-r>Оставьте заявку <br class="d"><span class="cu">на {"пошив" if m.get("render") else "повторение"} этой пары</span></h2></div>'
             f'<div class="pf__c" data-r><div class="pf__p"><img src="{m["cover"]}" width="640" height="480" alt="" loading="lazy"></div>'
             f'<div><p class="ti">{name} №&nbsp;{m["number"]}</p><p class="t18">{note}</p></div></div>'
             '<p class="pf__q t20 cu" data-r>Встреча бесплатна. Решение о заказе вы примете после знакомства.</p>'
-            + form.replace('id="form"', f'id="form" data-pair="{m["id"]}"', 1).replace("--y:499", "--y:449") + '</section>\n'
-            f'<section class="ct-w ct-more" data-theme="light"><h2 class="h" data-r>Из нашего каталога</h2>{cards(similar, "h3")}'
-            f'<div class="btns" data-r><a class="btn btn--dark" href="{category_path(s)}"><span class="btn__fill"></span>{look(s)}</a></div></section>')
+            + form.replace('id="form"', f'id="form" data-pair="{m["id"]}"', 1).replace("--y:499", "--y:449") + '</section>')
         page("pair", m["path"], m["title"] + " на заказ в Москве",
              f'{m["title"]}: {about(m)}. Пошив мужской обуви {rub(PRICES[0][1])} без учёта материала верха. Бесплатный выезд мастера по Москве и области.',
              body, [f"{folder}{n}.webp" for n in shots],

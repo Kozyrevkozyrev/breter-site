@@ -411,6 +411,34 @@
       });
     });
 
+    // лента «Из нашего каталога»: стрелки листают на столько пар, сколько видно целиком
+    $$('[data-strip]').forEach((box) => {
+      const row = $('.cg', box);
+      const [back, next] = $$('.cgs__go', box);
+      const cards = [...row.children];
+      if (!cards.length) return;
+      const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : row.clientWidth);
+      const load = () => cards.forEach((c) => { if (c.offsetLeft < row.scrollLeft + row.clientWidth * 2) $('img', c).loading = 'eager'; });
+      const mark = () => {
+        const was = document.activeElement;
+        back.disabled = row.scrollLeft < 8;
+        next.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8;
+        if (was === back && back.disabled) next.focus({ preventScroll: true });
+        if (was === next && next.disabled) back.focus({ preventScroll: true });
+      };
+      [back, next].forEach((b) => b.addEventListener('click', () => {
+        const w = step();
+        row.scrollBy({ left: Number(b.dataset.go) * w * Math.max(1, Math.floor(row.clientWidth / w)), behavior: RM ? 'auto' : 'smooth' });
+      }));
+      let timer;
+      row.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(() => { mark(); load(); }, 80); }, { passive: true });
+      window.addEventListener('resize', mark);
+      mark();
+      // соседние снимки загружены заранее: листается без пустых мест
+      const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); load(); } }, { rootMargin: '600px 0px' });
+      near.observe(box);
+    });
+
     $$('[data-gallery]').forEach((g) => {
       const track = $('.pg__track', g);
       const num = $('.pg__n', g);
@@ -1433,11 +1461,13 @@
       }
     });
 
-    /* на первом экране главной кнопки нет: она появляется, когда страницу начали листать, и уходит при возврате наверх */
+    /* на первом экране главной кнопки нет: она появляется, когда страницу начали листать, и уходит при возврате наверх.
+       В самом конце страницы тоже уходит: иначе закрывает документы в подвале */
     const first = document.body.dataset.pageType === 'home' && $('section#top');
     let from = first ? first.offsetHeight * 0.35 : 0;
+    let ended = false;
     const appear = () => {
-      const on = !first || window.scrollY > from;
+      const on = !ended && (!first || window.scrollY > from);
       if (on === shown) return;
       shown = on;
       root.classList.toggle('is-in', on);
@@ -1445,6 +1475,8 @@
       pill.inert = open || !on;
     };
     pill.inert = true;
+    const last = $('.foot__bottom');
+    if (last && 'IntersectionObserver' in window) new IntersectionObserver((es) => { ended = es[es.length - 1].isIntersecting; appear(); }).observe(last);
     window.addEventListener('scroll', appear, { passive: true });
     window.addEventListener('resize', () => { if (first) from = first.offsetHeight * 0.35; appear(); });
     requestAnimationFrame(() => requestAnimationFrame(appear));
