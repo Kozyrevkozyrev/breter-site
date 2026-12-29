@@ -55,8 +55,13 @@ def load_catalog(source, groups):
         section, number = match.groups()
         model.update(section=section, number=number, path=f"{CATALOG}{section}/{number}/",
                      folder=f"/img/catalog/{section}/{number}/", title=f'{model["name"]} № {number}')
-        shots = [f"{n}.webp" for n in range(1, model["photos"] + 1)] + ["s1.webp", "s2.webp"][:model["photos"]]
-        for shot in shots:
+        # "side" is the photograph taken exactly from the side: it goes first and stands on the catalogue card.
+        # "3m" is a mirrored copy of photograph 3, for pairs photographed only with the toe to the left.
+        side = str(model.get("side", 1))
+        model["shots"] = [side] + [str(n) for n in range(1, model["photos"] + 1) if str(n) != side.rstrip("m")]
+        model["cover"] = f'{model["folder"]}s{side}.webp'
+        model["second"] = f'{model["folder"]}s{"2" if side == "1" else "1"}.webp' if model["photos"] > 1 else ""
+        for shot in [f"{n}.webp" for n in model["shots"]] + [model[k].rsplit("/", 1)[1] for k in ("cover", "second") if model[k]]:
             if not (source / model["folder"][1:] / shot).is_file():
                 raise ValueError("Missing photo: " + model["folder"] + shot)
         if not model.get("hidden"):
@@ -320,10 +325,10 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
         items = []
         for m in pairs:
             alt = escape(f'{m["title"]}: {about(m)}')
-            second = f' data-second="{m["folder"]}s2.webp"' if m["photos"] > 1 else ""
+            second = f' data-second="{m["second"]}"' if m["second"] else ""
             items.append(
                 f'<li class="cg__i" data-r><a href="{m["path"]}"><figure class="cg__p"{second}>'
-                f'<img src="{m["folder"]}s1.webp" width="640" height="480" alt="{alt}" loading="lazy" decoding="async"></figure>'
+                f'<img src="{m["cover"]}" width="640" height="480" alt="{alt}" loading="lazy" decoding="async"></figure>'
                 f'<div class="cg__c"><{tag} class="ti">{called(m)}</{tag}><span class="cg__n">№ {m["number"]}</span>'
                 f'<p class="t16">{typeset(m["note"])}</p></div>'
                 f'<span class="cg__m" aria-hidden="true">Подробнее{arrow}</span></a></li>')
@@ -399,7 +404,11 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
                   f'<link rel="canonical" href="{ORIGIN}{section}">\n</head>\n<body>\n<p><a href="{section}">{look(s)}</a></p>\n</body>\n</html>\n')
             continue
         name, note, folder = called(m), typeset(m["note"]), m["folder"]
-        shots = range(1, m["photos"] + 1)
+        shots = m["shots"]
+
+        def small(n):
+            """The 640 px copy where there is one."""
+            return f"{folder}s{n}.webp" if (source / f"{folder}s{n}.webp"[1:]).is_file() else f"{folder}{n}.webp"
 
         def zoom(n):
             """The larger copy is loaded only when the visitor looks closer."""
@@ -407,11 +416,11 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
             return f' data-zoom="{sharp}"' if (source / sharp[1:]).is_file() else ""
 
         slides = "".join(
-            f'<figure><img src="{folder}{n}.webp" width="1200" height="900" alt="{escape(m["title"] + (": " + about(m) if n == 1 else ", фото " + str(n)))}"'
-            f'{" fetchpriority=" + chr(34) + "high" + chr(34) if n == 1 else " loading=" + chr(34) + "lazy" + chr(34)} {zoom(n)} draggable="false"></figure>' for n in shots)
+            f'<figure><img src="{folder}{n}.webp" width="1200" height="900" alt="{escape(m["title"] + (": " + about(m) if i == 1 else ", фото " + str(i)))}"'
+            f'{" fetchpriority=" + chr(34) + "high" + chr(34) if i == 1 else " loading=" + chr(34) + "lazy" + chr(34)} {zoom(n)} draggable="false"></figure>' for i, n in enumerate(shots, 1))
         thumbs = "".join(
-            f'<button type="button" aria-label="Фото {n}"{" aria-current=" + chr(34) + "true" + chr(34) if n == 1 else ""}><img src="{folder}{"s" if n < 3 else ""}{n}.webp" width="640" height="480" alt="" loading="lazy"></button>'
-            for n in shots)
+            f'<button type="button" aria-label="Фото {i}"{" aria-current=" + chr(34) + "true" + chr(34) if i == 1 else ""}><img src="{small(n)}" width="640" height="480" alt="" loading="lazy"></button>'
+            for i, n in enumerate(shots, 1))
         go = ('<button class="pg__go{cls}" type="button" data-go="{step}" aria-label="{label}"><span class="btn__fill"></span>' + arrow + "</button>").format
         bar = (f'<div class="pg__bar"><div class="pg__thumbs">{thumbs}</div><p class="pg__n" aria-live="polite">1 / {m["photos"]}</p>'
                + go(cls=" pg__go--back", step="-1", label="Предыдущее фото") + go(cls="", step="1", label="Следующее фото") + "</div>") if m["photos"] > 1 else ""
@@ -420,13 +429,13 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
         similar = (around[at + 1:] + around[:at])[:6]
         body = (
             f'<section class="ct-w pp" data-theme="light">{crumbs(("Главная", "/"), ("Каталог", CATALOG), (s["name"], category_path(s)))}'
-            f'<div class="pp__in"><div class="pg" data-gallery><div class="pg__track" tabindex="0" role="group" aria-label="Фотографии пары">{slides}</div><p class="pg__hint">Нажмите на фото, чтобы увеличить</p>{bar}<p class="pg__c">{RIGHTS.replace(" ", "&nbsp;")}. {typeset(SHOTS)}</p></div>'
+            f'<div class="pp__in"><div class="pg" data-gallery><div class="pg__track" tabindex="0" role="group" aria-label="Фотографии пары">{slides}</div><p class="pg__hint">Нажмите на фото, чтобы увеличить</p>{bar}<p class="pg__c">{RIGHTS.replace(" ", "&nbsp;")}{"" if m.get("render") else ". " + typeset(SHOTS)}</p></div>'
             f'<div class="pp__t"><p class="eb br">№ {m["number"]}</p><h1 class="h">{whole(name)}</h1><p class="t19">{note}</p>'
             f'{terms()}<div class="pp__go"><a class="btn btn--dark" href="#meet"><span class="btn__fill"></span>Оставить заявку</a></div></div></div></section>\n'
             '<section class="sec meet gp-meet pf" id="meet" data-theme="dark" style="--h:1440"><div class="meet__bg dark" id="meet-bg"></div>'
             '<div class="meet__head"><p class="a eb cu" style="--x:152;--y:150" data-r>Начнём со знакомства</p>'
-            '<h2 class="a h" style="--x:152;--y:222;--w:1160" data-r>Оставьте заявку <br class="d"><span class="cu">на повторение этой пары</span></h2></div>'
-            f'<div class="pf__c" data-r><div class="pf__p"><img src="{folder}s1.webp" width="640" height="480" alt="" loading="lazy"></div>'
+            f'<h2 class="a h" style="--x:152;--y:222;--w:1160" data-r>Оставьте заявку <br class="d"><span class="cu">на {"пошив" if m.get("render") else "повторение"} этой пары</span></h2></div>'
+            f'<div class="pf__c" data-r><div class="pf__p"><img src="{m["cover"]}" width="640" height="480" alt="" loading="lazy"></div>'
             f'<div><p class="ti">{name} №&nbsp;{m["number"]}</p><p class="t18">{note}</p></div></div>'
             '<p class="pf__q t20 cu" data-r>Встреча бесплатна. Решение о заказе вы примете после знакомства.</p>'
             + form.replace('id="form"', f'id="form" data-pair="{m["id"]}"', 1).replace("--y:499", "--y:449") + '</section>\n'
@@ -440,7 +449,7 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
               "brand": {"@type": "Brand", "name": "Бретёр"}, "audience": {"@type": "PeopleAudience", "suggestedGender": "male"},
               "offers": offer(ORIGIN + m["path"], org)},
              [("Каталог", CATALOG), (s["name"], category_path(s)), (m["title"], m["path"])],
-             f'<link rel="preload" as="image" type="image/webp" href="{folder}1.webp">', m["section"])
+             f'<link rel="preload" as="image" type="image/webp" href="{folder}{shots[0]}.webp">', m["section"])
     return published
 
 
@@ -598,7 +607,7 @@ def build(source, legacy, target, commit):
     ET.register_namespace("", ns)
     ET.register_namespace("image", photo)
     urls = ET.Element("{" + ns + "}urlset")
-    shots = {m["path"]: [f'{m["folder"]}{n}.webp' for n in range(1, m["photos"] + 1)] for m in (models if modern else ())}
+    shots = {m["path"]: [f'{m["folder"]}{n}.webp' for n in m["shots"]] for m in (models if modern else ())}
     changed = {a["path"]: a["updated"] for a in all_articles if "updated" in a}
     for path in published:
         entry = ET.SubElement(urls, "{" + ns + "}url")

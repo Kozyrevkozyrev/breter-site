@@ -138,3 +138,21 @@ test('visiting a customer is distinct from a standard booking, model or certific
     assert.equal(leadFields({...visit,...invalid}),null);
   }
 });
+
+test('a call back needs only a phone number and consent',()=>{
+  const call={requestId:randomUUID(),callback:true,phone:'+7 000 000-00-00',contact:'Звонок',format:'later',page:'/catalog/boots/407/',consent:true,campaign:{utm_source:'test'}};
+  const fields=leadFields(call);
+  assert.equal(fields.TITLE,'Бретёр — Обратный звонок');
+  assert.ok(!Object.hasOwn(fields,'NAME'));
+  assert.equal(fields.PHONE[0].VALUE,'+7 000 000-00-00');
+  assert.ok(fields.COMMENTS.includes('Не звонить: нет'));
+  assert.ok(fields.COMMENTS.includes('Страница: https://bretershop.ru/catalog/boots/407/'));
+  assert.ok(fields.COMMENTS.includes('legal/consent-booking.html'));
+  assert.equal(fields.UTM_SOURCE,'test');
+  assert.ok(leadFields({...call,page:'/'}) && leadFields({...call,page:undefined}));
+  for(const invalid of [{callback:false},{callback:'yes'},{consent:false},{phone:''},{phone:'123'},{contact:'MAX'},{format:'home'},{name:'Тест'},{note:'текст'},
+    {pair:'boots-02'},{gift:true},{visit:true},{page:'https://example.org/'},{page:'//example.org/'},{page:'/a/?b=1'},{page:7}]) assert.equal(leadFields({...call,...invalid}),null,JSON.stringify(invalid));
+  // The ordinary form still asks for a name.
+  assert.equal(leadFields(sample({name:''})),null);
+  assert.equal(leadFields(sample({page:'/'})),null);
+});

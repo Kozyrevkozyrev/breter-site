@@ -41,6 +41,8 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/g)];
     assert.ok(schemas.length,path);
     for (const [,text] of schemas) JSON.parse(text);
+    // Builder code must never reach the page.
+    assert.doesNotMatch(html.replace(/<(script|style)[\s\S]*?<\/\1>/g,''),/\{["']|\w\.get\(|\{\w+\}/,path);
   }
   // The catalogue: the home page opens sections, a section shows every one of its pairs, a pair page asks to repeat it.
   const slugs = ['classic','oxfords','derby','monks','boots','loafers','sneakers','snikery','soft','summer'];
@@ -86,7 +88,15 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.equal(product.image.length,data.find(m=>m.id===id).photos,id);
     assert.ok(product.image.every(shot=>shot.contentUrl.startsWith(origin+'/img/catalog/') && shot.copyrightNotice==='© Бретёр, 2026'),id);
     if (!/^soft-0[12]$/.test(id)) assert.equal(html.match(/ data-zoom="/g)?.length,product.image.length,id);
-    assert.match(html,/<p class="pg__c">©&nbsp;Бретёр,&nbsp;2026\. Живые фотографии этой пары/,id);
+    // Pairs shown by rendered pictures never claim to be photographed live.
+    const {render,side} = data.find(m=>m.id===id);
+    assert.match(html,render ? /<p class="pg__c">©&nbsp;Бретёр,&nbsp;2026<\/p>/ : /<p class="pg__c">©&nbsp;Бретёр,&nbsp;2026\. Живые фотографии этой пары/,id);
+    if (render) assert.doesNotMatch(html,/Живые фотографии|повторение этой пары/,id);
+    assert.ok(html.includes('<span class="cu">на '+(render ? 'пошив' : 'повторение')+' этой пары</span>'),id);
+    // The side view opens the gallery and stands on the card.
+    const base = '/img/catalog/'+section+'/'+id.slice(section.length+1)+'/', first = side ?? 1;
+    assert.ok(html.match(/<div class="pg__track"[^>]*><figure><img src="([^"]+)"/)?.[1]===base+first+'.webp',id);
+    assert.ok(pages.get('/catalog/'+section+'/').includes('<img src="'+base+'s'+first+'.webp"'),id);
     assert.ok(read('llms.txt').includes(']('+origin+path+')'),id);
   }
   // No page may lead to a missing page, photograph, script or place on a page.

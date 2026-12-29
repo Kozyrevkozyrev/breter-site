@@ -6,7 +6,7 @@
   const COUNTER=113166068, KEY='breter_analytics_preference', LEGACY='breter_privacy_choice';
   const body=document.body, pageType=body.dataset.pageType || 'other';
   const categories=new Set(['classic','oxfords','derby','monks','boots','loafers','sneakers','snikery','soft','summer']);
-  const placements=new Set(['hero','header','dock','menu','footer','alteration','catalog','prices','founder','booking','model_card','model_viewer','article','related','journal','workshop','reviews','page','legal','contact_dialog','phone_dialog','models','facts','meeting']);
+  const placements=new Set(['hero','header','dock','menu','footer','alteration','catalog','prices','founder','booking','model_card','model_viewer','article','related','journal','workshop','reviews','page','legal','contact_dialog','phone_dialog','models','facts','meeting','contact_widget']);
   const token=value=>typeof value==='string' && /^[a-z0-9_-]{1,100}$/.test(value) ? value : undefined;
   let pref,legacy; try {pref=localStorage.getItem(KEY);legacy=JSON.parse(localStorage.getItem(LEGACY));} catch {}
   const privacySignal=navigator.globalPrivacyControl===true;

@@ -781,6 +781,40 @@
     }));
   }
 
+  /* ---------- Телефон и заявка: общее для форм ---------- */
+  function maskPhone(tel, changed) {
+    tel.addEventListener('input', () => {
+      let v = tel.value.replace(/\D/g, '');
+      if (!v) { tel.value = ''; return; }
+      if (v[0] === '8') v = `7${v.slice(1)}`;
+      if (v[0] !== '7') v = `7${v}`;
+      v = v.slice(0, 11);
+      let out = '+7';
+      if (v.length > 1) out += ` ${v.slice(1, 4)}`;
+      if (v.length > 4) out += ` ${v.slice(4, 7)}`;
+      if (v.length > 7) out += `-${v.slice(7, 9)}`;
+      if (v.length > 9) out += `-${v.slice(9, 11)}`;
+      tel.value = out;
+      changed();
+    });
+  }
+  // цель «заявка» в счётчике визитов, если посетитель не отключил статистику
+  function leadGoal() {
+    const send = () => {
+      if (d.dataset.analyticsState !== 'on' || navigator.globalPrivacyControl === true) return;
+      try {
+        if (localStorage.getItem('wv_optout') === '1' || localStorage.getItem('breter_analytics_preference') === 'off') return;
+        if (window.wv && window.wv.goal) window.wv.goal('lead');
+      } catch (_) { /* статистика не мешает заявке */ }
+    };
+    const ready = () => {
+      if (window.wv && window.wv.goal) send();
+      else { const s = $('script[data-breter-webvisor]'); if (s) s.addEventListener('load', send, { once: true }); }
+    };
+    if (d.dataset.analyticsState) ready();
+    else document.addEventListener('breter:analytics-state', ready, { once: true });
+  }
+
   /* ---------- Форма ---------- */
   function initForm() {
     const form = $('#form');
@@ -803,20 +837,7 @@
     let busy = false;
 
     const say = (msg) => { err.textContent = msg; err.hidden = !msg; refreshSoon(); };
-    tel.addEventListener('input', () => {
-      let v = tel.value.replace(/\D/g, '');
-      if (!v) { tel.value = ''; return; }
-      if (v[0] === '8') v = `7${v.slice(1)}`;
-      if (v[0] !== '7') v = `7${v}`;
-      v = v.slice(0, 11);
-      let out = '+7';
-      if (v.length > 1) out += ` ${v.slice(1, 4)}`;
-      if (v.length > 4) out += ` ${v.slice(4, 7)}`;
-      if (v.length > 7) out += `-${v.slice(7, 9)}`;
-      if (v.length > 9) out += `-${v.slice(9, 11)}`;
-      tel.value = out;
-      fPhone.classList.remove('is-error');
-    });
+    maskPhone(tel, () => fPhone.classList.remove('is-error'));
     el.name.addEventListener('input', () => fName.classList.remove('is-error'));
     el.consent.addEventListener('change', () => consent.classList.remove('is-error'));
 
@@ -825,19 +846,7 @@
       const site = window.breter;
       if (site && gift) site.goal('b2_gift_request_success', { page_path: '/gift/', placement: 'page', contact: CODE[channel] });
       else if (site) site.goal('b2_meeting_request_success', { page_path: location.pathname, placement: 'booking', contact: CODE[channel], format: place, ...(pair ? { model_id: pair } : {}) });
-      const send = () => {
-        if (d.dataset.analyticsState !== 'on' || navigator.globalPrivacyControl === true) return;
-        try {
-          if (localStorage.getItem('wv_optout') === '1' || localStorage.getItem('breter_analytics_preference') === 'off') return;
-          if (window.wv && window.wv.goal) window.wv.goal('lead');
-        } catch (_) { /* статистика не мешает заявке */ }
-      };
-      const ready = () => {
-        if (window.wv && window.wv.goal) send();
-        else { const s = $('script[data-breter-webvisor]'); if (s) s.addEventListener('load', send, { once: true }); }
-      };
-      if (d.dataset.analyticsState) ready();
-      else document.addEventListener('breter:analytics-state', ready, { once: true });
+      leadGoal();
     };
 
     form.addEventListener('submit', async (e) => {
@@ -897,6 +906,268 @@
     });
   }
 
+  /* ---------- «Написать или позвонить»: стеклянная карточка у нижнего края ----------
+     Стекло преломляет страницу под собой: карта линзы рисуется под точный размер карточки.
+     Где браузер так не умеет (Safari, Firefox), остаётся матовое стекло с тем же бликом. */
+  function initContact() {
+    const link = (part) => { const a = $(`#dd-panel a[href*="${part}"]`); return a ? a.getAttribute('href') : ''; };
+    const ways = [
+      ['telegram', 'Telegram', link('t.me/'), '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 3.4 2.9 10.3c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 1.8 5.4c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.7-.8l3-14.3c.3-1.3-.5-1.9-1.7-1.8ZM8 12.9l9.6-6c.5-.3.9-.1.5.2l-7.8 7.1-.3 3.2L8 12.9Z"/></svg>'],
+      ['whatsapp', 'WhatsApp', link('wa.me/'), '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>'],
+      ['max', 'MAX', link('max.ru/'), '<svg aria-hidden="true" viewBox="120 110 760 790" fill="currentColor"><path d="M508.211 878.328c-75.007 0-109.864-10.95-170.453-54.75-38.325 49.275-159.686 87.783-164.979 21.9 0-49.456-10.95-91.248-23.36-136.873-14.782-56.21-31.572-118.807-31.572-209.508 0-216.626 177.754-379.597 388.357-379.597 210.785 0 375.947 171.001 375.947 381.604.707 207.347-166.595 376.118-373.94 377.224m3.103-571.585c-102.564-5.292-182.499 65.7-200.201 177.024-14.6 92.162 11.315 204.398 33.397 210.238 10.585 2.555 37.23-18.98 53.837-35.587a189.8 189.8 0 0 0 92.71 33.032c106.273 5.112 197.08-75.794 204.215-181.95 4.154-106.382-77.67-196.486-183.958-202.574z" fill-rule="evenodd"/></svg>'],
+    ].filter((w) => w[2]);
+    const tel = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 3.6h3.1c.5 0 .9.3 1 .8l.8 3.4c.1.4 0 .8-.3 1.1L8 10.6a13.2 13.2 0 0 0 5.4 5.4l1.7-1.8c.3-.3.7-.4 1.1-.3l3.4.8c.5.1.8.5.8 1v3.1c0 .9-.7 1.6-1.6 1.6C10.6 20.4 3.6 13.4 3.6 5.2c0-.9.7-1.6 1.6-1.6Z"/></svg>';
+    const cross = '<svg aria-hidden="true" viewBox="0 0 14 14" fill="none" stroke="currentColor"><path d="M1 1l12 12M13 1 1 13"/></svg>';
+    const root = document.createElement('aside');
+    root.className = 'cw';
+    root.setAttribute('aria-label', 'Написать или позвонить');
+    root.innerHTML = `<button class="cw__pill cw__glass" type="button" aria-expanded="false" aria-controls="cw-panel"><span>Написать или позвонить</span></button>
+      <div class="cw__panel cw__glass" id="cw-panel" inert>
+        <div class="cw__view cw__view--ways">
+          <div class="cw__bar"><p>Написать или позвонить</p><button class="cw__i" type="button" data-cw="close" aria-label="Закрыть">${cross}</button></div>
+          <div class="cw__ways">${ways.map(([id, name, href, icon]) => `<a class="cw__w" href="${href}" target="_blank" rel="noopener" data-analytics="contact-${id}" data-analytics-placement="contact_widget">${icon}<span>${name}</span></a>`).join('')}</div>
+          <button class="cw__b cw__call" type="button" data-cw="form"><i></i>${tel}<span>Позвонить</span></button>
+        </div>
+        <form class="cw__view cw__view--form" action="/api/meeting-request" method="post" novalidate inert>
+          <div class="cw__bar"><button class="cw__i cw__i--back" type="button" data-cw="back" aria-label="Назад"><svg aria-hidden="true" viewBox="0 0 18 14" fill="none" stroke="currentColor"><path d="M7 1 1 7l6 6M1 7h17"/></svg></button><button class="cw__i" type="button" data-cw="close" aria-label="Закрыть">${cross}</button></div>
+          <label class="cw__fld"><input class="ym-disable-keys mf-excluded" type="tel" name="phone" placeholder=" " autocomplete="tel" inputmode="tel" required><span>Телефон</span></label>
+          <label class="cw__ok"><input class="ym-disable-keys mf-excluded" type="checkbox" name="consent"><i><svg aria-hidden="true" viewBox="0 0 12 10"><path d="M1 5l3.500 3.500L11 1" fill="none" stroke="currentColor"/></svg></i><span>Даю <a href="/legal/consent-booking.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю <a href="/legal/privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a></span></label>
+          <p class="cw__err" role="alert"></p>
+          <button class="cw__b cw__send" type="submit"><i></i><span>Отправить заявку</span></button>
+        </form>
+        <div class="cw__view cw__view--done" role="status" tabindex="-1" inert>
+          <div class="cw__bar"><span></span><button class="cw__i" type="button" data-cw="close" aria-label="Закрыть">${cross}</button></div>
+          <p class="cw__ty">Спасибо! Ваша заявка принята.</p><p class="cw__sub">Мы свяжемся с вами.</p>
+        </div>
+      </div>`;
+    document.body.append(root);
+
+    const pill = $('.cw__pill', root);
+    const panel = $('.cw__panel', root);
+    const views = $$('.cw__view', root);
+    const form = $('form', root);
+    const phone = form.elements.phone;
+    const agree = form.elements.consent;
+    const err = $('.cw__err', form);
+    const send = $('.cw__send', form);
+    const sendText = $('span', send);
+    let view = 'ways';
+    let open = false;
+    let requestId = '';
+    let busy = false;
+    let opened = 0;
+    let shown = false;
+
+    /* стекло */
+    const chromium = !!(navigator.userAgentData && navigator.userAgentData.brands.some((b) => b.brand === 'Chromium'));
+    const lens = chromium;
+    const maps = [];
+    const NS = 'http://www.w3.org/2000/svg';
+    const map = (w, h, bezel) => {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      const im = g.createImageData(w, h);
+      const r = bezel + 3; // у углов линза чуть круглее самой карточки: без излома по диагонали
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const px = x + 0.5 - w / 2;
+          const py = y + 0.5 - h / 2;
+          const qx = Math.abs(px) - (w / 2 - r);
+          const qy = Math.abs(py) - (h / 2 - r);
+          let nx = 0;
+          let ny = 0;
+          let depth;
+          if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy); nx = qx / l; ny = qy / l; depth = r - l; } else if (qx > qy) { nx = 1; depth = r - qx; } else { ny = 1; depth = r - qy; }
+          const t = Math.min(1, Math.max(0, 1 - depth / bezel));
+          const m = 1 - Math.sqrt(1 - t * t); // профиль скруглённой кромки
+          // к кромке добавлено лёгкое увеличение по всей плоскости
+          const k = y * w * 4 + x * 4;
+          im.data[k] = 128 - 127 * Math.max(-1, Math.min(1, Math.sign(px) * nx * m * 0.86 + (px / w) * 0.26));
+          im.data[k + 1] = 128 - 127 * Math.max(-1, Math.min(1, Math.sign(py) * ny * m * 0.86 + (py / h) * 0.26));
+          im.data[k + 2] = 128;
+          im.data[k + 3] = 255;
+        }
+      }
+      g.putImageData(im, 0, 0);
+      return c.toDataURL();
+    };
+    const glass = (el, id, bezel, power) => {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'cw__defs');
+      svg.setAttribute('aria-hidden', 'true');
+      // три прохода с чуть разной силой: на кромке появляется тонкая радуга, как у настоящего стекла
+      const pass = (n, row) => `<feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G" scale="0"/><feColorMatrix values="${row}" result="c${n}"/>`;
+      svg.innerHTML = `<filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="m" x="0" y="0" preserveAspectRatio="none"/>${pass(0, '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}${pass(1, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}${pass(2, '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}<feBlend in="c0" in2="c1" mode="screen" result="c3"/><feBlend in="c3" in2="c2" mode="screen"/></filter>`;
+      root.append(svg);
+      const o = { el, power, image: $('feImage', svg), moves: $$('feDisplacementMap', svg), size: 0 };
+      // карта рисуется один раз под ширину, а за высотой карточки тянется вместе с ней: без вспышки
+      o.fit = () => {
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        if (!w || !h) return;
+        o.image.setAttribute('width', w);
+        o.image.setAttribute('height', h);
+        if (o.size === w) return;
+        o.size = w;
+        o.image.setAttribute('href', map(w, h, bezel));
+        el.style.setProperty('--lens', `url(#${id})`);
+      };
+      new ResizeObserver(o.fit).observe(el);
+      o.bend = (k) => o.moves.forEach((m, i) => m.setAttribute('scale', (power * k * (1 - i * 0.07)).toFixed(1)));
+      maps.push(o);
+      o.bend(1);
+    };
+    if (lens) {
+      glass(pill, 'cw-lens-1', 18, 64);
+      glass(panel, 'cw-lens-2', 24, 88);
+      maps.forEach((o) => o.fit());
+    }
+
+    /* пока страница едет, стекло гнёт её сильнее, а блик бежит по кромке */
+    const themed = $$('[data-theme]').filter((el) => !$('[data-theme]', el));
+    const cookie = $('aside.cookie-notice');
+    let lastY = window.scrollY;
+    let speed = 0;
+    let raf = 0;
+    let dark = null;
+    const place = () => {
+      const box = pill.getBoundingClientRect();
+      const y = box.top + box.height / 2;
+      const s = themed.find((el) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+      const now = !!s && s.dataset.theme === 'dark';
+      if (now !== dark) { dark = now; root.classList.toggle('is-dark', now); }
+    };
+    const frame = () => {
+      const y = window.scrollY;
+      const v = Math.min(1, Math.abs(y - lastY) / 42);
+      lastY = y;
+      speed += (v - speed) * (v > speed ? 0.3 : 0.09);
+      if (!RM) {
+        root.style.setProperty('--turn', `${(y * 0.16) % 360}deg`);
+        if (lens) maps.forEach((o) => { if (o.el === pill ? !open : open) o.bend(1 + speed * 0.85); });
+      }
+      place();
+      if (speed > 0.004 || v) raf = requestAnimationFrame(frame);
+      else { speed = 0; raf = 0; }
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    place();
+
+    /* над уведомлением о cookie и над клавиатурой телефона */
+    const lift = () => {
+      let up = 0;
+      if (cookie && !cookie.hidden) {
+        const r = cookie.getBoundingClientRect();
+        if (r.right > window.innerWidth - pill.offsetWidth - 60) up = cookie.offsetHeight + (mobile.matches ? 0 : 12);
+      }
+      const vv = window.visualViewport;
+      if (open && vv && vv.scale < 1.05) up = Math.max(up, window.innerHeight - vv.height - vv.offsetTop);
+      root.style.setProperty('--lift', `${Math.round(up)}px`);
+    };
+    if (cookie) new MutationObserver(lift).observe(cookie, { attributes: true, attributeFilter: ['hidden'] });
+    if (window.visualViewport) { window.visualViewport.addEventListener('resize', lift); window.visualViewport.addEventListener('scroll', lift); }
+    window.addEventListener('resize', lift);
+    lift();
+
+    /* раскрытие */
+    const show = (name) => {
+      view = name;
+      root.dataset.view = name;
+      views.forEach((el) => { el.inert = !el.classList.contains(`cw__view--${name}`); });
+    };
+    const toggle = (on, back) => {
+      if (on === open) return;
+      open = on;
+      if (on) show('ways');
+      // под курсором только что была другая кнопка: подсветка и нажатия начинаются после движения или паузы
+      opened = on ? performance.now() : 0;
+      root.classList.toggle('is-fresh', on);
+      root.classList.toggle('is-open', on);
+      panel.inert = !on;
+      pill.inert = on || !shown;
+      pill.setAttribute('aria-expanded', on);
+      lift();
+      if (back) (on ? $('.cw__ways a', panel) || panel : pill).focus({ preventScroll: true });
+    };
+    pill.addEventListener('click', (e) => toggle(true, e.detail === 0));
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cw]');
+      if (!b || (e.detail > 0 && performance.now() - opened < 350)) return;
+      if (b.dataset.cw === 'close') toggle(false, e.detail === 0);
+      else {
+        show(b.dataset.cw === 'form' ? 'form' : 'ways');
+        if (view === 'form' && (e.detail === 0 || window.matchMedia('(pointer: fine)').matches)) phone.focus({ preventScroll: true });
+      }
+    });
+    panel.addEventListener('pointermove', () => { if (performance.now() - opened > 350) root.classList.remove('is-fresh'); });
+    document.addEventListener('pointerdown', (e) => { if (open && !busy && !root.contains(e.target)) toggle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) toggle(false, true); });
+
+    /* пока заполняют форму на странице, карточка не мешает */
+    document.addEventListener('focusin', (e) => { if (!root.contains(e.target)) root.classList.toggle('is-away', mobile.matches && e.target.matches('input:not([type="radio"], [type="checkbox"]), textarea, select')); });
+    document.addEventListener('focusout', () => root.classList.remove('is-away'));
+
+    /* заявка: только номер телефона */
+    maskPhone(phone, () => { form.classList.remove('is-bad-phone'); err.textContent = ''; });
+    agree.addEventListener('change', () => { form.classList.remove('is-bad-ok'); err.textContent = ''; });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const okPhone = phone.value.replace(/\D/g, '').length === 11;
+      form.classList.toggle('is-bad-phone', !okPhone);
+      form.classList.toggle('is-bad-ok', okPhone && !agree.checked);
+      phone.setAttribute('aria-invalid', !okPhone);
+      if (!okPhone || !agree.checked) {
+        err.textContent = !okPhone ? 'Проверьте номер телефона' : 'Подтвердите согласие, чтобы отправить заявку';
+        (!okPhone ? phone : agree).focus({ preventScroll: true });
+        return;
+      }
+      busy = true;
+      err.textContent = '';
+      send.disabled = true;
+      sendText.textContent = 'Отправляем…';
+      if (!requestId) requestId = crypto.randomUUID();
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestId, callback: true, phone: phone.value, contact: 'Звонок', format: 'later', page: location.pathname, consent: true, campaign: window.breter ? window.breter.campaign() : {} }),
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!res.ok || (await res.json()).ok !== true) throw new Error('request failed');
+        show('done');
+        $('.cw__view--done', root).focus({ preventScroll: true });
+        form.reset();
+        requestId = '';
+        if (window.breter) window.breter.goal('b2_meeting_request_success', { page_path: location.pathname, placement: 'contact_widget', contact: 'phone' });
+        leadGoal();
+      } catch (_) {
+        err.textContent = 'Отправку пока не удалось подтвердить. Повторите попытку.';
+      } finally {
+        busy = false;
+        send.disabled = false;
+        sendText.textContent = 'Отправить заявку';
+      }
+    });
+
+    /* на первом экране главной кнопки нет: она появляется, когда страницу начали листать, и уходит при возврате наверх */
+    const first = document.body.dataset.pageType === 'home' && $('section#top');
+    const appear = () => {
+      const on = !first || window.scrollY > first.offsetHeight * 0.35;
+      if (on === shown) return;
+      shown = on;
+      root.classList.toggle('is-in', on);
+      pill.inert = open || !on;
+    };
+    pill.inert = true;
+    window.addEventListener('scroll', appear, { passive: true });
+    window.addEventListener('resize', appear);
+    requestAnimationFrame(() => requestAnimationFrame(appear));
+  }
+
   /* ---------- Внутренние страницы: оглавление статьи и спокойное появление ---------- */
   function initInner() {
     if (HOME || !('IntersectionObserver' in window)) return;
@@ -952,6 +1223,7 @@
   initVideoBox();
   initShare();
   initForm();
+  initContact();
   initInner();
 
   /* Переход по ссылке с разделом: высота страницы окончательно известна только после расчёта закреплений */

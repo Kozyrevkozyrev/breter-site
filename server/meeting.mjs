@@ -22,8 +22,13 @@ function htmlText(value) {
 export function leadFields(data) {
   if (!data || typeof data !== 'object' || !uuid.test(data.requestId) || data.consent !== true ||
       !channels.has(data.contact) || !formats.has(data.format)) return null;
-  const name = cleanText(data.name,100), phone = cleanText(data.phone,32), note = cleanText(data.note ?? '',1000);
-  if (!name || !phone || !/^[+\d ()-]+$/.test(phone) || !/^\d{10,11}$/.test(phone.replace(/\D/g,'')) || note === null) return null;
+  // A call back from the floating contact card: the visitor leaves nothing but a phone number.
+  const callback = data.callback === true;
+  if (data.callback !== undefined && (!callback || data.contact !== 'Звонок' || data.format !== 'later' ||
+      ['name','note','pair','gift','giftAmount','visit'].some(key => data[key] != null))) return null;
+  if (data.page !== undefined && (!callback || typeof data.page !== 'string' || !/^\/(?:[a-z0-9_-]+\/)*(?:[a-z0-9_-]+\.html)?$/.test(data.page) || data.page.length > 200)) return null;
+  const name = callback ? '' : cleanText(data.name,100), phone = cleanText(data.phone,32), note = cleanText(data.note ?? '',1000);
+  if (!name && !callback || !phone || !/^[+\d ()-]+$/.test(phone) || !/^\d{10,11}$/.test(phone.replace(/\D/g,'')) || note === null) return null;
   const pair = data.pair;
   if (pair != null && (typeof pair !== 'string' || !Object.hasOwn(models,pair) && !Object.hasOwn(pairs,pair))) return null;
   // Catalogue pairs come first. The earlier codes stay valid for pages that were opened long ago.
@@ -37,9 +42,10 @@ export function leadFields(data) {
       gift % 1000 !== 0 || pair != null || data.format !== 'later')) return null;
   const certificate = data.gift === true || gift !== undefined;
   const amount = gift && new Intl.NumberFormat('ru-RU').format(gift) + ' ₽';
-  const title = data.visit ? 'Выезд мастера' : certificate ? 'Подарочный сертификат' + (amount ? ' — ' + amount : '') : model ? sections[group] + ' — ' + model[0] + ' № ' + pair.slice(group.length+1) : pair ? categories[group] + ' — ' + pairs[pair] + ' (' + pair + ')' : 'Встреча с мастером';
-  const details = ['Сайт: bretershop.ru',certificate ? 'Номинал сертификата: '+(amount || 'обсудить с заказчиком') : 'Формат встречи: '+formats.get(data.format), 'Способ связи: '+data.contact,
+  const title = callback ? 'Обратный звонок' : data.visit ? 'Выезд мастера' : certificate ? 'Подарочный сертификат' + (amount ? ' — ' + amount : '') : model ? sections[group] + ' — ' + model[0] + ' № ' + pair.slice(group.length+1) : pair ? categories[group] + ' — ' + pairs[pair] + ' (' + pair + ')' : 'Встреча с мастером';
+  const details = ['Сайт: bretershop.ru',callback ? 'Посетитель оставил только номер телефона' : certificate ? 'Номинал сертификата: '+(amount || 'обсудить с заказчиком') : 'Формат встречи: '+formats.get(data.format), 'Способ связи: '+data.contact,
     'Не звонить: '+(data.contact === 'Звонок' ? 'нет' : 'да')];
+  if (callback && data.page) details.push('Страница: https://bretershop.ru'+data.page);
   if (certificate) details.push('Страница: https://bretershop.ru/gift/');
   if (data.visit) details.push('Страница: https://bretershop.ru/vyezd-mastera/');
   if (model) {
@@ -52,7 +58,7 @@ export function leadFields(data) {
   }
   if (note) details.push('Комментарий: '+htmlText(note));
   details.push('Получено согласие на обработку персональных данных: https://bretershop.ru/legal/consent-booking.html');
-  const fields = {TITLE:'Бретёр — '+title, NAME:name, PHONE:[{VALUE:phone,VALUE_TYPE:'MOBILE'}],
+  const fields = {TITLE:'Бретёр — '+title, ...(callback ? {} : {NAME:name}), PHONE:[{VALUE:phone,VALUE_TYPE:'MOBILE'}],
     SOURCE_ID:source, ORIGINATOR_ID:originator, ORIGIN_ID:data.requestId, COMMENTS:details.join('\n')};
   for (const key of campaignFields) {
     const value = cleanText(data.campaign?.[key],200);
