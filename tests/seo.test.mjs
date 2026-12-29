@@ -99,6 +99,13 @@ test('built pages have unique metadata, valid catalogue targets, and a non-index
     assert.ok(pages.get('/catalog/'+section+'/').includes('<img src="'+base+'s'+first+'.webp"'),id);
     assert.ok(read('llms.txt').includes(']('+origin+path+')'),id);
   }
+  // Browsers keep styles and scripts by their version: the version must follow the contents on every page.
+  const stamps = new Map();
+  for (const [path,html] of pages) for (const [,file,stamp] of html.matchAll(/\/assets\/breter\/([a-z0-9.-]+\.(?:css|js))\?v=([0-9a-f]{10})"/g)) {
+    if (!stamps.has(file)) stamps.set(file,createHash('sha256').update(readFileSync(join(root,'assets/breter',file),'utf8').replaceAll('\r\n','\n')).digest('hex').slice(0,10));
+    assert.equal(stamp,stamps.get(file),path+' '+file);
+  }
+  assert.ok(stamps.has('menu.css') && stamps.has('main.js'));
   // No page may lead to a missing page, photograph, script or place on a page.
   const files = new Map();
   for (const [path,html] of pages) {
