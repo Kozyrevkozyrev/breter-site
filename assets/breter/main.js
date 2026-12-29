@@ -154,7 +154,7 @@
       const c = s === hero ? '#14212c' : s.classList.contains('foot') ? '#0b0a0a' : s.dataset.theme === 'dark' ? '#171616' : '#ffffff';
       if (c === edge) return;
       edge = c;
-      d.style.setProperty('--edge', c);
+      document.body.style.backgroundColor = c; // не переменной на html: иначе браузер пересчитывает стили всей страницы
       if (meta) meta.content = c;
     };
 
@@ -392,12 +392,20 @@
     const middle = () => { nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2; };
     if (here) { middle(); document.fonts?.ready.then(middle); }
 
+    // карточки идут на всю ширину экрана: там, где снимка в 640 точек мало, берём его же крупнее
+    const wide = Math.max(0, ...$$('.cg').map((g) => g.firstElementChild?.offsetWidth || 0));
+    const crisp = (im, src) => {
+      if (wide * devicePixelRatio > 700) { im.sizes = wide + 'px'; im.srcset = `${src} 640w, ${src.replace(/\/s([^/]+)$/, '/$1')} 1200w`; }
+      return im;
+    };
+    $$('.cg__p img').forEach((im) => crisp(im, im.getAttribute('src')));
+
     $$('[data-second]').forEach((fig) => {
       fig.closest('a').addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse' || fig.children.length > 1) return;
         const im = new Image(640, 480);
         im.alt = '';
-        im.src = fig.dataset.second;
+        crisp(im, fig.dataset.second).src = fig.dataset.second;
         fig.append(im);
         im.decode().then(() => fig.classList.add('is-two')).catch(() => {});
       });
@@ -906,6 +914,255 @@
     });
   }
 
+  /* Стекло кнопки для Safari и Firefox: фон фильтром там не гнётся. Полоску страницы под кнопкой рисуем сами
+     и преломляем шейдером по той же формуле, что и в Chrome. Если не вышло, остаётся обычная дымка из CSS */
+  function liquidGlass(pill, wake) {
+    const calm = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+    const view = document.createElement('canvas');
+    const gl = !calm && view.getContext('webgl', { alpha: false, antialias: false });
+    const page = document.createElement('canvas');
+    const ctx = page.getContext('2d', { alpha: false });
+    if (!gl || !ctx) return null;
+    const PAD = 14;
+    const root = pill.parentElement;
+
+    const vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    const fs = `precision highp float;
+      uniform sampler2D t; uniform vec2 s; uniform float q, pad, power, tone;
+      vec3 at(vec2 p){ return texture2D(t,(p+s*.5+pad)/(s+2.*pad)).rgb; }
+      void main(){
+        vec2 p=vec2(gl_FragCoord.x/q,s.y-gl_FragCoord.y/q)-s*.5;
+        vec2 a=abs(p)-(s*.5-21.), n=vec2(0.); float d;
+        if(a.x>0.&&a.y>0.){ float l=length(a); n=a/l; d=21.-l; } else if(a.x>a.y){ n.x=1.; d=21.-a.x; } else { n.y=1.; d=21.-a.y; }
+        float k=clamp(1.-d/18.,0.,1.), m=1.-sqrt(max(0.,1.-k*k));
+        vec2 o=clamp(sign(p)*n*m*.86+p/s*.26,-1.,1.)*-.5*power;
+        vec3 c=vec3(0.); float sum=0.;
+        for(int i=0;i<26;i++){
+          float f=float(i)+.5, r=sqrt(f/26.), w=exp(-2.*r*r);
+          vec2 g=vec2(cos(f*2.39996),sin(f*2.39996))*r*9.;
+          c+=w*vec3(at(p+o+g).r,at(p+o*.93+g).g,at(p+o*.86+g).b); sum+=w;
+        }
+        c/=sum;
+        c=mix(vec3(dot(c,vec3(.213,.715,.072))),c,1.7)*mix(1.06,.78,tone);
+        gl_FragColor=vec4(mix(clamp(c,0.,1.),mix(vec3(1.),vec3(.09,.086,.086),tone),mix(.56,.48,tone)),1.);
+      }`;
+    const prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, src]) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      gl.attachShader(prog, sh);
+    });
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const spot = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(spot);
+    gl.vertexAttribPointer(spot, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
+      .forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+    const u = {};
+    ['s', 'q', 'pad', 'power', 'tone'].forEach((n) => { u[n] = gl.getUniformLocation(prog, n); });
+
+    /* что есть на странице: фоны, рамки, снимки, видео и строки. Обходим понемногу, пока браузер свободен */
+    let items = [];
+    let job = null;
+    const seen = (c) => !/transparent|, 0\)|\/ 0\)/.test(c);
+    function* walk(el, clips, fades) {
+      if (/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|svg|IFRAME|DIALOG)$/.test(el.tagName) || el.hidden) return;
+      yield;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none') return;
+      const media = el.tagName === 'IMG' || el.tagName === 'VIDEO';
+      if (media || cs.opacity !== '1' || el.matches('[data-r], [data-intro], [data-sign]')) fades = fades.concat(cs);
+      const add = (o) => {
+        const r = el.getBoundingClientRect();
+        items.push(Object.assign(o, { el, cs, clips, fades, top: r.top + window.scrollY, end: r.bottom + window.scrollY }));
+      };
+      const line = ['Top', 'Right', 'Bottom', 'Left'].map((k) => (cs[`border${k}Style`] === 'none' ? 0 : parseFloat(cs[`border${k}Width`])));
+      if (seen(cs.backgroundColor) || (line.some(Boolean) && seen(cs.borderBottomColor))) add({ box: line });
+      if (media) { add({ media: el.tagName }); return; }
+      if (/hidden|clip/.test(cs.overflowX) || el.dataset.img !== undefined) clips = clips.concat([[el, el.dataset.img !== undefined && cs]]);
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3 && n.data.trim()) add({ text: n });
+        else if (n.nodeType === 1) yield* walk(n, clips, fades);
+      }
+    }
+    const pump = () => {
+      const t = performance.now();
+      while (performance.now() - t < 4) if (job.next().done) { job = null; swept = 0; wake(); return; }
+      setTimeout(pump, 24);
+    };
+    const survey = () => {
+      const idle = !job;
+      items = [];
+      job = (function* all() { for (const el of $$('main, .foot')) yield* walk(el, [], []); })();
+      if (idle) pump();
+    };
+    if (document.readyState === 'complete') setTimeout(survey, 500);
+    else window.addEventListener('load', () => setTimeout(survey, 900));
+    let wide = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth !== wide) { wide = window.innerWidth; if (items.length) survey(); } });
+    // раскрытые ответы и карточки сдвигают страницу: места пересчитываем
+    document.addEventListener('click', () => setTimeout(() => items.forEach((o) => { const r = o.el.getBoundingClientRect(); o.top = r.top + window.scrollY; o.end = r.bottom + window.scrollY; swept = 0; }), 900));
+
+    const lines = (o, r) => {
+      const range = document.createRange();
+      const up = o.cs.textTransform === 'uppercase';
+      o.lines = [];
+      for (const m of o.text.data.matchAll(/\S+/g)) {
+        range.setStart(o.text, m.index);
+        range.setEnd(o.text, m.index + m[0].length);
+        const w = range.getBoundingClientRect();
+        if (!w.width) continue;
+        const last = o.lines[o.lines.length - 1];
+        const word = up ? m[0].toUpperCase() : m[0];
+        if (last && Math.abs(last.y - (w.top - r.top)) < 3) { last.t += ` ${word}`; last.w = w.right - r.left - last.x; } else o.lines.push({ t: word, x: w.left - r.left, y: w.top - r.top, w: w.width });
+      }
+      o.font = `${o.cs.fontStyle} ${o.cs.fontWeight} ${o.cs.fontSize} ${o.cs.fontFamily}`;
+      const ink = o.cs.webkitTextFillColor || o.cs.color;
+      o.ink = seen(ink) ? ink : '#caab80';
+    };
+    // уменьшенная копия снимка. Файл уже в памяти браузера, распаковка идёт в стороне от прокрутки, по одному снимку
+    let queue = Promise.resolve();
+    const copy = (o, src) => {
+      if (o.src === src || !src || !window.createImageBitmap) return;
+      o.src = src;
+      queue = queue.then(() => fetch(src)).then((r) => r.blob())
+        .then((b) => createImageBitmap(b, { resizeWidth: Math.max(40, Math.round(o.el.offsetWidth * 0.6)) }))
+        .then((b) => { if (o.src === src) { o.pic = b; o.w = b.width; o.h = b.height; wake(); } })
+        .catch(() => {});
+    };
+    const ready = (o) => {
+      const el = o.el;
+      if (o.media === 'IMG') { if (el.complete && el.naturalWidth) copy(o, el.currentSrc); return o.pic; }
+      if (el.readyState >= 2 && (!el.paused || el.currentTime > 0)) { o.w = el.videoWidth; o.h = el.videoHeight; return el; }
+      copy(o, el.poster);
+      return o.pic;
+    };
+
+    let on = true;
+    let shown = false;
+    let q = 1;
+    let w = 0;
+    let h = 0;
+    let tone = -1;
+    let last = 0;
+    let moved = 0;
+    let film = false;
+    let swept = 0;
+    let at = 0;
+    view.className = 'cw__lens';
+    view.addEventListener('webglcontextlost', () => { on = false; root.classList.remove('has-lens'); });
+
+    const scene = (X, Y, W, H) => {
+      const from = window.scrollY + Y - window.innerHeight * 1.3;
+      const to = window.scrollY + Y + H + window.innerHeight * 1.3;
+      // широкий обход раз в несколько кадров, между ними меряем только то, что рядом с кнопкой
+      const all = performance.now() - swept > 300 || Math.abs(window.scrollY - at) > window.innerHeight * 0.3;
+      if (all) { swept = performance.now(); at = window.scrollY; }
+      const by = window.innerHeight * 0.6;
+      film = false;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, page.width, page.height);
+      ctx.setTransform(page.width / W, 0, 0, page.height / H, 0, 0);
+      ctx.textBaseline = 'alphabetic';
+      for (const o of items) {
+        if (all) o.near = o.end >= from && o.top <= to;
+        if (!o.near) continue;
+        const pic = o.media && ready(o);
+        const r = o.el.getBoundingClientRect();
+        if (all) o.near = r.bottom > Y - by && r.top < Y + H + by;
+        if (r.bottom <= Y || r.top >= Y + H || r.right <= X || r.left >= X + W || !r.width) continue;
+        let a = 1;
+        for (const f of o.fades) a *= +f.opacity;
+        if (a < 0.02) continue;
+        let x0 = X; let y0 = Y; let x1 = X + W; let y1 = Y + H;
+        for (const [c, cut] of o.clips) {
+          const b = c.getBoundingClientRect();
+          const i = cut && /^inset\(([^)]+)\)/.exec(cut.clipPath);
+          const p = i ? i[1].split(/\s+/).map((v) => parseFloat(v) / 100) : [0];
+          const [t, e = t, m = t, l = e] = p;
+          x0 = Math.max(x0, b.left + b.width * l); x1 = Math.min(x1, b.right - b.width * e);
+          y0 = Math.max(y0, b.top + b.height * t); y1 = Math.min(y1, b.bottom - b.height * m);
+        }
+        if (o.media) { x0 = Math.max(x0, r.left); x1 = Math.min(x1, r.right); y0 = Math.max(y0, r.top); y1 = Math.min(y1, r.bottom); }
+        if (x1 <= x0 || y1 <= y0) continue;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x0 - X, y0 - Y, x1 - x0, y1 - y0);
+        ctx.clip();
+        ctx.translate(r.left - X, r.top - Y);
+        ctx.globalAlpha = a;
+        if (o.box) {
+          if (seen(o.cs.backgroundColor)) { ctx.fillStyle = o.cs.backgroundColor; ctx.fillRect(0, 0, r.width, r.height); }
+          const [t, e, m, l] = o.box;
+          ctx.fillStyle = o.cs.borderBottomColor;
+          if (t) ctx.fillRect(0, 0, r.width, t);
+          if (m) ctx.fillRect(0, r.height - m, r.width, m);
+          if (l) ctx.fillRect(0, 0, l, r.height);
+          if (e) ctx.fillRect(r.width - e, 0, e, r.height);
+        } else if (o.text) {
+          if (!o.lines) lines(o, r);
+          ctx.font = o.font;
+          ctx.fillStyle = o.ink;
+          for (const s of o.lines) {
+            if (r.top + s.y > Y + H || r.top + s.y + 120 < Y) continue;
+            const g = ctx.measureText(s.t);
+            ctx.save();
+            ctx.translate(s.x, s.y + (g.fontBoundingBoxAscent || 0));
+            if (g.width) ctx.scale(s.w / g.width, 1);
+            ctx.fillText(s.t, 0, 0);
+            ctx.restore();
+          }
+        } else if (pic) {
+          if (pic === o.el && o.media === 'VIDEO') film = !o.el.paused;
+          const fit = o.cs.objectFit;
+          let dw = r.width; let dh = r.height;
+          if (fit === 'cover' || fit === 'contain') { const k = Math[fit === 'cover' ? 'max' : 'min'](r.width / o.w, r.height / o.h); dw = o.w * k; dh = o.h * k; }
+          const [px, py] = o.cs.objectPosition.split(' ').map((v) => (/%/.test(v) ? parseFloat(v) / 100 : 0.5));
+          try { ctx.drawImage(pic, (r.width - dw) * px, (r.height - dh) * py, dw, dh); } catch (e) { o.pic = null; }
+        }
+        ctx.restore();
+      }
+    };
+
+    return {
+      draw(now, speed, dark) {
+        if (!on) return false;
+        const to = dark ? 1 : 0;
+        if (speed > 0) moved = now;
+        const live = now - moved < 2600 || (tone >= 0 && Math.abs(to - tone) > 0.01);
+        if (!live && film && now - last < 32) return true; // под кнопкой идёт видео: половины кадров достаточно
+        tone = tone < 0 ? to : tone + (to - tone) * Math.min(1, Math.min(64, now - last) / 130);
+        last = now;
+        const b = pill.getBoundingClientRect();
+        const W = pill.offsetWidth;
+        const H = pill.offsetHeight;
+        if (W !== w || H !== h) {
+          w = W; h = H;
+          q = Math.min(2, window.devicePixelRatio || 1);
+          view.width = Math.round(w * q); view.height = Math.round(h * q);
+          page.width = Math.ceil((w + PAD * 2) / 3); page.height = Math.ceil((h + PAD * 2) / 3); // втрое мельче: размытие ровнее, а рисовать легче
+          gl.viewport(0, 0, view.width, view.height);
+          gl.uniform2f(u.s, w, h); gl.uniform1f(u.q, q); gl.uniform1f(u.pad, PAD);
+        }
+        scene(b.left - PAD, b.top - PAD, w + PAD * 2, h + PAD * 2);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page);
+        gl.uniform1f(u.power, 64 * (1 + speed * 0.85));
+        gl.uniform1f(u.tone, tone);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!shown && items.length) { shown = true; pill.prepend(view); root.classList.add('has-lens'); }
+        return live || film;
+      },
+    };
+  }
+
   /* ---------- «Написать или позвонить»: стеклянная карточка у нижнего края ----------
      Стекло преломляет страницу под собой: карта линзы рисуется под точный размер карточки.
      Где браузер так не умеет (Safari, Firefox), остаётся матовое стекло с тем же бликом. */
@@ -921,8 +1178,8 @@
     const root = document.createElement('aside');
     root.className = 'cw';
     root.setAttribute('aria-label', 'Написать или позвонить');
-    root.innerHTML = `<button class="cw__pill cw__glass" type="button" aria-expanded="false" aria-controls="cw-panel"><span>Написать или позвонить</span></button>
-      <div class="cw__panel cw__glass" id="cw-panel" inert>
+    root.innerHTML = `<button class="cw__pill cw__glass" type="button" aria-expanded="false" aria-controls="cw-panel"><i class="cw__rim"></i><span>Написать или позвонить</span></button>
+      <div class="cw__panel cw__glass" id="cw-panel" inert><i class="cw__rim"></i>
         <div class="cw__view cw__view--ways">
           <div class="cw__bar"><p>Написать или позвонить</p><button class="cw__i" type="button" data-cw="close" aria-label="Закрыть">${cross}</button></div>
           <div class="cw__ways">${ways.map(([id, name, href, icon]) => `<a class="cw__w" href="${href}" target="_blank" rel="noopener" data-analytics="contact-${id}" data-analytics-placement="contact_widget">${icon}<span>${name}</span></a>`).join('')}</div>
@@ -1024,53 +1281,76 @@
       maps.forEach((o) => o.fit());
     }
 
-    /* пока страница едет, стекло гнёт её сильнее, а блик бежит по кромке */
+    const liquid = !lens && !RM ? liquidGlass(pill, () => kick()) : null;
+
+    /* светлая или тёмная карточка: смотрим, какой блок проходит под кнопкой */
     const themed = $$('[data-theme]').filter((el) => !$('[data-theme]', el));
     const cookie = $('aside.cookie-notice');
-    let lastY = window.scrollY;
+    let dark = false;
+    let under = null;
+    let line = -1;
+    const watch = () => {
+      const at = Math.round(window.innerHeight - parseFloat(getComputedStyle(root).bottom) - pill.offsetHeight / 2);
+      if (at === line || !('IntersectionObserver' in window)) return;
+      line = at;
+      if (under) under.disconnect();
+      under = new IntersectionObserver((es) => {
+        const on = es.filter((e) => e.isIntersecting).pop();
+        if (!on) return;
+        dark = on.target.dataset.theme === 'dark';
+        root.classList.toggle('is-dark', dark);
+        kick();
+      }, { rootMargin: `${-at}px 0px ${at + 1 - window.innerHeight}px 0px` });
+      themed.forEach((el) => under.observe(el));
+    };
+
+    /* пока страница едет, стекло гнёт её сильнее, а блик бежит по кромке.
+       Стили меняются только у самого блика и линзы: остальная страница не пересчитывается */
+    const rims = [$('.cw__rim', pill), $('.cw__rim', panel)];
+    let y = window.scrollY;
+    let lastY = y;
     let speed = 0;
     let raf = 0;
-    let dark = null;
-    const place = () => {
-      const box = pill.getBoundingClientRect();
-      const y = box.top + box.height / 2;
-      const s = themed.find((el) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
-      const now = !!s && s.dataset.theme === 'dark';
-      if (now !== dark) { dark = now; root.classList.toggle('is-dark', now); }
-    };
-    const frame = () => {
-      const y = window.scrollY;
+    const frame = (now) => {
+      raf = 0;
       const v = Math.min(1, Math.abs(y - lastY) / 42);
       lastY = y;
       speed += (v - speed) * (v > speed ? 0.3 : 0.09);
-      if (!RM) {
-        root.style.setProperty('--turn', `${(y * 0.16) % 360}deg`);
-        if (lens) maps.forEach((o) => { if (o.el === pill ? !open : open) o.bend(1 + speed * 0.85); });
+      if (speed < 0.004 && !v) speed = 0;
+      let more = speed > 0;
+      if (!RM && (shown || open)) {
+        rims[open ? 1 : 0].style.setProperty('--turn', `${(y * 0.16) % 360}deg`);
+        if (lens) maps[open ? 1 : 0].bend(1 + speed * 0.85);
+        else if (liquid && !open && liquid.draw(now, speed, dark)) more = true;
       }
-      place();
-      if (speed > 0.004 || v) raf = requestAnimationFrame(frame);
-      else { speed = 0; raf = 0; }
+      if (more) kick();
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('scroll', () => { y = window.scrollY; kick(); }, { passive: true });
     window.addEventListener('resize', kick);
-    place();
 
     /* над уведомлением о cookie и над клавиатурой телефона */
+    let settle = 0;
     const lift = () => {
       let up = 0;
       if (cookie && !cookie.hidden) {
         const r = cookie.getBoundingClientRect();
-        if (r.right > window.innerWidth - pill.offsetWidth - 60) up = cookie.offsetHeight + (mobile.matches ? 0 : 12);
+        const half = panel.offsetWidth / 2 + 12;
+        const mid = window.innerWidth / 2;
+        if (r.left < mid + half && r.right > mid - half) up = cookie.offsetHeight + (mobile.matches ? 0 : 12);
       }
       const vv = window.visualViewport;
       if (open && vv && vv.scale < 1.05) up = Math.max(up, window.innerHeight - vv.height - vv.offsetTop);
-      root.style.setProperty('--lift', `${Math.round(up)}px`);
+      const to = `${Math.round(up)}px`;
+      if (root.style.getPropertyValue('--lift') !== to) root.style.setProperty('--lift', to);
+      clearTimeout(settle);
+      settle = setTimeout(watch, 700); // отступ меняется плавно: линию под кнопкой меряем, когда она встала
     };
     if (cookie) new MutationObserver(lift).observe(cookie, { attributes: true, attributeFilter: ['hidden'] });
     if (window.visualViewport) { window.visualViewport.addEventListener('resize', lift); window.visualViewport.addEventListener('scroll', lift); }
     window.addEventListener('resize', lift);
     lift();
+    watch();
 
     /* раскрытие */
     const show = (name) => {
@@ -1155,16 +1435,18 @@
 
     /* на первом экране главной кнопки нет: она появляется, когда страницу начали листать, и уходит при возврате наверх */
     const first = document.body.dataset.pageType === 'home' && $('section#top');
+    let from = first ? first.offsetHeight * 0.35 : 0;
     const appear = () => {
-      const on = !first || window.scrollY > first.offsetHeight * 0.35;
+      const on = !first || window.scrollY > from;
       if (on === shown) return;
       shown = on;
       root.classList.toggle('is-in', on);
+      kick();
       pill.inert = open || !on;
     };
     pill.inert = true;
     window.addEventListener('scroll', appear, { passive: true });
-    window.addEventListener('resize', appear);
+    window.addEventListener('resize', () => { if (first) from = first.offsetHeight * 0.35; appear(); });
     requestAnimationFrame(() => requestAnimationFrame(appear));
   }
 
