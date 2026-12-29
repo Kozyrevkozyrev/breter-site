@@ -8,7 +8,7 @@ import {createServer} from 'node:net';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {leadFields,meetingServer} from '../server/meeting.mjs';
+import {leadFields,meetingServer,boardLead,boardClient} from '../server/meeting.mjs';
 import {pairs} from '../assets/pairs.mjs';
 import {models,sections} from '../assets/models.mjs';
 
@@ -155,4 +155,48 @@ test('a call back needs only a phone number and consent',()=>{
   // The ordinary form still asks for a name.
   assert.equal(leadFields(sample({name:''})),null);
   assert.equal(leadFields(sample({page:'/'})),null);
+});
+
+test('the board gets the same request in its own words',()=>{
+  const id=Object.keys(models)[0], group=id.split('-')[0], number=id.slice(group.length+1), session='a'.repeat(24);
+  const lead=boardLead(sample({pair:id,session,campaign:{utm_source:'yandex'}}));
+  assert.deepEqual([lead.kind,lead.pair,lead.format,lead.visit,lead.campaign.utm_source],
+    ['pair',{name:models[id][0],material:models[id][1],path:'/catalog/'+group+'/'+number+'/'},'В сервисе',session,'yandex']);
+  assert.ok(leadFields(sample({pair:id,session})),'the visit number does not disturb the ordinary request');
+  assert.equal(boardLead(sample({pair:null})).kind,'meet');
+  assert.deepEqual([boardLead(sample({pair:null,format:'home',visit:true})).kind,boardLead(sample({pair:null,format:'later',gift:true})).kind],['visit','gift']);
+  const call=boardLead({requestId:randomUUID(),callback:true,phone:'+7 000 000-00-00',contact:'Звонок',format:'later',page:'/gift/',consent:true,session:'<script>'});
+  assert.deepEqual([call.kind,call.name,call.page,call.format,call.visit],['call','','/gift/',undefined,undefined]);
+});
+test('Webvisor is reached only inside the server and only with a proper key',()=>{
+  const key='k'.repeat(40), log=console.error;
+  console.error=()=>{};
+  try{
+    assert.equal(boardClient(undefined,undefined),null);
+    for(const [url,k] of [['http://127.0.0.1:3000/api/intake',undefined],['http://127.0.0.1:3000/api/intake','short'],['https://example.org/api/intake',key],['http://127.0.0.1.example.org:80/api/intake',key],[undefined,key]]) assert.equal(boardClient(url,k),null);
+  }finally{console.error=log;}
+  assert.equal(typeof boardClient('http://127.0.0.1:3000/api/intake',key),'function');
+});
+test('one confirmed copy is enough, and the board learns what Bitrix24 answered',async t=>{
+  let crmUp=true, boardUp=true, seen=[];
+  const crm=async method=>{if(!crmUp)throw Error('down');return method==='crm.lead.list'?[]:42;};
+  const board=async(path,body)=>{if(!boardUp)throw Error('down');seen.push([path,body]);};
+  const server=meetingServer(crm,board,[60,60]);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const post=async()=>(await fetch('http://127.0.0.1:'+server.address().port+'/api/meeting-request',{method:'POST',
+    headers:{Origin:'https://bretershop.ru','Content-Type':'application/json'},body:JSON.stringify(sample())})).status;
+  const take=async n=>{for(let i=0;i<100&&seen.length<n;i++)await new Promise(resolve=>setTimeout(resolve,10));return seen.splice(0).map(([path,b])=>path+(path==='/bitrix'?' '+b.ok:''));};
+  assert.equal(await post(),201);
+  assert.deepEqual(await take(2),['/lead','/bitrix true']);
+  crmUp=false;
+  assert.equal(await post(),201);
+  assert.deepEqual(await take(2),['/lead','/bitrix false']);
+  crmUp=true;boardUp=false;
+  assert.equal(await post(),201);
+  assert.deepEqual(seen,[]);
+  boardUp=true;
+  assert.deepEqual(await take(2),['/lead','/bitrix true'],'the board catches up after a restart');
+  crmUp=boardUp=false;
+  assert.equal(await post(),502);
 });

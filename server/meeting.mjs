@@ -67,6 +67,35 @@ export function leadFields(data) {
   return fields;
 }
 
+// The same request for our own board in Webvisor. It is built after leadFields has accepted the data.
+export function boardLead(data) {
+  const [group] = data.pair?.split('-') ?? [];
+  const model = data.pair && Object.hasOwn(models,data.pair) ? models[data.pair] : null;
+  const pair = model ? {name:model[0], material:model[1], path:'/catalog/'+group+'/'+data.pair.slice(group.length+1)+'/'}
+    : data.pair ? {name:pairs[data.pair], path:'/catalog/'+(group === 'slipon' ? 'loafers' : group)+'/'} : undefined;
+  const certificate = data.gift === true || data.giftAmount !== undefined;
+  return {requestId:data.requestId, consent:true, name:data.name ?? '', phone:data.phone, contact:data.contact,
+    kind:data.callback ? 'call' : data.visit ? 'visit' : certificate ? 'gift' : pair ? 'pair' : 'meet',
+    format:data.callback || certificate ? undefined : formats.get(data.format), note:data.note ?? '', pair, gift:data.giftAmount,
+    page:data.callback ? data.page : certificate ? '/gift/' : data.visit ? '/vyezd-mastera/' : undefined, campaign:data.campaign,
+    // The number of the recorded visit. The page sends it only while analytics is on.
+    visit:/^[a-f0-9]{24}$/.test(data.session) ? data.session : undefined};
+}
+// Webvisor runs on this very server, so the request never leaves it.
+export function boardClient(url, key) {
+  if (!url && !key) return null;
+  if (!/^http:\/\/127\.0\.0\.1:\d+\/api\/intake$/.test(url) || !/^[\w-]{32,}$/.test(key)) {
+    console.error('Webvisor settings are not valid, requests go to Bitrix24 only');
+    return null;
+  }
+  return async (path, body) => {
+    const res = await fetch(url+path, {method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+      body:JSON.stringify(body),signal:AbortSignal.timeout(4000)});
+    await res.arrayBuffer();
+    if (!res.ok) throw Error('Webvisor answered '+res.status);
+  };
+}
+
 function crmClient(raw) {
   if (typeof raw !== 'string' || !/^https:\/\/breter\.bitrix24\.ru\/rest\/\d+\/[A-Za-z0-9_-]+\/$/.test(raw)) {
     throw Error('Invalid Bitrix24 server configuration');
@@ -80,9 +109,28 @@ function crmClient(raw) {
   };
 }
 
-export function meetingServer(crm) {
+const pause = ms => new Promise(resolve => setTimeout(resolve,ms).unref());
+export function meetingServer(crm, board = null, retries = [5000,30000,120000,600000]) {
   const pending = new Map();
-  async function submit(fields) {
+  // The request goes to Bitrix24 and to our board at once. One confirmed copy is enough: the visitor must not send it again.
+  async function submit(fields, data) {
+    if (!board) return submitCrm(fields);
+    const lead = boardLead(data);
+    const [sent, saved] = await Promise.all([submitCrm(fields).then(()=>true,()=>false), board('/lead',lead).then(()=>true,()=>false)]);
+    if (!sent && !saved) throw Error('Nobody confirmed the request');
+    finish(lead, sent, saved).catch(()=>{});
+  }
+  // Webvisor may be restarting for an update: try a few more times, then tell it what Bitrix24 answered.
+  async function finish(lead, sent, saved) {
+    for (const ms of saved ? [] : retries) {
+      await pause(ms);
+      saved = await board('/lead',lead).then(()=>true,()=>false);
+      if (saved) break;
+    }
+    if (saved) await board('/bitrix',{requestId:lead.requestId,ok:sent});
+    else console.error('A request is missing in Webvisor, look for it in Bitrix24');
+  }
+  async function submitCrm(fields) {
     const matches = await crm('crm.lead.list',{filter:{'=ORIGINATOR_ID':originator,'=ORIGIN_ID':fields.ORIGIN_ID},
       select:['ID','ORIGINATOR_ID','ORIGIN_ID']});
     if (!Array.isArray(matches)) throw Error('CRM lookup failed');
@@ -115,12 +163,13 @@ export function meetingServer(crm) {
     const fields=leadFields(data);
     if(!fields) return reply(422);
     const key=fields.ORIGIN_ID;
-    if (!pending.has(key)) pending.set(key,submit(fields).finally(()=>pending.delete(key)));
+    if (!pending.has(key)) pending.set(key,submit(fields,data).finally(()=>pending.delete(key)));
     try {await pending.get(key);reply(201);}
     catch {reply(502);}
   });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  meetingServer(crmClient(process.env.BITRIX24_WEBHOOK_URL)).listen(Number(process.env.PORT || 4175),'127.0.0.1');
+  meetingServer(crmClient(process.env.BITRIX24_WEBHOOK_URL),
+    boardClient(process.env.WEBVISOR_LEADS_URL,process.env.WEBVISOR_LEADS_KEY)).listen(Number(process.env.PORT || 4175),'127.0.0.1');
 }
