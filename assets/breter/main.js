@@ -392,6 +392,100 @@
     const middle = () => { nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2; };
     if (here) { middle(); document.fonts?.ready.then(middle); }
 
+    // рекомендуемые модели ходят по кругу: пары, ушедшие далеко за один край, переставляются к другому
+    $$('[data-strip]').forEach((box) => {
+      const row = $('.cg', box);
+      const cards = [...row.children];
+      if (cards.length < 4) return;
+      // в небольшом разделе круг повторяется, чтобы пар хватало на обе стороны
+      while (row.children.length < 24) {
+        cards.forEach((c) => {
+          const twin = c.cloneNode(true);
+          twin.setAttribute('aria-hidden', 'true');
+          $('a', twin).tabIndex = -1;
+          row.append(twin);
+        });
+      }
+      const n = () => Number(getComputedStyle(box).getPropertyValue('--n'));
+      const x = (c) => c.getBoundingClientRect().left - row.getBoundingClientRect().left;
+      const step = () => x(row.children[1]) - x(row.children[0]);
+      // отступ слева, при котором целые пары стоят ровно посередине
+      const pad = () => (row.clientWidth - n() * step() + step() - cards[0].getBoundingClientRect().width) / 2;
+      const spare = () => Math.floor((row.children.length - n()) / 2);
+      const place = (c) => { row.scrollLeft += x(c) - pad(); };
+      const lead = () => row.children[Math.min(row.children.length - 1, Math.max(0, Math.round((pad() - x(row.children[0])) / step())))];
+      // по обе стороны от пары становится поровну, сама она с места не сдвигается
+      const centre = (c) => {
+        const was = x(c);
+        const all = [...row.children];
+        const extra = all.indexOf(c) - spare();
+        if (extra > 0) row.append(...all.slice(0, extra));
+        if (extra < 0) row.prepend(...all.slice(extra));
+        row.scrollLeft += x(c) - was;
+      };
+      // соседние снимки загружены заранее: листается без пустых мест
+      const load = () => [...row.children].forEach((c) => { if (Math.abs(x(c)) < row.clientWidth * 2.5) $('img', c).loading = 'eager'; });
+
+      // если пар с одной из сторон осталось мало, круг переставляется, на экране ничего не сдвигается
+      const even = (margin) => {
+        const c = lead();
+        const at = [...row.children].indexOf(c);
+        if (Math.min(at, row.children.length - n() - at) < margin) centre(c);
+      };
+
+      let now = cards[0];
+      let far = 0; // сколько точек ленте осталось проехать
+      let speed = 0;
+      let frame = 0;
+      let touch = false;
+      let timer;
+      const rest = () => {
+        if (touch || frame) return;
+        now = lead();
+        // с клавиатуры список проходится до конца и отпускает дальше по странице
+        if (!$('a:focus-visible', row)) even(8);
+        load();
+      };
+      const settle = () => { clearTimeout(timer); timer = setTimeout(rest, 120); };
+      const stop = () => { cancelAnimationFrame(frame); frame = 0; far = 0; speed = 0; row.style.scrollSnapType = ''; };
+      // стрелки: нажатия складываются, лента разгоняется и мягко садится на место
+      const glide = (was, ticks) => (time) => {
+        const dt = Math.min(0.05, Math.max(0, time - was) / 1000);
+        const pull = (speed + 9 * far) * dt;
+        const fade = Math.exp(-9 * dt);
+        const left = (far + pull) * fade;
+        speed = (speed - 9 * pull) * fade;
+        const from = row.scrollLeft;
+        // последние точки не доползает, а доезжает: не меньше одной за кадр
+        row.scrollLeft = from + (Math.abs(far - left) < 1 ? Math.sign(far) : far - left);
+        far -= row.scrollLeft - from;
+        if (Math.abs(far) < 1.5 && Math.abs(speed) < 90) { place(lead()); stop(); rest(); return; }
+        even(n() + 2);
+        if (ticks % 8 === 0) load();
+        frame = requestAnimationFrame(glide(time, ticks + 1));
+      };
+      $$('.cgs__go', box).forEach((b) => b.addEventListener('click', () => {
+        row.style.scrollSnapType = 'none';
+        if (!frame) far = x(lead()) - pad();
+        far += Number(b.dataset.go) * n() * step();
+        if (RM) { even(n() + 2); row.scrollLeft += far; stop(); rest(); return; }
+        if (!frame) frame = requestAnimationFrame(glide(performance.now(), 0));
+      }));
+      row.addEventListener('scroll', settle, { passive: true });
+      row.addEventListener('touchstart', () => { touch = true; stop(); }, { passive: true });
+      ['touchend', 'touchcancel'].forEach((e) => row.addEventListener(e, () => { touch = false; settle(); }, { passive: true }));
+      row.addEventListener('wheel', (e) => { if (frame && Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+      window.addEventListener('resize', () => { stop(); place(now); });
+
+      box.classList.add('is-ring');
+      centre(now);
+      place(now);
+      // плавно выезжают только пары, которые видны сразу
+      [...row.children].forEach((c, i) => { if (i < spare() - 1 || i > spare() + n()) c.removeAttribute('data-r'); });
+      const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); load(); } }, { rootMargin: '600px 0px' });
+      near.observe(box);
+    });
+
     // карточки идут на всю ширину экрана: там, где снимка в 640 точек мало, берём его же крупнее
     const wide = Math.max(0, ...$$('.cg').map((g) => g.firstElementChild?.offsetWidth || 0));
     const crisp = (im, src) => {
@@ -409,34 +503,6 @@
         fig.append(im);
         im.decode().then(() => fig.classList.add('is-two')).catch(() => {});
       });
-    });
-
-    // лента «Из нашего каталога»: стрелки листают на столько пар, сколько видно целиком
-    $$('[data-strip]').forEach((box) => {
-      const row = $('.cg', box);
-      const [back, next] = $$('.cgs__go', box);
-      const cards = [...row.children];
-      if (!cards.length) return;
-      const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : row.clientWidth);
-      const load = () => cards.forEach((c) => { if (c.offsetLeft < row.scrollLeft + row.clientWidth * 2) $('img', c).loading = 'eager'; });
-      const mark = () => {
-        const was = document.activeElement;
-        back.disabled = row.scrollLeft < 8;
-        next.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8;
-        if (was === back && back.disabled) next.focus({ preventScroll: true });
-        if (was === next && next.disabled) back.focus({ preventScroll: true });
-      };
-      [back, next].forEach((b) => b.addEventListener('click', () => {
-        const w = step();
-        row.scrollBy({ left: Number(b.dataset.go) * w * Math.max(1, Math.floor(row.clientWidth / w)), behavior: RM ? 'auto' : 'smooth' });
-      }));
-      let timer;
-      row.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(() => { mark(); load(); }, 80); }, { passive: true });
-      window.addEventListener('resize', mark);
-      mark();
-      // соседние снимки загружены заранее: листается без пустых мест
-      const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); load(); } }, { rootMargin: '600px 0px' });
-      near.observe(box);
     });
 
     $$('[data-gallery]').forEach((g) => {

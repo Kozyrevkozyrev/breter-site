@@ -426,13 +426,13 @@ def render_catalog(source, write, header, footer, home, articles, sections, mode
                + go(cls=" pg__go--back", step="-1", label="Предыдущее фото") + go(cls="", step="1", label="Следующее фото") + "</div>") if m["photos"] > 1 else ""
         around = s["pairs"]
         at = around.index(m)
-        similar = (around[at + 1:] + around[:at])[:12]
+        similar = around[at + 1:] + around[:at]
         body = (
             f'<section class="ct-w pp" data-theme="light">{crumbs(("Главная", "/"), ("Каталог", CATALOG), (s["name"], category_path(s)))}'
             f'<div class="pp__in"><div class="pg" data-gallery><div class="pg__track" tabindex="0" role="group" aria-label="Фотографии пары">{slides}</div><p class="pg__hint">Нажмите на фото, чтобы увеличить</p>{bar}<p class="pg__c">{RIGHTS.replace(" ", "&nbsp;")}{"" if m.get("render") else ". " + typeset(SHOTS)}</p></div>'
             f'<div class="pp__t"><p class="eb br">№ {m["number"]}</p><h1 class="h">{whole(name)}</h1><p class="t19">{note}</p>'
             f'{terms()}<div class="pp__go"><a class="btn btn--dark" href="#meet"><span class="btn__fill"></span>Оставить заявку</a></div></div></div></section>\n'
-            f'<section class="ct-w ct-more" data-theme="light"><h2 class="h" data-r>Из нашего каталога</h2><div class="cgs" data-strip>{cards(similar, "h3")}'
+            f'<section class="ct-w ct-more" data-theme="light"><h2 class="h" data-r>Рекомендуемые модели</h2><div class="cgs" data-strip>{cards(similar, "h3")}'
             + go(cls=" pg__go--back cgs__go", step="-1", label="Предыдущие модели") + go(cls=" cgs__go", step="1", label="Следующие модели") +
             f'</div><div class="btns" data-r><a class="btn btn--dark" href="{category_path(s)}"><span class="btn__fill"></span>{look(s)}</a></div></section>\n'
             '<section class="sec meet gp-meet pf" id="meet" data-theme="dark" style="--h:1440"><div class="meet__bg dark" id="meet-bg"></div>'

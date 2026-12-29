@@ -22,7 +22,8 @@ HERE = Path(__file__).resolve().parent
 BACKUPS = Path("/root/breter-backups")
 HOST = "bretershop.ru"
 # Builders that were ever published in this repository: 27 December, 24 December, 25 December and the earlier site.
-OLD_BUILDERS = {"f27898a8646011f7aaad5ff84a012afc3baf92d98b16c9c5851fa84f9b5b7eff",
+OLD_BUILDERS = {"c0089a5c4a7cd04f7a3df53190b13b2fae352a769f35e328d9706dbc44ac5e35",
+                "f27898a8646011f7aaad5ff84a012afc3baf92d98b16c9c5851fa84f9b5b7eff",
                 "91d99e9c5a2d20a5ba2e4c0e071cb0672b7758d03ff116869b5207dc7dd6d211",
                 "c072926c0a030c83447ec281bdd7513655a2fbae9829433defaa38a37c85e27e",
                 "df431af98faf42136c3fb55e385ef4a4d0542f620a08e45bffea876ad5c15566",
