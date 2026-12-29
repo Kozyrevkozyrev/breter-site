@@ -177,26 +177,28 @@ test('Webvisor is reached only inside the server and only with a proper key',()=
   }finally{console.error=log;}
   assert.equal(typeof boardClient('http://127.0.0.1:3000/api/intake',key),'function');
 });
-test('one confirmed copy is enough, and the board learns what Bitrix24 answered',async t=>{
-  let crmUp=true, boardUp=true, seen=[];
-  const crm=async method=>{if(!crmUp)throw Error('down');return method==='crm.lead.list'?[]:42;};
-  const board=async(path,body)=>{if(!boardUp)throw Error('down');seen.push([path,body]);};
-  const server=meetingServer(crm,board,[60,60]);
+test('requests go to the board only, and a restart of Webvisor does not lose them',async t=>{
+  let down=0, tries=0, seen=[];
+  const crm=()=>{throw Error('Bitrix24 must not be asked');};
+  const board=async(path,body)=>{tries++;if(down-->0)throw Error('down');seen.push([path,body.requestId]);};
+  const server=meetingServer(crm,board,{wait:200,step:20,later:[30,30]});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(()=>new Promise(resolve=>server.close(resolve)));
-  const post=async()=>(await fetch('http://127.0.0.1:'+server.address().port+'/api/meeting-request',{method:'POST',
-    headers:{Origin:'https://bretershop.ru','Content-Type':'application/json'},body:JSON.stringify(sample())})).status;
-  const take=async n=>{for(let i=0;i<100&&seen.length<n;i++)await new Promise(resolve=>setTimeout(resolve,10));return seen.splice(0).map(([path,b])=>path+(path==='/bitrix'?' '+b.ok:''));};
+  const post=async(body=sample())=>(await fetch('http://127.0.0.1:'+server.address().port+'/api/meeting-request',{method:'POST',
+    headers:{Origin:'https://bretershop.ru','Content-Type':'application/json'},body:JSON.stringify(body)})).status;
+  const first=sample();
+  assert.equal(await post(first),201);
+  assert.deepEqual(seen.splice(0),[['/lead',first.requestId]]);
+  // A short restart: the visitor simply waits a little longer.
+  down=3;tries=0;
   assert.equal(await post(),201);
-  assert.deepEqual(await take(2),['/lead','/bitrix true']);
-  crmUp=false;
-  assert.equal(await post(),201);
-  assert.deepEqual(await take(2),['/lead','/bitrix false']);
-  crmUp=true;boardUp=false;
-  assert.equal(await post(),201);
+  assert.deepEqual([tries,seen.splice(0).length],[4,1]);
+  // A long one: the visitor is told the truth, and the request still arrives later.
+  down=Infinity;
+  const late=sample();
+  assert.equal(await post(late),502);
   assert.deepEqual(seen,[]);
-  boardUp=true;
-  assert.deepEqual(await take(2),['/lead','/bitrix true'],'the board catches up after a restart');
-  crmUp=boardUp=false;
-  assert.equal(await post(),502);
+  down=0;
+  for(let i=0;i<100&&!seen.length;i++)await new Promise(resolve=>setTimeout(resolve,10));
+  assert.deepEqual(seen,[['/lead',late.requestId]]);
 });
