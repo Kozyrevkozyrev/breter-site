@@ -76,7 +76,7 @@ export function boardLead(data) {
   const certificate = data.gift === true || data.giftAmount !== undefined;
   return {requestId:data.requestId, consent:true, name:data.name ?? '', phone:data.phone, contact:data.contact,
     kind:data.callback ? 'call' : data.visit ? 'visit' : certificate ? 'gift' : pair ? 'pair' : 'meet',
-    format:data.callback || certificate ? undefined : formats.get(data.format), note:data.note ?? '', pair, gift:data.giftAmount,
+    format:data.format === 'later' ? undefined : formats.get(data.format), note:data.note ?? '', pair, gift:data.giftAmount,
     page:data.callback ? data.page : certificate ? '/gift/' : data.visit ? '/vyezd-mastera/' : undefined, campaign:data.campaign,
     // The number of the recorded visit. The page sends it only while analytics is on.
     visit:/^[a-f0-9]{24}$/.test(data.session) ? data.session : undefined};
