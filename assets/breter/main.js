@@ -883,6 +883,16 @@
     }));
   }
 
+  // Телефоны до iOS 16 не знают crypto.randomUUID и AbortSignal.timeout: без замены заявка с них не уходила
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g,
+    (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+  const giveUpAfter = (ms) => {
+    if (AbortSignal.timeout) return AbortSignal.timeout(ms);
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(), ms);
+    return stop.signal;
+  };
+
   /* ---------- Телефон и заявка: общее для форм ---------- */
   function maskPhone(tel, changed) {
     tel.addEventListener('input', () => {
@@ -972,7 +982,7 @@
       say('');
       btn.disabled = true;
       label.textContent = 'Отправляем…';
-      if (!id) id = crypto.randomUUID(); // повторная отправка той же заявки не создаёт вторую
+      if (!id) id = newId(); // повторная отправка той же заявки не создаёт вторую
       const channel = el.channel.value;
       try {
         const res = await fetch(form.action, {
@@ -982,7 +992,7 @@
             requestId: id, name, phone: tel.value, contact: CONTACT[channel], format: 'later', // место встречи обсудят, когда свяжутся
             pair, consent: true, ...(gift ? { gift: true } : {}), campaign: window.breter ? window.breter.campaign() : {},
           }),
-          signal: AbortSignal.timeout(30000),
+          signal: giveUpAfter(30000),
         });
         if (!res.ok || (await res.json()).ok !== true) throw new Error('request failed');
         form.hidden = true;
@@ -1541,13 +1551,13 @@
       err.textContent = '';
       send.disabled = true;
       sendText.textContent = 'Отправляем…';
-      if (!requestId) requestId = crypto.randomUUID();
+      if (!requestId) requestId = newId();
       try {
         const res = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ requestId, callback: true, phone: phone.value, contact: 'Звонок', format: 'later', page: location.pathname, consent: true, campaign: window.breter ? window.breter.campaign() : {} }),
-          signal: AbortSignal.timeout(30000),
+          signal: giveUpAfter(30000),
         });
         if (!res.ok || (await res.json()).ok !== true) throw new Error('request failed');
         show('done');

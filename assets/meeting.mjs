@@ -1,6 +1,15 @@
 import { campaign, goal } from './site.mjs';
 import { categories, pairs } from './pairs.mjs';
 
+// Phones before iOS 16 have neither crypto.randomUUID nor AbortSignal.timeout, and requests from them were lost.
+const newId = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g,
+  c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+function giveUpAfter(ms) {
+  if (AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const stop = new AbortController();
+  setTimeout(() => stop.abort(), ms);
+  return stop.signal;
+}
 const form = document.querySelector('form.rq');
 const done = document.querySelector('.rq-done');
 const fields = form.elements;
@@ -340,7 +349,7 @@ form.addEventListener('submit', async event => {
   }
   const record = attempt;
   const selected = pair;
-  record.id ||= crypto.randomUUID();
+  record.id ||= newId();
   record.pending = true;
   record.failed = false;
   showState();
@@ -350,7 +359,7 @@ form.addEventListener('submit', async event => {
     pair:selected, consent:true, campaign:campaign(), ...(visit ? {visit:true} : {}), ...(gift && !gift.dataset.mode ? {giftAmount:gift.valueAsNumber} : {})};
   try {
     const response = await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
+      body:JSON.stringify(data),signal:giveUpAfter(30000)});
     if (!response.ok || (await response.json()).ok !== true) throw Error('request failed');
     record.accepted = true;
   } catch {
