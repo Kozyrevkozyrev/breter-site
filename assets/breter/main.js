@@ -1566,12 +1566,14 @@
     });
 
     /* на первом экране главной кнопки нет: она появляется, когда страницу начали листать, и уходит при возврате наверх.
-       В самом конце страницы тоже уходит: иначе закрывает документы в подвале */
+       В самом конце страницы тоже уходит: иначе закрывает документы в подвале.
+       И пока на экране «Отправить заявку»: на телефоне плашка ложилась прямо на неё */
     const first = document.body.dataset.pageType === 'home' && $('section#top');
     let from = first ? first.offsetHeight * 0.35 : 0;
     let ended = false;
+    let sending = false;
     const appear = () => {
-      const on = !ended && (!first || window.scrollY > from);
+      const on = !ended && !sending && (!first || window.scrollY > from);
       if (on === shown) return;
       shown = on;
       root.classList.toggle('is-in', on);
@@ -1580,7 +1582,11 @@
     };
     pill.inert = true;
     const last = $('.foot__bottom');
-    if (last && 'IntersectionObserver' in window) new IntersectionObserver((es) => { ended = es[es.length - 1].isIntersecting; appear(); }).observe(last);
+    const submit = $('#form .form__go');
+    if ('IntersectionObserver' in window) {
+      if (last) new IntersectionObserver((es) => { ended = es[es.length - 1].isIntersecting; appear(); }).observe(last);
+      if (submit) new IntersectionObserver((es) => { sending = es[es.length - 1].isIntersecting; appear(); }).observe(submit);
+    }
     window.addEventListener('scroll', appear, { passive: true });
     window.addEventListener('resize', () => { if (first) from = first.offsetHeight * 0.35; appear(); });
     requestAnimationFrame(() => requestAnimationFrame(appear));
